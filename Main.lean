@@ -1,3 +1,15 @@
+structure Config where
+  terse : Bool
+
+instance : Inhabited Config where
+  default := {
+    terse := false
+    }
+
+def Config.parse (args : List String) : Config :=
+  match args with
+  | _ => default
+
 inductive Address where
   | current
   | loc (n : Nat)
@@ -10,18 +22,6 @@ inductive Command where
 
 def Command.parse (input : String.Slice) : Option Command :=
   if input == "q" then some quit else none
-
-structure Config where
-  terse : Bool
-
-instance : Inhabited Config where
-  default := {
-    terse := false
-    }
-
-def Config.parse (args : List String) : Config :=
-  match args with
-  | _ => default
 
 partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
