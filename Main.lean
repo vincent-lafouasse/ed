@@ -14,12 +14,14 @@ def Command.parse (input : String.Slice) : Option Command :=
 structure Config where
   terse : Bool
 
-def Config.default : Config where
-  terse := false
+instance : Inhabited Config where
+  default := {
+    terse := false
+    }
 
 def Config.parse (args : List String) : Config :=
   match args with
-  | _ => Config.default
+  | _ => default
 
 partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
