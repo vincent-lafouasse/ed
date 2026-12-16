@@ -4,7 +4,6 @@ inductive Command where
 def parse (input : String.Slice) : Option Command :=
   if input == "q" then some .quit else none
 
-
 partial def repl (lines : Array String) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
