@@ -8,8 +8,8 @@ inductive Command where
   | print (range : Range)
   | quit
 
-def parse (input : String.Slice) : Option Command :=
-  if input == "q" then some .quit else none
+def Command.parse (input : String.Slice) : Option Command :=
+  if input == "q" then some quit else none
 
 structure Config where
   terse : Bool
@@ -26,7 +26,7 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdout ← IO.getStdout
   stdout.putStr "*"
   let input := (← stdin.getLine).dropEndWhile Char.isWhitespace
-  match parse input with
+  match Command.parse input with
   | some .quit => pure ()
   | some (.print _range) =>
     stdout.putStrLn "oops, unimplemented"
