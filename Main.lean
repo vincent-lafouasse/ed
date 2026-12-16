@@ -32,7 +32,8 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
     stdout.putStrLn "oops, unimplemented"
     repl lines cfg
   | none =>
-    stdout.putStrLn "?"
+    let msg := if cfg.terse then "?" else s!"invalid: `{input}`"
+    stdout.putStrLn msg
     repl lines cfg
 
 def main (args : List String) : IO Unit := do
