@@ -7,7 +7,7 @@ def parse (input : String.Slice) : Option Command :=
 partial def repl (lines : Array String) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
-  stdout.putStr "> "
+  stdout.putStr "*"
   let input := (← stdin.getLine).dropEndWhile Char.isWhitespace
   stdout.putStrLn s!"\"{input}\""
   match parse input with
