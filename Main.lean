@@ -9,7 +9,6 @@ partial def repl (lines : Array String) : IO Unit := do
   let stdout ← IO.getStdout
   stdout.putStr "*"
   let input := (← stdin.getLine).dropEndWhile Char.isWhitespace
-  stdout.putStrLn s!"\"{input}\""
   match parse input with
   | some .quit => pure ()
   | none =>
