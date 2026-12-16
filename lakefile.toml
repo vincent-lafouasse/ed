@@ -4,4 +4,4 @@ defaultTargets = ["ed"]
 
 [[lean_exe]]
 name = "ed"
-root = "Main"
+root = "ed.Main"
