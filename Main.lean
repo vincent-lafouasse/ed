@@ -11,7 +11,17 @@ inductive Command where
 def parse (input : String.Slice) : Option Command :=
   if input == "q" then some .quit else none
 
-partial def repl (lines : Array String) : IO Unit := do
+structure Config where
+  terse : Bool
+
+def Config.default : Config where
+  terse := false
+
+def Config.parse (args : List String) : Config :=
+  match args with
+  | _ => Config.default
+
+partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   stdout.putStr "*"
@@ -20,11 +30,12 @@ partial def repl (lines : Array String) : IO Unit := do
   | some .quit => pure ()
   | some (.print _range) =>
     stdout.putStrLn "oops, unimplemented"
-    repl lines
+    repl lines cfg
   | none =>
     stdout.putStrLn "?"
-    repl lines
+    repl lines cfg
 
-def main : IO Unit := do
+def main (args : List String) : IO Unit := do
   let lines ← IO.FS.lines "Main.lean"
-  repl lines
+  let cfg := Config.parse args
+  repl lines cfg
