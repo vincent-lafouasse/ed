@@ -67,7 +67,7 @@ def State.from_config (cfg : Config) : IO State := do
     buffer
     outfile := none
     prompt
-    currentLine := buffer.size - 1 -- intended saturating sub
+    currentLine := buffer.size -- lines indexing is 1 based
     terse := false
     silent := cfg.silent
   }
