@@ -12,9 +12,9 @@ inductive Address.ParseError where
   | invalid_mark (mark : Char)
 
 def Address.parse (s : String.Slice) : Option (Address × String.Slice) := do
-  match (← s.front?) with
+  match s.front? with
   | '.' => some (current, s.drop 1)
-  | _ => none
+  | _ => some (implied, s)
 
 def Range := Address × Address
 
