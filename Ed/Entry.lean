@@ -49,7 +49,7 @@ def repl_readline : IO (Option String.Slice) :=
     <&> Option.map trim
 
 partial def repl (lines : Array String) (state : State) : IO Unit := do
-  IO.print "*"
+  IO.print state.prompt
   (← IO.getStdout).flush
   let some input ← repl_readline | return
   match Command.parse input with
