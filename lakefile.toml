@@ -14,7 +14,7 @@ globs = ["Ed.+"]
 
 [[lean_exe]]
 name = "tests"
-root = "Tests"
+root = "Tests.Main"
 
 [[lean_lib]]
 name = "ed-tests"
