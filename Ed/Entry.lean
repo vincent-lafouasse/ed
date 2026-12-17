@@ -66,11 +66,10 @@ def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ← match cfg.infile with
     | .some infile => IO.FS.lines infile
     | .none => pure #[]
-  let prompt := cfg.prompt.getD "*"
   pure {
     buffer
     outfile := none
-    prompt
+    prompt := cfg.prompt.getD "*"
     currentLine := buffer.size -- lines indexing is 1 based
     terse := false
     silent := cfg.silent
