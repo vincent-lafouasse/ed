@@ -11,12 +11,15 @@ inductive Address where
 
 inductive Address.ParseError where
   | invalid_mark (mark : Char)
+  | absent_mark
 
 def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
-  match s.front? with
-  | '.' => pure (current, s.drop 1)
-  | '$' => pure (last, s.drop 1)
-  | _ => pure (implied, s)
+  match s.front?, (s.drop 1).front? with
+  | '.', _ => pure (current, s.drop 1)
+  | '$', _ => pure (last, s.drop 1)
+  | '\'', some c => if c.isLower then pure (marked c, s.drop 2) else throw (.invalid_mark c)
+  | '\'', none => throw (.absent_mark)
+  | _, _ => pure (implied, s)
 
 def Range := Address × Address
 
