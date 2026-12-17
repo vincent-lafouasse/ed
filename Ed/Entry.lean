@@ -44,7 +44,9 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdout ← IO.getStdout
   stdout.putStr "*"
   stdout.flush
-  let input := (← stdin.getLine).dropEndWhile Char.isWhitespace
+  let raw ← stdin.getLine
+  if raw.isEmpty then pure () /- eof -/ else
+  let input := raw.dropEndWhile Char.isWhitespace
   match Command.parse input with
   | some .quit => pure ()
   | some (.print _range) =>
