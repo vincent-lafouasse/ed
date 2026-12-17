@@ -21,7 +21,9 @@ def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slic
   | '\'', none => throw (.absent_mark)
   | _, _ => pure (implied, s)
 
-def Range := Address × Address
+structure Range where
+  fst : Address
+  snd : Address
 
 inductive Command where
   | print (range : Range)
