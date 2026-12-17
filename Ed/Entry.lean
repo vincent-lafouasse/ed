@@ -57,5 +57,5 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
 
 public def entry (args : List String) : IO Unit := do
   let lines ← IO.FS.lines "Main.lean"
-  let cfg := Config.parse args
+  let cfg ← Config.parse args |> IO.ofExcept
   repl lines cfg

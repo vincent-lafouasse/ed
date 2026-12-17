@@ -23,6 +23,6 @@ public instance : ToString Config.ParseError where
   | .unrecognisedOption (opt : String) => s!"Unrecognised option: \"{opt}\""
   | .expectedPrompt => "Expected prompt but args ended"
 
-public def Config.parse (args : List String) : Config :=
+public def Config.parse (args : List String) : Except ParseError Config :=
   match args with
-  | _ => default
+  | _ => pure default
