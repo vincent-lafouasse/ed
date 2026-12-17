@@ -5,6 +5,7 @@ import Ed.Config
 inductive Address where
   | implied
   | current
+  | last
   | loc (n : Nat)
   | marked (mark : Char)
 
@@ -14,6 +15,7 @@ inductive Address.ParseError where
 def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
   match s.front? with
   | '.' => pure (current, s.drop 1)
+  | '$' => pure (last, s.drop 1)
   | _ => pure (implied, s)
 
 def Range := Address × Address
