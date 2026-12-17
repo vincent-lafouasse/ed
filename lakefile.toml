@@ -1,6 +1,7 @@
 name = "ed"
 version = "0.1.0"
 defaultTargets = ["ed"]
+testDriver = "tests"
 
 [[lean_exe]]
 name = "ed"
@@ -10,3 +11,11 @@ root = "Main"
 name = "ed-core"
 roots = ["Ed.Entry"]
 globs = ["Ed.+"]
+
+[[lean_exe]]
+name = "tests"
+root = "Tests"
+
+[[lean_lib]]
+name = "ed-tests"
+globs = ["Tests.*"]
