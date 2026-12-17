@@ -32,6 +32,13 @@ inductive Command where
 def Command.parse (input : String.Slice) : Option Command :=
   if input == "q" then some quit else none
 
+structure State where
+  cfg : Config
+  buffer : Array String
+  outfile : Option IO.FS.Handle
+  prompt : String
+  current_line : Address
+
 partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
