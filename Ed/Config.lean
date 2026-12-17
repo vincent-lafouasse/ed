@@ -18,6 +18,11 @@ public inductive Config.ParseError where
   | unrecognisedOption (opt : String)
   | expectedPrompt
 
+public instance : ToString Config.ParseError where
+  toString e := match e with
+  | .unrecognisedOption (opt : String) => s!"Unrecognised option: \"{opt}\""
+  | .expectedPrompt => "Expected prompt but args ended"
+
 public def Config.parse (args : List String) : Config :=
   match args with
   | _ => default
