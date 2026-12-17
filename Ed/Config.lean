@@ -1,18 +1,10 @@
 module
 
 public structure Config where
-  infile : Option System.FilePath
-  prompt : Option String
-  terse : Bool
-  silent : Bool
-
-instance : Inhabited Config where
-  default := {
-    infile := none
-    prompt := none
-    terse := false
-    silent := false
-    }
+  infile : Option System.FilePath := none
+  prompt : Option String := none
+  terse : Bool := false
+  silent : Bool := false
 
 public inductive Config.ParseError where
   | unrecognisedOption (opt : String)
@@ -25,4 +17,4 @@ public instance : ToString Config.ParseError where
 
 public def Config.parse (args : List String) : Except ParseError Config :=
   match args with
-  | _ => pure default
+  | _ => pure {}
