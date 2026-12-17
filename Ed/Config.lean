@@ -15,6 +15,11 @@ public instance : ToString Config.ParseError where
   | .unrecognisedOption (opt : String) => s!"Unrecognised option: \"{opt}\""
   | .expectedPrompt => "Expected prompt but args ended"
 
+partial def Config.parse_operands_iter (args : List String) (cfg : Config) : Except ParseError Config :=
+  match args with
+  | [] => pure cfg
+  | s :: rest => parse_operands_iter rest { cfg with infile := s }
+
 partial def Config.parse_iter (args : List String) (cfg : Config) : Except ParseError Config :=
   match args with
   | [] => pure cfg
@@ -25,6 +30,7 @@ partial def Config.parse_iter (args : List String) (cfg : Config) : Except Parse
       match args with
       | prompt :: rest => parse_iter rest { cfg with prompt }
       | [] => throw .expectedPrompt
+    | "--" => parse_operands_iter rest cfg
     | _ =>
       if let some '-' := s.front?
       then throw (.unrecognisedOption s)
