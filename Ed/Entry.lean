@@ -43,16 +43,15 @@ structure State where
 def repl_readline : IO (Option String.Slice) :=
   let opt_of_nonempty := λ str => if String.isEmpty str then none else some str
   let trim := (String.dropEndWhile · Char.isWhitespace)
-  ((IO.getStdin
-    >>= IO.FS.Stream.getLine)
-    <&> opt_of_nonempty)
-    <&> Option.map trim
+  ((IO.getStdin >>= IO.FS.Stream.getLine) <&> opt_of_nonempty) <&> Option.map trim
 
 partial def repl (state : State) : IO Unit := do
-  IO.print state.prompt; (← IO.getStdout).flush
+  IO.print state.prompt
+  (← IO.getStdout).flush
   let some input ← repl_readline | return
   match Command.parse input with
-  | some .quit => pure ()
+  | some .quit =>
+    pure ()
   | some (.print _range) =>
     IO.println "oops, unimplemented"
     repl state
@@ -62,19 +61,21 @@ partial def repl (state : State) : IO Unit := do
     repl state
 
 def State.from_config (cfg : Config) : IO State := do
-  let buffer : Array String ← match cfg.infile with
-    | .some infile => IO.FS.lines infile
-    | .none => pure #[]
+  let buffer : Array String ←
+    match cfg.infile with
+    | .some infile =>
+      IO.FS.lines infile
+    | .none =>
+      pure #[]
   let open_outfile := flip IO.FS.Handle.mk IO.FS.Mode.write
   let outfile ← cfg.infile |> Option.mapM open_outfile
   pure {
-    buffer
-    outfile
-    prompt := cfg.prompt.getD "*"
-    currentLine := buffer.size -- lines indexing is 1 based
-    terse := false
-    silent := cfg.silent
-  }
+        buffer
+        outfile
+        prompt := cfg.prompt.getD "*"
+        currentLine := buffer.size -- lines indexing is 1 based
+        terse := false
+        silent := cfg.silent }
 
 public def entry (args : List String) : IO Unit := do
   let cfg ← Config.parse args |> IO.ofExcept
