@@ -65,9 +65,11 @@ def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ← match cfg.infile with
     | .some infile => IO.FS.lines infile
     | .none => pure #[]
+  let open_outfile := flip IO.FS.Handle.mk IO.FS.Mode.write
+  let outfile ← cfg.infile |> Option.mapM open_outfile
   pure {
     buffer
-    outfile := none
+    outfile
     prompt := cfg.prompt.getD "*"
     currentLine := buffer.size -- lines indexing is 1 based
     terse := false
