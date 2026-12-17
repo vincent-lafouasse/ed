@@ -8,6 +8,10 @@ instance : Inhabited Config where
     terse := false
     }
 
+public inductive Config.ParseError where
+  | unrecognisedOption (opt : String)
+  | expectedPrompt
+
 public def Config.parse (args : List String) : Config :=
   match args with
   | _ => default
