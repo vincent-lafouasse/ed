@@ -4,4 +4,9 @@ defaultTargets = ["ed"]
 
 [[lean_exe]]
 name = "ed"
-root = "ed.Main"
+root = "Main"
+
+[[lean_lib]]
+name = "ed-core"
+roots = ["Ed.Entry"]
+globs = ["Ed.+"]

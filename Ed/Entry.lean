@@ -1,3 +1,7 @@
+module
+
+import Ed.Config
+
 structure Config where
   terse : Bool
 
@@ -38,7 +42,7 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
     stdout.putStrLn msg
     repl lines cfg
 
-def main (args : List String) : IO Unit := do
+public def entry (args : List String) : IO Unit := do
   let lines ← IO.FS.lines "Main.lean"
   let cfg := Config.parse args
   repl lines cfg
