@@ -13,7 +13,7 @@ inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
-def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
+def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front?, (s.drop 1).front? with
   | some '.', _ => pure (current, s.drop 1)
   | some '$', _ => pure (last, s.drop 1)
