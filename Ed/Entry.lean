@@ -19,6 +19,7 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   stdout.putStr "*"
+  stdout.flush
   let input := (← stdin.getLine).dropEndWhile Char.isWhitespace
   match Command.parse input with
   | some .quit => pure ()
