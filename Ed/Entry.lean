@@ -40,14 +40,19 @@ structure State where
   terse : Bool
   silent : Bool
 
+def repl_readline : IO (Option String.Slice) :=
+  let opt_of_nonempty := λ str => if String.isEmpty str then none else some str
+  let trim := (String.dropEndWhile · Char.isWhitespace)
+  ((IO.getStdin
+    >>= IO.FS.Stream.getLine)
+    <&> opt_of_nonempty)
+    <&> Option.map trim
+
 partial def repl (lines : Array String) (state : State) : IO Unit := do
-  let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   stdout.putStr "*"
   stdout.flush
-  let raw ← stdin.getLine
-  if raw.isEmpty then pure () /- eof -/ else
-  let input := raw.dropEndWhile Char.isWhitespace
+  let some input ← repl_readline | return
   match Command.parse input with
   | some .quit => pure ()
   | some (.print _range) =>
