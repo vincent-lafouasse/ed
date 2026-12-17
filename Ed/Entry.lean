@@ -48,7 +48,7 @@ def repl_readline : IO (Option String.Slice) :=
     <&> opt_of_nonempty)
     <&> Option.map trim
 
-partial def repl (lines : Array String) (state : State) : IO Unit := do
+partial def repl (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
   let some input ← repl_readline | return
@@ -56,11 +56,11 @@ partial def repl (lines : Array String) (state : State) : IO Unit := do
   | some .quit => pure ()
   | some (.print _range) =>
     IO.println "oops, unimplemented"
-    repl lines state
+    repl state
   | none =>
     let msg := if state.terse then "?" else s!"invalid: `{input}`"
     IO.println msg
-    repl lines state
+    repl state
 
 def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ← match cfg.infile with
@@ -76,7 +76,6 @@ def State.from_config (cfg : Config) : IO State := do
   }
 
 public def entry (args : List String) : IO Unit := do
-  let lines ← IO.FS.lines "Main.lean"
   let cfg ← Config.parse args |> IO.ofExcept
   let state ← State.from_config cfg
-  repl lines state
+  repl state
