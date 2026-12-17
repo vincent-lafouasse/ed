@@ -40,7 +40,7 @@ structure State where
   terse : Bool
   silent : Bool
 
-partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
+partial def repl (lines : Array String) (state : State) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   stdout.putStr "*"
@@ -52,11 +52,11 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   | some .quit => pure ()
   | some (.print _range) =>
     stdout.putStrLn "oops, unimplemented"
-    repl lines cfg
+    repl lines state
   | none =>
-    let msg := if cfg.terse then "?" else s!"invalid: `{input}`"
+    let msg := if state.terse then "?" else s!"invalid: `{input}`"
     stdout.putStrLn msg
-    repl lines cfg
+    repl lines state
 
 def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ← match cfg.infile with
@@ -75,4 +75,5 @@ def State.from_config (cfg : Config) : IO State := do
 public def entry (args : List String) : IO Unit := do
   let lines ← IO.FS.lines "Main.lean"
   let cfg ← Config.parse args |> IO.ofExcept
-  repl lines cfg
+  let state ← State.from_config cfg
+  repl lines state
