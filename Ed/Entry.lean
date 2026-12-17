@@ -2,18 +2,6 @@ module
 
 import Ed.Config
 
-structure Config where
-  terse : Bool
-
-instance : Inhabited Config where
-  default := {
-    terse := false
-    }
-
-def Config.parse (args : List String) : Config :=
-  match args with
-  | _ => default
-
 inductive Address where
   | current
   | loc (n : Nat)
