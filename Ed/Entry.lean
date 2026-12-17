@@ -49,18 +49,17 @@ def repl_readline : IO (Option String.Slice) :=
     <&> Option.map trim
 
 partial def repl (lines : Array String) (state : State) : IO Unit := do
-  let stdout ← IO.getStdout
-  stdout.putStr "*"
-  stdout.flush
+  IO.print "*"
+  (← IO.getStdout).flush
   let some input ← repl_readline | return
   match Command.parse input with
   | some .quit => pure ()
   | some (.print _range) =>
-    stdout.putStrLn "oops, unimplemented"
+    IO.println "oops, unimplemented"
     repl lines state
   | none =>
     let msg := if state.terse then "?" else s!"invalid: `{input}`"
-    stdout.putStrLn msg
+    IO.println msg
     repl lines state
 
 def State.from_config (cfg : Config) : IO State := do
