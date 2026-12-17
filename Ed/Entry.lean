@@ -6,6 +6,11 @@ inductive Address where
   | current
   | loc (n : Nat)
 
+def Address.parse (s : String.Slice) : Option (Address × String.Slice) := do
+  match (← s.front?) with
+  | '.' => some (current, s.drop 1)
+  | _ => none
+
 def Range := Address × Address
 
 inductive Command where
