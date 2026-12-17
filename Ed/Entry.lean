@@ -15,10 +15,10 @@ inductive Address.ParseError where
 
 def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
   match s.front?, (s.drop 1).front? with
-  | '.', _ => pure (current, s.drop 1)
-  | '$', _ => pure (last, s.drop 1)
-  | '\'', some c => if c.isLower then pure (marked c, s.drop 2) else throw (.invalid_mark c)
-  | '\'', none => throw (.absent_mark)
+  | some '.', _ => pure (current, s.drop 1)
+  | some '$', _ => pure (last, s.drop 1)
+  | some '\'', some c => if c.isLower then pure (marked c, s.drop 2) else throw (.invalid_mark c)
+  | some '\'', none => throw (.absent_mark)
   | _, _ => pure (implied, s)
 
 structure Range where
