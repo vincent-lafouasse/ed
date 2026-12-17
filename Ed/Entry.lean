@@ -33,11 +33,12 @@ def Command.parse (input : String.Slice) : Option Command :=
   if input == "q" then some quit else none
 
 structure State where
-  cfg : Config
   buffer : Array String
   outfile : Option IO.FS.Handle
   prompt : String
-  current_line : Address
+  currentLine : Nat
+  terse : Bool
+  silent : Bool
 
 partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
   let stdin ← IO.getStdin
@@ -56,6 +57,20 @@ partial def repl (lines : Array String) (cfg : Config) : IO Unit := do
     let msg := if cfg.terse then "?" else s!"invalid: `{input}`"
     stdout.putStrLn msg
     repl lines cfg
+
+def State.from_config (cfg : Config) : IO State := do
+  let buffer : Array String ← match cfg.infile with
+    | .some infile => IO.FS.lines infile
+    | .none => pure #[]
+  let prompt := cfg.prompt.getD "*"
+  pure {
+    buffer
+    outfile := none
+    prompt
+    currentLine := buffer.size - 1 -- intended saturating sub
+    terse := false
+    silent := cfg.silent
+  }
 
 public def entry (args : List String) : IO Unit := do
   let lines ← IO.FS.lines "Main.lean"
