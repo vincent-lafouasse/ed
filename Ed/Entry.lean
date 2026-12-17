@@ -2,18 +2,18 @@ module
 
 import Ed.Config
 
-inductive Address where
+public inductive Address where
   | implied
   | current
   | last
   | loc (n : Nat)
   | marked (mark : Char)
 
-inductive Address.ParseError where
+public inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
-def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
+public def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front?, (s.drop 1).front? with
   | some '.', _ => pure (current, s.drop 1)
   | some '$', _ => pure (last, s.drop 1)
