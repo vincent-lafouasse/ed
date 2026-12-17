@@ -3,6 +3,7 @@ module
 import Ed.Config
 
 inductive Address where
+  | implied
   | current
   | loc (n : Nat)
   | marked (mark : Char)
