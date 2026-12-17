@@ -5,6 +5,10 @@ import Ed.Config
 inductive Address where
   | current
   | loc (n : Nat)
+  | marked (mark : Char)
+
+inductive Address.ParseError where
+  | invalid_mark (mark : Char)
 
 def Address.parse (s : String.Slice) : Option (Address × String.Slice) := do
   match (← s.front?) with
