@@ -1,11 +1,17 @@
 module
 
 public structure Config where
+  infile : Option System.FilePath
+  prompt : Option String
   terse : Bool
+  silent : Bool
 
 instance : Inhabited Config where
   default := {
+    infile := none
+    prompt := none
     terse := false
+    silent := false
     }
 
 public inductive Config.ParseError where
