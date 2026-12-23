@@ -34,5 +34,6 @@ check error 'ofNat'     '-- fallible but doesnt feel like telling you'
 check warn  'getLine'   '-- might replace invalid characters to try and save you'
 check error 'fromUTF8!' '-- prefer the version that returns Option'
 check info  'toString'  '-- does non trivial things. beware'
+check info  'toByteSlice'  '-- just use the coercion'
 
 exit "$status"
