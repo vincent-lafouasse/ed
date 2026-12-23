@@ -2,20 +2,60 @@ module
 
 import all Ed.Entry
 
-deriving instance Repr for Except
+deriving instance BEq for Address.ParseError
+deriving instance BEq for Command.Kind
+deriving instance BEq for Command.Raw
+deriving instance BEq for Command
+deriving instance BEq for Command.Error
 
-deriving instance Repr for Address
+instance : ToString Address where
+  toString addr :=
+    match addr with
+    | .implied => "_"
+    | .current => "."
+    | .last => "$"
+    | .marked mark => s!"'{mark}"
 
-deriving instance BEq, Repr for Address.ParseError
+instance : ToString Address.ParseError where
+  toString err :=
+    match err with
+    | .invalidMark mark => s!"invalid mark {mark.quote}"
+    | .absentMark => "absent mark"
 
-deriving instance Repr for Address.Separator
+instance : ToString Address.Separator where
+  toString sep :=
+    match sep with
+    | .comma => ","
+    | .semicolon => ";"
 
-deriving instance Repr for Address.Chain
+def Address.Chain.toString (chain : Address.Chain) : String :=
+  match chain with
+  | .address addr => s!"{addr}"
+  | .chained addr sep rest => s!"{addr}{sep}{rest.toString}"
 
-deriving instance BEq, Repr for Command.Kind
+instance : ToString Address.Chain where
+  toString := Address.Chain.toString
 
-deriving instance BEq, Repr for Command.Raw
+instance : ToString Command.Kind where
+  toString kind :=
+    match kind with
+    | .print => "print"
+    | .null => "null"
+    | .quit => "quit"
 
-deriving instance BEq, Repr for Command
+instance : ToString Command.Raw where
+  toString raw := s!"{raw.kind} {raw.addrs}"
 
-deriving instance BEq, Repr for Command.Error
+instance : ToString Command where
+  toString cmd :=
+    match cmd with
+    | .print addrs => s!"print {addrs}"
+    | .null addrs => s!"null {addrs}"
+    | .quit => "quit"
+
+instance : ToString Command.Error where
+  toString err :=
+    match err with
+    | .ofAddrError err => s!"{err}"
+    | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
+    | .unknownCommand => "unknown command"

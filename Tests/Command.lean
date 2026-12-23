@@ -27,28 +27,36 @@ def rawResolve :=
       (".q", .error (.unexpectedNumAddresses 1)), (",q", .error (.unexpectedNumAddresses 2)),
       (",,q", .error (.unexpectedNumAddresses 3))]
 
-/-- Whether a line is a valid command per POSIX, however it ends up represented. -/
-def accepts :=
-  parserSuite (λ input => (Command.Raw.parse input.toSlice >>= Command.Raw.resolve).isOk)
-    [
-      -- line numbers
-      ("1", true), ("12p", true), ("1,2p", true), ("1;$p", true),
-      -- offsets, on their own or after any address
-      ("+", true), ("-p", true), ("+3p", true), ("--p", true), (".+1p", true), ("$-2,$p", true),
-      ("'a+2p", true), ("1 2p", true), (". + 1p", true),
-      -- searches
-      ("/re/p", true), ("?re?p", true), ("//p", true), ("??p", true), ("/re/+1p", true),
-      ("/a/,/b/p", true), ("/a,b/p", true), ("/a\\/b/p", true), ("?a\\?b?p", true),
-      ("/[/]/p", true),
-      -- the closing delimiter can be omitted at the end of the line
-      ("/re", true), ("?re", true),
-      -- extra addresses are evaluated then discarded
-      (",,", true), (",,p", true), ("1,2,3p", true),
-      -- p, l and n are suffixes, but not for q
-      ("pp", true), ("pl", true), ("pn", true), ("qp", false),
-      -- q takes no address
-      ("1q", false), (",q", false), ("/re/q", false),
-      -- malformed
-      ("..", false), (".$p", false), ("'a'bp", false), ("'Ap", false), ("'", false), ("pq", false)]
+def isValidCommand (input : String) : Bool :=
+  (Command.Raw.parse input.toSlice >>= Command.Raw.resolve).isOk
+
+def accepts (inputs : List String) :=
+  parserSuite isValidCommand (inputs.map (·, true))
+
+def rejects (inputs : List String) :=
+  parserSuite isValidCommand (inputs.map (·, false))
+
+def acceptsLineNumbers := accepts ["1", "12p", "1,2p", "1;$p"]
+
+def acceptsOffsets :=
+  accepts ["+", "-p", "+3p", "--p", ".+1p", "$-2,$p", "'a+2p", "1 2p", ". + 1p"]
+
+def acceptsSearches :=
+  accepts ["/re/p", "?re?p", "//p", "??p", "/re/+1p", "/a/,/b/p"]
+
+def acceptsDelimitersInsideSearches :=
+  accepts ["/a,b/p", "/a\\/b/p", "?a\\?b?p", "/[/]/p"]
+
+def acceptsUnclosedSearchAtEndOfLine := accepts ["/re", "?re"]
+
+def acceptsMoreThanTwoAddresses := accepts [",,", ",,p", "1,2,3p"]
+
+def acceptsPrintSuffixes := accepts ["pp", "pl", "pn"]
+
+def rejectsSuffixedQuit := rejects ["qp"]
+
+def rejectsAddressedQuit := rejects ["1q", ",q", "/re/q"]
+
+def rejectsMalformedCommands := rejects ["..", ".$p", "'a'bp", "'Ap", "'", "pq"]
 
 end Tests
