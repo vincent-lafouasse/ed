@@ -16,7 +16,14 @@ example (i size : Nat) (h : i < size) : i - 1 < size :=
 
 example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
-example (n size : Nat) (h : n < size) : min n size < size := sorry
+theorem my.Nat.le_of_lt (a b : Nat) : a < b → a ≤ b := by
+  intro (h : a + 1 ≤ b)
+  refine Nat.le_trans ?_ h
+  exact Nat.le.step (Nat.le_refl a)
+
+example (n size : Nat) (h : n < size) : min n size < size := by
+  have h : min n size = if n ≤ size then n else size := Nat.min_def
+  sorry
 
 example (start stop : Nat) : start + (stop - start) = stop := sorry
 
