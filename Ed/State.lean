@@ -4,7 +4,7 @@ public import Ed.Command
 public import Ed.Config
 
 public structure State where
-  buffer : Array String
+  buffer : Array ByteArray
   file : Option IO.FS.Handle
   prompt : String
   context : Address.Context

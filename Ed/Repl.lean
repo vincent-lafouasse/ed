@@ -3,21 +3,22 @@ module
 import Ed.Command
 public import Ed.State
 
-inductive StringOrEof
-  | str (s : String.Slice)
+inductive BytesOrEof
+  | bytes (bytes : ByteSlice)
   | eof
 
-def StringOrEof.get? (self : StringOrEof) : Option String.Slice :=
+def BytesOrEof.get? (self : BytesOrEof) : Option ByteSlice :=
   match self with
-  | .str s => s
+  | .bytes bs => bs
   | .eof => none
 
-def Repl.readline : IO StringOrEof := do
+def Repl.readline : IO BytesOrEof := do
   let stdin ← IO.getStdin
   let raw ← IO.FS.Stream.getLine stdin
   if raw.isEmpty then return .eof
   let trimmed := raw.dropEndWhile Char.isWhitespace
-  pure (.str trimmed)
+  let bytes := trimmed.toString.toUTF8
+  pure (.bytes bytes)
 
 public partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
@@ -26,7 +27,7 @@ public partial def Repl.run (state : State) : IO Unit := do
   match Command.parse state.context line with
   | .ok .quit => pure ()
   | .ok _ | .error (.unimplemented _) | .error (.ofAddrError .unimplementedSearch) =>
-    IO.println s!"!!! FIXME: `{line}` IS NOT IMPLEMENTED !!!"
+    IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
     run state
   | .error _err =>
     IO.println "?"
