@@ -93,13 +93,50 @@ instance : ToString Command.Raw where
     let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
     s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
+def withSuffix (description : String) (suffix : Option Command.Suffix) : String :=
+  if let some suffix := suffix then s!"{description}, suffix: {suffix}" else description
+
+def describeFile (file : Option String) : String :=
+  if let some file := file then s!"`{file}`" else "the remembered file"
+
 instance : ToString Command where
   toString cmd :=
     match cmd with
-    | .print first last none => s!"print lines {first} to {last}"
-    | .print first last (some suffix) => s!"print lines {first} to {last}, suffix: {suffix}"
-    | .null line => s!"print line {line} and move there"
+    | .append line suffix => withSuffix s!"append after line {line}" suffix
+    | .change first last suffix => withSuffix s!"change lines {first} to {last}" suffix
+    | .delete first last suffix => withSuffix s!"delete lines {first} to {last}" suffix
+    | .edit file => s!"edit {describeFile file}"
+    | .forceEdit file => s!"force edit {describeFile file}"
+    | .filename file => s!"filename {describeFile file}"
+    | .global first last argument => s!"global `{argument}` on lines {first} to {last}"
+    | .interactiveGlobal first last argument =>
+      s!"interactive global `{argument}` on lines {first} to {last}"
+    | .help suffix => withSuffix "help" suffix
+    | .helpMode suffix => withSuffix "toggle help mode" suffix
+    | .insert line suffix => withSuffix s!"insert before line {line}" suffix
+    | .join first last suffix => withSuffix s!"join lines {first} to {last}" suffix
+    | .mark line name suffix => withSuffix s!"mark line {line} as `{name}`" suffix
+    | .list first last suffix => withSuffix s!"list lines {first} to {last}" suffix
+    | .move first last destination suffix =>
+      withSuffix s!"move lines {first} to {last} after line {destination}" suffix
+    | .number first last suffix => withSuffix s!"number lines {first} to {last}" suffix
+    | .print first last suffix => withSuffix s!"print lines {first} to {last}" suffix
+    | .promptMode suffix => withSuffix "toggle prompt" suffix
     | .quit => "quit"
+    | .forceQuit => "force quit"
+    | .read line file => s!"read {describeFile file} after line {line}"
+    | .substitute first last argument => s!"substitute `{argument}` on lines {first} to {last}"
+    | .copy first last destination suffix =>
+      withSuffix s!"copy lines {first} to {last} after line {destination}" suffix
+    | .undo suffix => withSuffix "undo" suffix
+    | .globalNonMatched first last argument =>
+      s!"global non matched `{argument}` on lines {first} to {last}"
+    | .interactiveGlobalNonMatched first last argument =>
+      s!"interactive global non matched `{argument}` on lines {first} to {last}"
+    | .write first last file => s!"write lines {first} to {last} to {describeFile file}"
+    | .lineNumber line suffix => withSuffix s!"print the number of line {line}" suffix
+    | .shell command => s!"run `{command}`"
+    | .null line => s!"print line {line} and move there"
 
 instance : ToString Command.Error where
   toString err :=

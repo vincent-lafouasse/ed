@@ -213,6 +213,72 @@ def discardedAddresses := resolves onLineFourOfFive [
   (",,p", .ok (.print 5 5 none)),
   ("3,,p", .ok (.print 3 3 none))]
 
+def commandsWithoutAddresses := resolves onLineFourOfFive [
+  ("h", .ok (.help none)),
+  ("H", .ok (.helpMode none)),
+  ("P", .ok (.promptMode none)),
+  ("u", .ok (.undo none)),
+  ("Q", .ok .forceQuit),
+  ("e", .ok (.edit none)),
+  ("E", .ok (.forceEdit none)),
+  ("f", .ok (.filename none)),
+  ("hn", .ok (.help (some .number))),
+  ("up", .ok (.undo (some .print)))]
+
+def defaultAddresses := resolves onLineFourOfFive [
+  ("a", .ok (.append 4 none)),
+  ("i", .ok (.insert 4 none)),
+  ("c", .ok (.change 4 4 none)),
+  ("d", .ok (.delete 4 4 none)),
+  ("j", .ok (.join 4 5 none)),
+  ("l", .ok (.list 4 4 none)),
+  ("n", .ok (.number 4 4 none)),
+  ("r", .ok (.read 5 none)),
+  ("w", .ok (.write 1 5 none)),
+  ("=", .ok (.lineNumber 5 none)),
+  ("dp", .ok (.delete 4 4 (some .print))),
+  ("=l", .ok (.lineNumber 5 (some .list)))]
+
+def givenAddresses := resolves onLineFourOfFive [
+  ("0a", .ok (.append 0 none)),
+  ("2a", .ok (.append 2 none)),
+  ("$a", .ok (.append 5 none)),
+  ("'ai", .ok (.insert 2 none)),
+  ("1i", .ok (.insert 1 none)),
+  ("2,3c", .ok (.change 2 3 none)),
+  ("1d", .ok (.delete 1 1 none)),
+  ("2,3d", .ok (.delete 2 3 none)),
+  (",d", .ok (.delete 1 5 none)),
+  (";d", .ok (.delete 4 5 none)),
+  ("'a,'bd", .ok (.delete 2 3 none)),
+  ("1;+1d", .ok (.delete 1 2 none)),
+  ("2,3dn", .ok (.delete 2 3 (some .number))),
+  ("1,3j", .ok (.join 1 3 none)),
+  ("-,.l", .ok (.list 3 4 none)),
+  ("2n", .ok (.number 2 2 none)),
+  ("0r", .ok (.read 0 none)),
+  (".r", .ok (.read 4 none)),
+  ("2w", .ok (.write 2 2 none)),
+  ("2,3w", .ok (.write 2 3 none)),
+  (".=", .ok (.lineNumber 4 none)),
+  ("'b=", .ok (.lineNumber 3 none))]
+
+def extraAddresses := resolves onLineFourOfFive [
+  ("1,2a", .ok (.append 2 none)),
+  ("9,1a", .ok (.append 1 none)),
+  ("1;+1i", .ok (.insert 2 none)),
+  ("1,3=", .ok (.lineNumber 3 none)),
+  ("1,2r", .ok (.read 2 none)),
+  ("1,2,3d", .ok (.delete 2 3 none)),
+  ("9,1,2w", .ok (.write 1 2 none))]
+
+def commandsOnEmptyBuffer := resolves emptyBuffer [
+  ("a", .ok (.append 0 none)),
+  ("0a", .ok (.append 0 none)),
+  ("$a", .ok (.append 0 none)),
+  ("r", .ok (.read 0 none)),
+  ("=", .ok (.lineNumber 0 none))]
+
 def addresslessCommands := resolves onLineFourOfFive [
   ("1h", .error (.unexpectedNumAddresses 1)),
   (".H", .error (.unexpectedNumAddresses 1)),
@@ -330,5 +396,48 @@ def invalidDestinations := resolves onLineFourOfFive [
   ("1t6", .error (.lineOutOfRange 6)),
   ("1t'z", .error (.unsetMark 'z')),
   ("1,2t$+1", .error (.lineOutOfRange 6))]
+
+def fileArguments := resolves onLineFourOfFive [
+  ("e file", .ok (.edit (some "file"))),
+  ("E file", .ok (.forceEdit (some "file"))),
+  ("f file", .ok (.filename (some "file"))),
+  ("r file", .ok (.read 5 (some "file"))),
+  ("0r file", .ok (.read 0 (some "file"))),
+  ("w file", .ok (.write 1 5 (some "file"))),
+  ("2,3w file", .ok (.write 2 3 (some "file"))),
+  ("r !ls", .ok (.read 5 (some "!ls"))),
+  (".w !wc -l", .ok (.write 4 4 (some "!wc -l"))),
+  ("!ls -l", .ok (.shell "ls -l"))]
+
+def markArguments := resolves onLineFourOfFive [
+  ("kx", .ok (.mark 4 'x' none)),
+  ("1kx", .ok (.mark 1 'x' none)),
+  ("$kp", .ok (.mark 5 'p' none)),
+  ("'akb", .ok (.mark 2 'b' none)),
+  ("1,3kx", .ok (.mark 3 'x' none)),
+  ("kxn", .ok (.mark 4 'x' (some .number)))]
+
+def destinations := resolves onLineFourOfFive [
+  ("m0", .ok (.move 4 4 0 none)),
+  ("m$", .ok (.move 4 4 5 none)),
+  ("1,2m3", .ok (.move 1 2 3 none)),
+  ("1m.", .ok (.move 1 1 4 none)),
+  ("1m+1", .ok (.move 1 1 5 none)),
+  ("1m'b", .ok (.move 1 1 3 none)),
+  ("1,2m$-1p", .ok (.move 1 2 4 (some .print))),
+  ("t0", .ok (.copy 4 4 0 none)),
+  ("t.", .ok (.copy 4 4 4 none)),
+  ("1,3t2", .ok (.copy 1 3 2 none)),
+  (",t$", .ok (.copy 1 5 5 none)),
+  ("1t'an", .ok (.copy 1 1 2 (some .number)))]
+
+def regexArguments := resolves onLineFourOfFive [
+  ("s/a/b/", .ok (.substitute 4 4 "/a/b/")),
+  (",s/a/b/g", .ok (.substitute 1 5 "/a/b/g")),
+  ("g/re/p", .ok (.global 1 5 "/re/p")),
+  ("2,3g/re/d", .ok (.global 2 3 "/re/d")),
+  ("v/re/p", .ok (.globalNonMatched 1 5 "/re/p")),
+  ("G/re/", .ok (.interactiveGlobal 1 5 "/re/")),
+  ("2V/re/", .ok (.interactiveGlobalNonMatched 2 2 "/re/"))]
 
 end Tests
