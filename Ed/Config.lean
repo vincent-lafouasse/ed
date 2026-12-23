@@ -22,7 +22,7 @@ def Subarray.front? (self : Subarray α) : Option α :=
 def Subarray.uncons? (self : Subarray α) : Option (α × Subarray α) :=
   self.front?.map λ val => (val, self.popFront)
 
-partial def Subarray.foldl (f : β → α → β) (init : β) (as : Subarray α) : β :=
+partial def Subarray.foldl (f : α → β → α) (init : α) (as : Subarray β) : α :=
   match as.uncons? with
   | .some (val, rest) => foldl f (f init val) rest
   | .none => init
