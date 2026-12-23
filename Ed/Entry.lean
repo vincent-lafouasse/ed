@@ -101,6 +101,7 @@ inductive Command where
 inductive Command.Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
+  | unknownCommand
 
 def Command.Error.ofAddrrError (err : Address.ParseError) : Command.Error :=
   .ofAddrError err
@@ -113,7 +114,8 @@ def Command.parse (input : String.Slice) : Except Error Command := do
     if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
     else return quit
   if input == "p" then return print addrs
-  return null addrs
+  if input == "" then return null addrs
+  throw .unknownCommand
 
 inductive StringOrEof
   | str (s : String.Slice)
