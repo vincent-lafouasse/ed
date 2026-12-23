@@ -72,13 +72,17 @@ partial def Repl.run (state : State) : IO Unit := do
     IO.println "oops, unimplemented"
     run state
 
+open IO.FS
+open System.FilePath
 def State.from_config (cfg : Config) : IO State := do
-  let buffer : Array String ←
+  let (buffer, file) ←
     match cfg.file with
-    | .some file => IO.FS.lines file
-    | .none => pure #[]
-  let open_file := (IO.FS.Handle.mk · IO.FS.Mode.write)
-  let file ← cfg.file |> Option.mapM open_file
+    | .none => pure (#[], none)
+    | .some path =>
+      if (← pathExists path) then
+        pure (← IO.FS.lines path, some (← Handle.mk path .readWrite))
+      else
+        pure (#[], some (← Handle.mk path .writeNew))
   pure {
         buffer
         file
