@@ -1,3 +1,5 @@
+-- Written by Claude.
+
 module
 
 import all Ed.Command

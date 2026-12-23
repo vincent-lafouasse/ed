@@ -1,3 +1,5 @@
+-- Written by Claude.
+
 module
 
 public import Ed.Command

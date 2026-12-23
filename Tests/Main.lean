@@ -1,3 +1,5 @@
+-- Written by Claude.
+
 module
 
 import Tests.Infra.Instances
@@ -5,11 +7,25 @@ import Tests.Infra.Instances
 import Tests.Runner
 import all Tests.Instances
 import all Tests.Address
+import all Tests.Base
 import all Tests.Command
 import all Tests.Config
 
 public def main : IO UInt32 :=
   runUntilFailure [
+    runSuite "String.popFront" Tests.withoutFirstCharacter,
+    runSuite "String.pop" Tests.withoutLastCharacter,
+    runSuite "String.Slice.popFront" Tests.sliceWithoutFirstCharacter,
+    runSuite "String.Slice.pop" Tests.sliceWithoutLastCharacter,
+    runSuite "Combinator.either" Tests.eitherPredicate,
+    runSuite "Combinator.both" Tests.bothPredicates,
+    runSuite "Combinator.not" Tests.negatedPredicate,
+    runSuite "Bool.thenSome" Tests.someWhenTrue,
+    runSuite "Bool.then" Tests.lazilySomeWhenTrue,
+    runSuite "Bool.okOr" Tests.errorWhenFalse,
+    runSuite "Bool.okOrElse" Tests.lazyErrorWhenFalse,
+    runSuite "Option.okOr" Tests.errorWhenNone,
+    runSuite "Option.okOrElse" Tests.lazyErrorWhenNone,
     runSuite "Config.parse, options" Tests.options,
     runSuite "Config.parse, files" Tests.files,
     runSuite "Address.parse, symbols and marks" Tests.symbolsAndMarks,
@@ -58,6 +74,7 @@ public def main : IO UInt32 :=
     runSuite "Command.Raw.resolve, scroll counts" Tests.scrollCounts,
     runSuite "Command.Raw.resolve, destinations" Tests.destinations,
     runSuite "Command.Raw.resolve, regex arguments" Tests.regexArguments,
+    runSuite "Config.parse, grouped options" Tests.groupedOptions,
     runSuite "Address.parse, searches" Tests.searches,
     runSuite "Address.parse, delimiters inside searches" Tests.delimitersInsideSearches,
     runSuite "Address.parse, unclosed searches" Tests.unclosedSearches,

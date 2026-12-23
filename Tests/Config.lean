@@ -1,3 +1,5 @@
+-- Written by Claude.
+
 module
 
 public import Ed.Config
@@ -39,5 +41,13 @@ def files := parserSuite Config.parse [
   (["--", "-x"], .ok { file := some "-x" }),
   (["--", "--"], .ok { file := some "--" }),
   (["-s", "--", "-p"], .ok { file := some "-p", silent := true })]
+
+def groupedOptions := parserSuite Config.parse [
+  (["-ss"], .ok { silent := true }),
+  (["-p> "], .ok { prompt := some "> " }),
+  (["-ps"], .ok { prompt := some "s" }),
+  (["-sp", "> "], .ok { silent := true, prompt := some "> " }),
+  (["-sp> "], .ok { silent := true, prompt := some "> " }),
+  (["-sp"], .error .expectedPrompt)]
 
 end Tests

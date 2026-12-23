@@ -1,3 +1,5 @@
+-- Written by Claude.
+
 module
 
 public import Tests.Infra.TestSuite
@@ -5,47 +7,161 @@ public import Tests.Infra.TestSuite
 import Tests.Ansi
 import Tests.Runner
 
+public inductive Input
+  | line (text : String)
+  | unterminated (text : String)
+  | pause
+  | signal (name : String)
+
+public instance : Coe String Input where
+  coe := .line
+
 public structure Session where
   file : List String := ["one", "two", "three"]
+  setup : String := ""
   options : List String := ["-s"]
   operands : List String := ["file"]
-  commands : List String
+  onTerminal : Bool := false
+  commands : List Input
+  filter : String := "cat"
   prints : List String := []
+  endsAtPrompt : Bool := false
   leaves : List String := file
+  leavesIn : String := "file"
+  leavesNothing : Bool := false
+  diagnoses : Bool := false
   succeeds : Bool := true
 
 namespace Session
 
 structure Observation where
-  prints : List String
-  leaves : List String
+  prints : String
+  leaves : Option String
+  diagnoses : Bool
   succeeds : Bool
+  finishes : Bool
   deriving BEq
 
 def toText (lines : List String) : String :=
   String.join (lines.map (· ++ "\n"))
 
-def toLines (text : String) : List String :=
-  if text.isEmpty then [] else (text.dropSuffix "\n").toString.splitOn "\n"
+def expected (session : Session) : Observation where
+  prints := if session.endsAtPrompt then "\n".intercalate session.prints else toText session.prints
+  leaves := if session.leavesNothing then none else some (toText session.leaves)
+  diagnoses := session.diagnoses
+  succeeds := session.succeeds
+  finishes := true
 
-def expected (session : Session) : Observation :=
-  { prints := session.prints, leaves := session.leaves, succeeds := session.succeeds }
+def pauseLength : UInt32 := 150
+
+def secondsAllowed : Nat := 10
+
+def feed (stdin : IO.FS.Handle) (pidFile : System.FilePath) (input : Input) : IO Unit := do
+  match input with
+  | .line text => stdin.putStr s!"{text}\n"
+  | .unterminated text => stdin.putStr text
+  | .pause => IO.sleep pauseLength
+  | .signal name =>
+    IO.sleep pauseLength
+    let pid := (← IO.FS.readFile pidFile).trimAscii.toString
+    discard <| IO.Process.output { cmd := "kill", args := #["-s", name, pid] }
+    IO.sleep pauseLength
+
+def feedAll (stdin : IO.FS.Handle) (pidFile : System.FilePath) (session : Session) : IO Unit := do
+  try
+    for input in session.commands do
+      feed stdin pidFile input
+      stdin.flush
+      if session.onTerminal then IO.sleep pauseLength
+  catch
+    | .resourceVanished .. => pure ()
+    | err => throw err
+
+def launcher (session : Session) : String :=
+  "\n".intercalate [
+    "echo $$ > ../pid",
+    "ulimit -t 5",
+    if session.onTerminal then "stty -echo -onlcr" else "",
+    session.setup,
+    "exec \"$0\" \"$@\""]
+
+def spawn (ed work home : System.FilePath) (session : Session) :
+    IO (IO.Process.Child { stdin := .piped, stdout := .piped, stderr := .piped }) := do
+  let shell := #["sh", "-c", session.launcher, ed.toString]
+    ++ session.options.toArray ++ session.operands.toArray
+  let argv := if session.onTerminal then #["script", "-q", "/dev/null"] ++ shell else shell
+  IO.Process.spawn {
+    cmd := argv[0]!
+    args := argv.drop 1
+    cwd := work
+    env := #[("HOME", some home.toString), ("LC_ALL", some "C")]
+    stdin := .piped
+    stdout := .piped
+    stderr := .piped
+    setsid := true
+  }
+
+def waitOrKill {cfg : IO.Process.StdioConfig} (child : IO.Process.Child cfg) :
+    IO (Option UInt32) := do
+  for _ in [0:secondsAllowed * 100] do
+    if let some exitCode ← child.tryWait then return some exitCode
+    IO.sleep 10
+  child.kill
+  discard child.wait
+  pure none
+
+def filtered (command : String) (output : ByteArray) : IO String := do
+  let { stdout, .. } ← IO.Process.binOutput { cmd := "sh", args := #["-c", command] } output
+  pure (String.fromUTF8Lossy stdout)
 
 def observe (ed : System.FilePath) (session : Session) : IO Observation :=
-  IO.FS.withTempDir λ dir => do
-    let file := dir / "file"
-    IO.FS.writeFile file (toText session.file)
-    let args := (session.options ++ session.operands).toArray
-    let { stdout, exitCode, .. } ←
-      IO.Process.output { cmd := ed.toString, args, cwd := dir } (toText session.commands)
-    let leaves := toLines (← IO.FS.readFile file)
-    pure { prints := toLines stdout, leaves, succeeds := exitCode == 0 }
+  IO.FS.withTempDir λ root => do
+    let work := root / "work"
+    let home := root / "home"
+    IO.FS.createDir work
+    IO.FS.createDir home
+    IO.FS.writeFile (work / "file") (toText session.file)
+    let (stdin, child) ← (← session.spawn ed work home).takeStdin
+    let stdout ← IO.asTask (prio := .dedicated) child.stdout.readBinToEnd
+    let stderr ← IO.asTask (prio := .dedicated) child.stderr.readBinToEnd
+    if session.onTerminal then IO.sleep (2 * pauseLength)
+    feedAll stdin (root / "pid") session
+    let exitCode ← waitOrKill child
+    let left := work / session.leavesIn
+    pure {
+      prints := ← filtered session.filter (← IO.ofExcept stdout.get)
+      leaves := ← if ← left.pathExists then some <$> IO.FS.readFile left else pure none
+      diagnoses := !(← IO.ofExcept stderr.get).isEmpty
+      succeeds := exitCode == some 0
+      finishes := exitCode.isSome
+    }
 
-def describeLines (lines : List String) : String :=
-  if lines.isEmpty then "nothing" else ", ".intercalate (lines.map λ line => s!"`{line}`")
+def describeText (text : String) : String :=
+  match text.splitOn "\n" |>.reverse with
+  | [""] => "nothing"
+  | "" :: lines => quoted lines.reverse
+  | lines => s!"{quoted lines.reverse}, without a final newline"
+where quoted (lines : List String) : String :=
+  ", ".intercalate (lines.map λ line => s!"`{line}`")
+
+def describeFile (contents : Option String) : String :=
+  contents.elim "no file" describeText
+
+def describeInput (input : Input) : String :=
+  match input with
+  | .line text => s!"`{text}`"
+  | .unterminated text => s!"`{text}` without a newline"
+  | .pause => "pause"
+  | .signal name => s!"SIG{name}"
 
 def describeExit (succeeds : Bool) : String :=
   if succeeds then "success" else "failure"
+
+def describeEnding (finishes : Bool) : String :=
+  if finishes then "by itself" else s!"killed after {secondsAllowed} seconds"
+
+def describeStderr (diagnoses : Bool) : String :=
+  if diagnoses then "a diagnostic" else "nothing"
 
 def difference (label expected actual : String) : List String :=
   if expected == actual then [] else [
@@ -55,17 +171,23 @@ def difference (label expected actual : String) : List String :=
 def report (name : String) (expected actual : Observation) : String :=
   "\n".intercalate <|
     s!"  {Ansi.bold name}"
-      :: difference "output" (describeLines expected.prints) (describeLines actual.prints)
-      ++ difference "file" (describeLines expected.leaves) (describeLines actual.leaves)
+      :: difference "output" (describeText expected.prints) (describeText actual.prints)
+      ++ difference "file" (describeFile expected.leaves) (describeFile actual.leaves)
+      ++ difference "stderr" (describeStderr expected.diagnoses) (describeStderr actual.diagnoses)
       ++ difference "exit" (describeExit expected.succeeds) (describeExit actual.succeeds)
+      ++ difference "ended" (describeEnding expected.finishes) (describeEnding actual.finishes)
 
 open TestSuite in
 public def runAll (ed : System.FilePath) (label : String) (sessions : List Session) :
     IO Summary := do
-  let cases ← sessions.mapM λ session => do
+  let observations ← sessions.mapM λ session => IO.asTask (session.observe ed)
+  let cases ← (sessions.zip observations).mapM λ (session, observation) => do
+    let setup := if session.setup.isEmpty then "" else s!"{session.setup}; "
     let invocation := " ".intercalate ("ed" :: session.options ++ session.operands)
-    let name := s!"{invocation}: {describeLines session.commands}"
-    pure { name, input := ← session.observe ed, expected := session.expected }
+    let terminal := if session.onTerminal then " on a terminal" else ""
+    let commands := ", ".intercalate (session.commands.map describeInput)
+    let name := s!"{setup}{invocation}{terminal}: {commands}".replace "\n" "\\n"
+    pure { name, input := ← IO.ofExcept observation.get, expected := session.expected }
   runSuite label {
     checker := { run := id, report := λ case actual => report case.name case.expected actual }
     cases
