@@ -1,6 +1,6 @@
 module
 
-import Ed.Entry
+import all Ed.Entry
 
 public def Tests.Address.tests : List (String × Bool) :=
   [("parse '.' as current",

@@ -33,7 +33,7 @@ def State.fromConfig (cfg : Config) : IO State := do
         terse := false
         silent := cfg.silent }
 
-public inductive Address where
+inductive Address where
   | implied
   | current
   | last
@@ -41,11 +41,11 @@ public inductive Address where
   -- | relative (n : Int) yeah yeah i know
   | marked (mark : Char)
 
-public inductive Address.ParseError where
+inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
-public def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
+def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
   | some '.' => pure (current, s.popFront)
   | some '$' => pure (last, s.popFront)
