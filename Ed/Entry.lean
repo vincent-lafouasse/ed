@@ -74,7 +74,7 @@ partial def Repl.run (state : State) : IO Unit := do
 
 open IO.FS
 open System.FilePath
-def State.from_config (cfg : Config) : IO State := do
+def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
     match cfg.file with
     | .none => pure (#[], none)
@@ -93,5 +93,5 @@ def State.from_config (cfg : Config) : IO State := do
 
 public def entry (args : List String) : IO Unit := do
   let cfg ← Config.parse args |> IO.ofExcept
-  let state ← State.from_config cfg
+  let state ← State.fromConfig cfg
   Repl.run state
