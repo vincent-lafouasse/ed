@@ -12,6 +12,16 @@ def BytesOrEof.get? (self : BytesOrEof) : Option ByteSlice :=
   | .bytes bs => bs
   | .eof => none
 
+partial def Input.readlineBytes (stream : IO.FS.Stream) : IO ByteArray :=
+  go ByteArray.empty stream
+where go (acc : ByteArray) (stream : IO.FS.Stream) : IO ByteArray := do
+  let byteSingleton ← stream.read 1
+  let acc := acc.append byteSingleton
+  if Char.ofUInt8 byteSingleton[0]! == '\n' then
+    pure acc
+  else
+    go acc stream
+
 def Repl.readline : IO BytesOrEof := do
   let stdin ← IO.getStdin
   let raw ← IO.FS.Stream.getLine stdin
