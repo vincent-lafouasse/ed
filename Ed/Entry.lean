@@ -56,6 +56,16 @@ def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slic
       |>.okOr (.invalidMark mark)
   | _ => pure (implied, s)
 
+inductive Address.Separator
+  | comma
+  | semicolon
+
+def Address.Separator.parse (c : Char) : Option Address.Separator :=
+  match c with
+  | ',' => pure .comma
+  | ';' => pure .semicolon
+  | _ => none
+
 structure Range where
   fst : Address
   snd : Address
