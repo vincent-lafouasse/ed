@@ -101,7 +101,9 @@ where go (base : Address) (s : String.Slice) := do
     then (sign * i, s)
     else (sign, s)
   match opt with
-  | some (i, s) => go (.offset base i) s
+  | some (i, s) =>
+    let base := if let implied := base then current else base
+    go (.offset base i) s
   | none => pure (base, s)
 
 inductive Separator
