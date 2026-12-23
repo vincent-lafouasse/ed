@@ -1,6 +1,7 @@
 module
 
-import all Ed.Entry
+public import Ed.Address
+public import Ed.Command
 
 deriving instance BEq for Address.ParseError
 

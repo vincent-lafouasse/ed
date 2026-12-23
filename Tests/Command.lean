@@ -1,6 +1,6 @@
 module
 
-import all Ed.Entry
+import all Ed.Command
 import all Tests.Instances
 import Tests.Parser
 
@@ -59,12 +59,12 @@ def malformedCommands :=
       ("'Ap", .error (.ofAddrError (.invalidMark 'A'))),
       ("'", .error (.ofAddrError .absentMark))]
 
-def onLineFourOfFive : Address.Context :=
+def onLineFourOfFive : State.Context :=
   { currentLine := 4, lastLine := 5, marks := [('a', 2), ('b', 3)] }
 
-def emptyBuffer : Address.Context := { currentLine := 0, lastLine := 0 }
+def emptyBuffer : State.Context := { currentLine := 0, lastLine := 0 }
 
-def resolves (context : Address.Context) (table : List (String × Except Command.Error Command)) :=
+def resolves (context : State.Context) (table : List (String × Except Command.Error Command)) :=
   parserSuite (λ input => parseRaw input >>= Command.Raw.resolve context) table
 
 def quitAddresses :=

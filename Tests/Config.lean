@@ -3,14 +3,14 @@ module
 public import Ed.Config
 import Tests.Parser
 
+namespace Tests
+
 deriving instance BEq for Config
 
 deriving instance BEq for Config.ParseError
 
 instance : ToString Config where
   toString cfg := s!"file: {cfg.file}, prompt: {cfg.prompt}, silent: {cfg.silent}"
-
-namespace Tests
 
 def options :=
   parserSuite Config.parse

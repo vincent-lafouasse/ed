@@ -1,0 +1,34 @@
+module
+
+import Ed.Command
+public import Ed.State
+
+inductive StringOrEof
+  | str (s : String.Slice)
+  | eof
+
+def StringOrEof.get? (self : StringOrEof) : Option String.Slice :=
+  match self with
+  | .str s => s
+  | .eof => none
+
+def Repl.readline : IO StringOrEof := do
+  let stdin ← IO.getStdin
+  let raw ← IO.FS.Stream.getLine stdin
+  if raw.isEmpty then return .eof
+  let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
+  pure (.str (trim raw))
+
+public partial def Repl.run (state : State) : IO Unit := do
+  IO.print state.prompt
+  (← IO.getStdout).flush
+  let some line := (← Repl.readline).get? | return
+  match Command.Raw.parse line >>= Command.Raw.resolve state.context with
+  | .ok .quit => pure ()
+  | .error _err =>
+    let msg := if state.terse then "?" else s!"invalid: `{line}`"
+    IO.println msg
+    run state
+  | _ =>
+    IO.println "oops, unimplemented"
+    run state
