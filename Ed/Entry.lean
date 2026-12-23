@@ -42,13 +42,21 @@ public inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
+def String.Slice.popFront := (String.Slice.drop · 1)
+
+def String.Slice.peek? (s : String.Slice) := s.popFront.front?
+
 public def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
-  match s.front?, (s.drop 1).front? with
-  | some '.', _ => pure (current, s.drop 1)
-  | some '$', _ => pure (last, s.drop 1)
-  | some '\'', some c => if c.isLower then pure (marked c, s.drop 2) else throw (.invalidMark c)
-  | some '\'', none => throw (.absentMark)
-  | _, _ => pure (implied, s)
+  match s.front? with
+  | some '.' => pure (current, s.popFront)
+  | some '$' => pure (last, s.popFront)
+  | some '\'' =>
+    if let some mark := s.peek? then
+      if mark.isLower
+      then pure (marked mark, s.drop 2)
+      else throw (.invalidMark mark)
+    else throw (.absentMark)
+  | _ => pure (implied, s)
 
 structure Range where
   fst : Address
