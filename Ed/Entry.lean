@@ -76,7 +76,7 @@ inductive Chain
   | address (addr : Address)
   deriving BEq
 
-partial def Chain.length (chain : Chain) : Nat :=
+def Chain.length (chain : Chain) : Nat :=
   if chain == .address .implied then 0 else go chain
 where go chain :=
     match chain with
