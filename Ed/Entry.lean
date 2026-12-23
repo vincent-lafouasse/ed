@@ -51,26 +51,26 @@ def StringOrEof.get? (self : StringOrEof) : Option String.Slice :=
   | .str s => s
   | .eof => none
 
-def repl_readline : IO StringOrEof := do
+def Repl.readline : IO StringOrEof := do
   let stdin ← IO.getStdin
   let raw ← IO.FS.Stream.getLine stdin
   if raw.isEmpty then return .eof
   let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
   pure (.str (trim raw))
 
-partial def repl (state : State) : IO Unit := do
+partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
-  let some line := (← repl_readline).get? | return
+  let some line := (← Repl.readline).get? | return
   match Command.parse line with
   | some .quit => pure ()
   | none =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
     IO.println msg
-    repl state
+    run state
   | _ =>
     IO.println "oops, unimplemented"
-    repl state
+    run state
 
 def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ←
