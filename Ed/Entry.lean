@@ -63,9 +63,9 @@ def charToInt (c : Char) : Option Nat :=
     (byte - zero).toNat
   else none
 
--- should start on a digit. should probably pass a proof but eh
-partial def parseInteger (s : String.Slice) : Nat × String.Slice :=
-  go s 0
+partial def parseInteger (s : String.Slice) : Option (Nat × String.Slice) := do
+  let c ← s.front?
+  c.isDigit.then (go s 0)
 where go (s : String.Slice) (acc : Nat) : Nat × String.Slice :=
   match s.front? with
   | none => (acc, s)
@@ -74,7 +74,7 @@ where go (s : String.Slice) (acc : Nat) : Nat × String.Slice :=
     then go s.popFront (10 * acc + i)
     else (acc, s)
 
-def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
+def parseBase (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
   | some '.' => pure (current, s.popFront)
   | some '$' => pure (last, s.popFront)
@@ -83,13 +83,26 @@ def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
     mark.isLower
       |>.then (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
-  | some c =>
-    if Char.isDigit c
-    then
-      let (i, s) := parseInteger s
-      pure (.absolute i, s)
+  | _ =>
+    if let some (i, s) := parseInteger s
+    then pure (.absolute i, s)
     else pure (implied, s)
-  | _ => pure (implied, s)
+
+partial def parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
+  let (base, s) ← parseBase s
+  go base s
+where go (base : Address) (s : String.Slice) := do
+  let opt : Option (Int × String.Slice) := match s.front? with
+  | some '+' => some (1, s.popFront)
+  | some '-' => some (-1, s.popFront)
+  | _ => none
+  let opt := opt.map λ (sign, s) =>
+    if let some (i, s) := parseInteger s
+    then (sign * i, s)
+    else (sign, s)
+  match opt with
+  | some (i, s) => go (.offset base i) s
+  | none => pure (base, s)
 
 inductive Separator
   | comma
