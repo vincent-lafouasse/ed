@@ -9,6 +9,53 @@ namespace Tests
 def parseRaw (input : String) : Except Command.Error Command.Raw :=
   Command.Raw.parse input.toSlice
 
+def commandKinds := parserSuite (withRest Command.Kind.parse) [
+  ("", .ok (.null, "")),
+  ("a", .ok (.append, "")),
+  ("c", .ok (.change, "")),
+  ("d", .ok (.delete, "")),
+  ("e file", .ok (.edit, " file")),
+  ("E file", .ok (.forceEdit, " file")),
+  ("f file", .ok (.filename, " file")),
+  ("g/re/p", .ok (.global, "/re/p")),
+  ("G/re/", .ok (.interactiveGlobal, "/re/")),
+  ("h", .ok (.help, "")),
+  ("H", .ok (.helpMode, "")),
+  ("i", .ok (.insert, "")),
+  ("j", .ok (.join, "")),
+  ("kx", .ok (.mark, "x")),
+  ("kp", .ok (.mark, "p")),
+  ("l", .ok (.list, "")),
+  ("m3", .ok (.move, "3")),
+  ("n", .ok (.number, "")),
+  ("p", .ok (.print, "")),
+  ("P", .ok (.promptMode, "")),
+  ("q", .ok (.quit, "")),
+  ("Q", .ok (.forceQuit, "")),
+  ("r file", .ok (.read, " file")),
+  ("s/a/b/g", .ok (.substitute, "/a/b/g")),
+  ("t.", .ok (.copy, ".")),
+  ("u", .ok (.undo, "")),
+  ("v/re/p", .ok (.globalNonMatched, "/re/p")),
+  ("V/re/", .ok (.interactiveGlobalNonMatched, "/re/")),
+  ("w file", .ok (.write, " file")),
+  ("=", .ok (.lineNumber, "")),
+  ("!ls", .ok (.shell, "ls"))]
+
+def unknownLetters := parserSuite (withRest Command.Kind.parse) [
+  ("b", .error (.unknownCommand "b")),
+  ("o", .error (.unknownCommand "o")),
+  ("x", .error (.unknownCommand "x")),
+  ("y", .error (.unknownCommand "y")),
+  ("z", .error (.unknownCommand "z")),
+  ("A", .error (.unknownCommand "A")),
+  ("D", .error (.unknownCommand "D")),
+  ("W", .error (.unknownCommand "W")),
+  ("1", .error (.unknownCommand "1")),
+  (",", .error (.unknownCommand ",")),
+  ("?", .error (.unknownCommand "?")),
+  ("é", .error (.unknownCommand "é"))]
+
 def commandLetters := parserSuite parseRaw [
   ("", .ok { kind := .null, addrs := .address .implied }),
   ("$", .ok { kind := .null, addrs := .address .last }),
@@ -38,6 +85,29 @@ def printSuffixes := parserSuite parseRaw [
     addrs := .chained .implied .comma (.address .implied)
     suffix := some .list
   })]
+
+def suffixedCommands := parserSuite parseRaw [
+  ("ap", .ok { kind := .append, addrs := .address .implied, suffix := some .print }),
+  ("cl", .ok { kind := .change, addrs := .address .implied, suffix := some .list }),
+  ("dn", .ok { kind := .delete, addrs := .address .implied, suffix := some .number }),
+  ("hp", .ok { kind := .help, addrs := .address .implied, suffix := some .print }),
+  ("Hp", .ok { kind := .helpMode, addrs := .address .implied, suffix := some .print }),
+  ("in", .ok { kind := .insert, addrs := .address .implied, suffix := some .number }),
+  ("jp", .ok { kind := .join, addrs := .address .implied, suffix := some .print }),
+  ("ln", .ok { kind := .list, addrs := .address .implied, suffix := some .number }),
+  ("nl", .ok { kind := .number, addrs := .address .implied, suffix := some .list }),
+  ("Pp", .ok { kind := .promptMode, addrs := .address .implied, suffix := some .print }),
+  ("ul", .ok { kind := .undo, addrs := .address .implied, suffix := some .list }),
+  ("=p", .ok { kind := .lineNumber, addrs := .address .implied, suffix := some .print })]
+
+def refusedSuffixes := parserSuite parseRaw [
+  ("ep", .error (.unknownCommand "ep")),
+  ("El", .error (.unknownCommand "El")),
+  ("fn", .error (.unknownCommand "fn")),
+  ("ql", .error (.unknownCommand "ql")),
+  ("Qp", .error (.unknownCommand "Qp")),
+  ("rl", .error (.unknownCommand "rl")),
+  ("wn", .error (.unknownCommand "wn"))]
 
 def malformedCommands := parserSuite parseRaw [
   ("z", .error (.unknownCommand "z")),
