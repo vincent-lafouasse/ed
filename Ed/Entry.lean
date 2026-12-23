@@ -50,8 +50,7 @@ partial def repl (state : State) : IO Unit := do
   (← IO.getStdout).flush
   let some input ← repl_readline | return
   match Command.parse input with
-  | some .quit =>
-    pure ()
+  | some .quit => pure ()
   | some (.print _range) =>
     IO.println "oops, unimplemented"
     repl state
@@ -63,10 +62,8 @@ partial def repl (state : State) : IO Unit := do
 def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ←
     match cfg.infile with
-    | .some infile =>
-      IO.FS.lines infile
-    | .none =>
-      pure #[]
+    | .some infile => IO.FS.lines infile
+    | .none => pure #[]
   let open_outfile := flip IO.FS.Handle.mk IO.FS.Mode.write
   let outfile ← cfg.infile |> Option.mapM open_outfile
   pure {
