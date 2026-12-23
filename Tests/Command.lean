@@ -213,4 +213,122 @@ def discardedAddresses := resolves onLineFourOfFive [
   (",,p", .ok (.print 5 5 none)),
   ("3,,p", .ok (.print 3 3 none))]
 
+def addresslessCommands := resolves onLineFourOfFive [
+  ("1h", .error (.unexpectedNumAddresses 1)),
+  (".H", .error (.unexpectedNumAddresses 1)),
+  ("$P", .error (.unexpectedNumAddresses 1)),
+  ("1u", .error (.unexpectedNumAddresses 1)),
+  ("1Q", .error (.unexpectedNumAddresses 1)),
+  ("1e", .error (.unexpectedNumAddresses 1)),
+  ("1E", .error (.unexpectedNumAddresses 1)),
+  ("1f", .error (.unexpectedNumAddresses 1)),
+  ("1,2h", .error (.unexpectedNumAddresses 2)),
+  ("1;2u", .error (.unexpectedNumAddresses 2)),
+  ("1,$Q", .error (.unexpectedNumAddresses 2)),
+  ("1,2,3H", .error (.unexpectedNumAddresses 3)),
+  ("9h", .error (.unexpectedNumAddresses 1))]
+
+def invalidSingleLines := resolves onLineFourOfFive [
+  ("9a", .error (.lineOutOfRange 9)),
+  ("$+1a", .error (.lineOutOfRange 6)),
+  ("-9a", .error (.lineOutOfRange (-5))),
+  ("'za", .error (.unsetMark 'z')),
+  ("1,9a", .error (.lineOutOfRange 9)),
+  ("6i", .error (.lineOutOfRange 6)),
+  ("-5i", .error (.lineOutOfRange (-1))),
+  ("'z=", .error (.unsetMark 'z')),
+  ("6=", .error (.lineOutOfRange 6)),
+  ("9r", .error (.lineOutOfRange 9)),
+  ("'zr", .error (.unsetMark 'z'))]
+
+def invalidRanges := resolves onLineFourOfFive [
+  ("0d", .error (.lineOutOfRange 0)),
+  ("6d", .error (.lineOutOfRange 6)),
+  ("0,2d", .error (.lineOutOfRange 0)),
+  ("2,6d", .error (.lineOutOfRange 6)),
+  ("3,1d", .error (.backwardsRange 3 1)),
+  ("$,.d", .error (.backwardsRange 5 4)),
+  ("'b,'ad", .error (.backwardsRange 3 2)),
+  ("'z,$d", .error (.unsetMark 'z')),
+  ("1,'zd", .error (.unsetMark 'z')),
+  ("+2c", .error (.lineOutOfRange 6)),
+  ("5,2c", .error (.backwardsRange 5 2)),
+  ("0j", .error (.lineOutOfRange 0)),
+  ("4,6j", .error (.lineOutOfRange 6)),
+  ("3,2j", .error (.backwardsRange 3 2)),
+  ("0l", .error (.lineOutOfRange 0)),
+  ("2,1l", .error (.backwardsRange 2 1)),
+  ("6n", .error (.lineOutOfRange 6)),
+  ("5;-1n", .error (.backwardsRange 5 4)),
+  ("6w", .error (.lineOutOfRange 6)),
+  ("3,1w", .error (.backwardsRange 3 1)),
+  ("9dp", .error (.lineOutOfRange 9))]
+
+def currentLineOfEmptyBuffer := resolves emptyBuffer [
+  ("d", .error (.lineOutOfRange 0)),
+  ("l", .error (.lineOutOfRange 0)),
+  ("n", .error (.lineOutOfRange 0)),
+  (".d", .error (.lineOutOfRange 0)),
+  ("$l", .error (.lineOutOfRange 0)),
+  ("1a", .error (.lineOutOfRange 1)),
+  ("1d", .error (.lineOutOfRange 1))]
+
+def commandArguments := parserSuite parseRaw [
+  ("kx", .ok { kind := .mark, addrs := .address .implied, argument := "x" }),
+  ("kp", .ok { kind := .mark, addrs := .address .implied, argument := "p" }),
+  ("kn", .ok { kind := .mark, addrs := .address .implied, argument := "n" }),
+  ("kxp", .ok { kind := .mark, addrs := .address .implied, argument := "x", suffix := some .print }),
+  ("kpp", .ok { kind := .mark, addrs := .address .implied, argument := "p", suffix := some .print }),
+  ("e file", .ok { kind := .edit, addrs := .address .implied, argument := "file" }),
+  ("E file", .ok { kind := .forceEdit, addrs := .address .implied, argument := "file" }),
+  ("f file", .ok { kind := .filename, addrs := .address .implied, argument := "file" }),
+  ("r file", .ok { kind := .read, addrs := .address .implied, argument := "file" }),
+  ("w file", .ok { kind := .write, addrs := .address .implied, argument := "file" }),
+  ("w filep", .ok { kind := .write, addrs := .address .implied, argument := "filep" }),
+  ("w !wc", .ok { kind := .write, addrs := .address .implied, argument := "!wc" }),
+  ("r !ls -l", .ok { kind := .read, addrs := .address .implied, argument := "!ls -l" }),
+  ("m3", .ok { kind := .move, addrs := .address .implied, argument := "3" }),
+  ("m$", .ok { kind := .move, addrs := .address .implied, argument := "$" }),
+  ("m3p", .ok { kind := .move, addrs := .address .implied, argument := "3", suffix := some .print }),
+  ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := "'a" }),
+  ("t+1n", .ok { kind := .copy, addrs := .address .implied, argument := "+1", suffix := some .number }),
+  ("tl", .ok { kind := .copy, addrs := .address .implied, suffix := some .list }),
+  ("!ls -l", .ok { kind := .shell, addrs := .address .implied, argument := "ls -l" }),
+  ("!!", .ok { kind := .shell, addrs := .address .implied, argument := "!" }),
+  ("s/a/b/", .ok { kind := .substitute, addrs := .address .implied, argument := "/a/b/" }),
+  ("s/a/b/g", .ok { kind := .substitute, addrs := .address .implied, argument := "/a/b/g" }),
+  ("g/re/p", .ok { kind := .global, addrs := .address .implied, argument := "/re/p" }),
+  ("v/re/d", .ok { kind := .globalNonMatched, addrs := .address .implied, argument := "/re/d" }),
+  ("G/re/", .ok { kind := .interactiveGlobal, addrs := .address .implied, argument := "/re/" })]
+
+def linesBeforeArguments := resolves onLineFourOfFive [
+  ("1e file", .error (.unexpectedNumAddresses 1)),
+  ("1E file", .error (.unexpectedNumAddresses 1)),
+  ("1f file", .error (.unexpectedNumAddresses 1)),
+  ("1!ls", .error (.unexpectedNumAddresses 1)),
+  ("1,2!ls", .error (.unexpectedNumAddresses 2)),
+  ("0kx", .error (.lineOutOfRange 0)),
+  ("9kx", .error (.lineOutOfRange 9)),
+  ("'zkx", .error (.unsetMark 'z')),
+  ("9r file", .error (.lineOutOfRange 9)),
+  ("6w file", .error (.lineOutOfRange 6)),
+  ("3,1w file", .error (.backwardsRange 3 1)),
+  ("0m3", .error (.lineOutOfRange 0)),
+  ("6m1", .error (.lineOutOfRange 6)),
+  ("3,1m5", .error (.backwardsRange 3 1)),
+  ("0t3", .error (.lineOutOfRange 0)),
+  ("3,1t5", .error (.backwardsRange 3 1)),
+  ("6s/a/b/", .error (.lineOutOfRange 6)),
+  ("3,1s/a/b/", .error (.backwardsRange 3 1)),
+  ("6g/a/p", .error (.lineOutOfRange 6)),
+  ("3,1v/a/p", .error (.backwardsRange 3 1))]
+
+def invalidDestinations := resolves onLineFourOfFive [
+  ("1m6", .error (.lineOutOfRange 6)),
+  ("1m'z", .error (.unsetMark 'z')),
+  ("1m-5", .error (.lineOutOfRange (-1))),
+  ("1t6", .error (.lineOutOfRange 6)),
+  ("1t'z", .error (.unsetMark 'z')),
+  ("1,2t$+1", .error (.lineOutOfRange 6))]
+
 end Tests

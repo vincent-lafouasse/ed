@@ -89,9 +89,9 @@ instance : ToString Command.Suffix where
 
 instance : ToString Command.Raw where
   toString raw :=
-    match raw.suffix with
-    | none => s!"kind: {raw.kind}, addresses: {raw.addrs}"
-    | some suffix => s!"kind: {raw.kind}, addresses: {raw.addrs}, suffix: {suffix}"
+    let argument := if raw.argument.isEmpty then "" else s!", argument: `{raw.argument}`"
+    let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
+    s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
 instance : ToString Command where
   toString cmd :=
