@@ -6,7 +6,7 @@ example (n size : Nat) (h : size = n + 1) : n < size := by
   rw [h]
   exact My.lt_add_one n
 
-theorem My.Nat.pred_le : i - 1 ≤ i :=
+theorem My.Nat.pred_le {i : Nat} : i - 1 ≤ i :=
   match i with
   | 0 => Nat.le_refl 0
   | n + 1 => Nat.le.step (Nat.le_refl n)
@@ -16,7 +16,7 @@ example (i size : Nat) (h : i < size) : i - 1 < size :=
 
 example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
-theorem my.Nat.le_of_lt (a b : Nat) : a < b → a ≤ b := by
+theorem my.Nat.le_of_lt {a b : Nat} : a < b → a ≤ b := by
   intro (h : a + 1 ≤ b)
   refine Nat.le_trans ?_ h
   exact Nat.le.step (Nat.le_refl a)
