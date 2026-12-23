@@ -14,8 +14,8 @@ structure State where
   terse : Bool
   silent : Bool
 
-open IO.FS
-open System.FilePath
+open IO.FS in
+open System.FilePath in
 def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
     match cfg.file with
