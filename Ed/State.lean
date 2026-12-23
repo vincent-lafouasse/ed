@@ -8,7 +8,6 @@ public structure State where
   file : Option IO.FS.Handle
   prompt : String
   context : Address.Context
-  terse : Bool
   silent : Bool
   failed : Bool
 
@@ -34,7 +33,6 @@ public def State.fromConfig (cfg : Config) : IO State := do
       currentLine := buffer.size -- lines indexing is 1 based
       lastLine := buffer.size
     }
-    terse := true
     silent := cfg.silent
     failed := false
   }

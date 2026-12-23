@@ -3,7 +3,6 @@ module
 public structure Config where
   file : Option System.FilePath := none
   prompt : Option String := none
-  terse : Bool := false
   silent : Bool := false
 
 public inductive Config.ParseError where

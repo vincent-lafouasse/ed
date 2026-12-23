@@ -29,6 +29,5 @@ public partial def Repl.run (state : State) : IO UInt32 := do
     IO.println "oops, unimplemented"
     run { state with failed := true }
   | .error _err =>
-    let msg := if state.terse then "?" else s!"invalid: `{line}`"
-    IO.println msg
+    IO.println "?"
     run { state with failed := true }
