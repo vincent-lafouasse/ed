@@ -74,6 +74,8 @@ inductive Chain
   | address (addr : Address)
 
 partial def Chain.length (chain : Chain) : Nat :=
+  go chain where
+    go chain :=
   match chain with
   | .address _ => 1
   | .chained _ _ rest => 1 + length rest
@@ -128,8 +130,8 @@ partial def Repl.run (state : State) : IO Unit := do
   (← IO.getStdout).flush
   let some line := (← Repl.readline).get? | return
   match Command.parse line with
-  | some .quit => pure ()
-  | none =>
+  | .ok .quit => pure ()
+  | .error _err =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
     IO.println msg
     run state
