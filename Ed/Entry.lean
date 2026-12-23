@@ -40,6 +40,7 @@ inductive Address where
   -- | absolute (n : Nat)
   -- | relative (n : Int) yeah yeah i know
   | marked (mark : Char)
+  deriving BEq
 
 namespace Address
 
@@ -62,6 +63,7 @@ def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
 inductive Separator
   | comma
   | semicolon
+  deriving BEq
 
 def Separator.parse (c : Char) : Option Address.Separator :=
   match c with
@@ -72,13 +74,14 @@ def Separator.parse (c : Char) : Option Address.Separator :=
 inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
+  deriving BEq
 
 partial def Chain.length (chain : Chain) : Nat :=
-  go chain where
-    go chain :=
-  match chain with
-  | .address _ => 1
-  | .chained _ _ rest => 1 + length rest
+  if chain == .address .implied then 0 else go chain
+where go chain :=
+    match chain with
+    | .address _ => 1
+    | .chained _ _ rest => 1 + length rest
 
 partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
   let (addr, s) ← Address.parse s
