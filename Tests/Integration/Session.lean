@@ -8,6 +8,7 @@ import Tests.Runner
 public structure Session where
   file : List String := ["one", "two", "three"]
   options : List String := ["-s"]
+  operands : List String := ["file"]
   commands : List String
   prints : List String := []
   leaves : List String := file
@@ -34,7 +35,7 @@ def observe (ed : System.FilePath) (session : Session) : IO Observation :=
   IO.FS.withTempDir λ dir => do
     let file := dir / "file"
     IO.FS.writeFile file (toText session.file)
-    let args := (session.options ++ ["file"]).toArray
+    let args := (session.options ++ session.operands).toArray
     let { stdout, exitCode, .. } ←
       IO.Process.output { cmd := ed.toString, args, cwd := dir } (toText session.commands)
     let leaves := toLines (← IO.FS.readFile file)
@@ -62,7 +63,8 @@ open TestSuite in
 public def runAll (ed : System.FilePath) (label : String) (sessions : List Session) :
     IO Summary := do
   let cases ← sessions.mapM λ session => do
-    let name := s!"{" ".intercalate ("ed" :: session.options)}: {describeLines session.commands}"
+    let invocation := " ".intercalate ("ed" :: session.options ++ session.operands)
+    let name := s!"{invocation}: {describeLines session.commands}"
     pure { name, input := ← session.observe ed, expected := session.expected }
   runSuite label {
     checker := { run := id, report := λ case actual => report case.name case.expected actual }

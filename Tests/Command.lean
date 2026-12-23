@@ -125,7 +125,14 @@ def malformedCommands := parserSuite parseRaw [
   (".$p", .error (.unknownCommand "$p")),
   ("'a'bp", .error (.unknownCommand "'bp")),
   ("'Ap", .error (.ofAddrError (.invalidMark 'A'))),
-  ("'", .error (.ofAddrError .absentMark))]
+  ("'", .error (.ofAddrError .absentMark)),
+  ("dd", .error (.unknownCommand "dd")),
+  ("hq", .error (.unknownCommand "hq")),
+  ("ppp", .error (.unknownCommand "ppp")),
+  ("d p", .error (.unknownCommand "d p")),
+  ("efile", .error (.unknownCommand "efile")),
+  ("rfile", .error (.unknownCommand "rfile")),
+  ("wfile", .error (.unknownCommand "wfile"))]
 
 def onLineFourOfFive : Address.Context :=
   { currentLine := 4, lastLine := 5, marks := [('a', 2), ('b', 3)] }
@@ -264,7 +271,15 @@ def givenAddresses := resolves onLineFourOfFive [
   ("2w", .ok (.write 2 2 none)),
   ("2,3w", .ok (.write 2 3 none)),
   (".=", .ok (.lineNumber 4 none)),
-  ("'b=", .ok (.lineNumber 3 none))]
+  ("'b=", .ok (.lineNumber 3 none)),
+  ("0i", .ok (.insert 0 none)),
+  ("0=", .ok (.lineNumber 0 none)),
+  ("2c", .ok (.change 2 2 none)),
+  ("3j", .ok (.join 3 3 none)),
+  ("3l", .ok (.list 3 3 none)),
+  ("1,2n", .ok (.number 1 2 none)),
+  ("1z", .ok (.scroll 1 none none)),
+  ("'az", .ok (.scroll 2 none none))]
 
 def extraAddresses := resolves onLineFourOfFive [
   ("1,2a", .ok (.append 2 none)),
@@ -273,14 +288,38 @@ def extraAddresses := resolves onLineFourOfFive [
   ("1,3=", .ok (.lineNumber 3 none)),
   ("1,2r", .ok (.read 2 none)),
   ("1,2,3d", .ok (.delete 2 3 none)),
-  ("9,1,2w", .ok (.write 1 2 none))]
+  ("9,1,2w", .ok (.write 1 2 none)),
+  ("1,3i", .ok (.insert 3 none)),
+  ("1,2z", .ok (.scroll 2 none none)),
+  ("1,2,3c", .ok (.change 2 3 none)),
+  ("1,2,4j", .ok (.join 2 4 none)),
+  ("9,1,2l", .ok (.list 1 2 none)),
+  ("1,2,3n", .ok (.number 2 3 none))]
 
 def commandsOnEmptyBuffer := resolves emptyBuffer [
   ("a", .ok (.append 0 none)),
   ("0a", .ok (.append 0 none)),
   ("$a", .ok (.append 0 none)),
   ("r", .ok (.read 0 none)),
-  ("=", .ok (.lineNumber 0 none))]
+  ("=", .ok (.lineNumber 0 none)),
+  ("i", .ok (.insert 0 none)),
+  ("0i", .ok (.insert 0 none)),
+  ("0r", .ok (.read 0 none)),
+  (".=", .ok (.lineNumber 0 none)),
+  ("0=", .ok (.lineNumber 0 none))]
+
+def suffixes := resolves onLineFourOfFive [
+  ("ap", .ok (.append 4 (some .print))),
+  ("in", .ok (.insert 4 (some .number))),
+  ("cl", .ok (.change 4 4 (some .list))),
+  ("jn", .ok (.join 4 5 (some .number))),
+  ("lp", .ok (.list 4 4 (some .print))),
+  ("nl", .ok (.number 4 4 (some .list))),
+  ("hl", .ok (.help (some .list))),
+  ("Hp", .ok (.helpMode (some .print))),
+  ("Pn", .ok (.promptMode (some .number))),
+  ("un", .ok (.undo (some .number))),
+  ("zn", .ok (.scroll 5 none (some .number)))]
 
 def addresslessCommands := resolves onLineFourOfFive [
   ("1h", .error (.unexpectedNumAddresses 1)),
@@ -310,7 +349,11 @@ def invalidSingleLines := resolves onLineFourOfFive [
   ("9r", .error (.lineOutOfRange 9)),
   ("'zr", .error (.unsetMark 'z')),
   ("0z", .error (.lineOutOfRange 0)),
-  ("6z", .error (.lineOutOfRange 6))]
+  ("6z", .error (.lineOutOfRange 6)),
+  ("'zi", .error (.unsetMark 'z')),
+  ("'zz", .error (.unsetMark 'z')),
+  ("0,9=", .error (.lineOutOfRange 9)),
+  ("1,9z", .error (.lineOutOfRange 9))]
 
 def invalidRanges := resolves onLineFourOfFive [
   ("0d", .error (.lineOutOfRange 0)),
@@ -333,7 +376,19 @@ def invalidRanges := resolves onLineFourOfFive [
   ("5;-1n", .error (.backwardsRange 5 4)),
   ("6w", .error (.lineOutOfRange 6)),
   ("3,1w", .error (.backwardsRange 3 1)),
-  ("9dp", .error (.lineOutOfRange 9))]
+  ("9dp", .error (.lineOutOfRange 9)),
+  ("0c", .error (.lineOutOfRange 0)),
+  ("0,2c", .error (.lineOutOfRange 0)),
+  ("'zc", .error (.unsetMark 'z')),
+  ("1,'zj", .error (.unsetMark 'z')),
+  ("'zl", .error (.unsetMark 'z')),
+  ("0n", .error (.lineOutOfRange 0)),
+  ("'zn", .error (.unsetMark 'z')),
+  ("0w", .error (.lineOutOfRange 0)),
+  ("0,2w", .error (.lineOutOfRange 0)),
+  ("'zw", .error (.unsetMark 'z')),
+  ("1,2,9d", .error (.lineOutOfRange 9)),
+  ("9,3,1d", .error (.backwardsRange 3 1))]
 
 def currentLineOfEmptyBuffer := resolves emptyBuffer [
   ("d", .error (.lineOutOfRange 0)),
@@ -342,7 +397,17 @@ def currentLineOfEmptyBuffer := resolves emptyBuffer [
   (".d", .error (.lineOutOfRange 0)),
   ("$l", .error (.lineOutOfRange 0)),
   ("1a", .error (.lineOutOfRange 1)),
-  ("1d", .error (.lineOutOfRange 1))]
+  ("1d", .error (.lineOutOfRange 1)),
+  ("c", .error (.lineOutOfRange 0)),
+  ("0d", .error (.lineOutOfRange 0)),
+  ("1i", .error (.lineOutOfRange 1)),
+  ("1c", .error (.lineOutOfRange 1)),
+  ("1l", .error (.lineOutOfRange 1)),
+  ("1n", .error (.lineOutOfRange 1)),
+  ("1r", .error (.lineOutOfRange 1)),
+  ("z", .error (.lineOutOfRange 1)),
+  ("1z", .error (.lineOutOfRange 1)),
+  ("1=", .error (.lineOutOfRange 1))]
 
 def commandArguments := parserSuite parseRaw [
   ("kx", .ok { kind := .mark, addrs := .address .implied, argument := "x" }),
@@ -394,7 +459,41 @@ def linesBeforeArguments := resolves onLineFourOfFive [
   ("6s/a/b/", .error (.lineOutOfRange 6)),
   ("3,1s/a/b/", .error (.backwardsRange 3 1)),
   ("6g/a/p", .error (.lineOutOfRange 6)),
-  ("3,1v/a/p", .error (.backwardsRange 3 1))]
+  ("3,1v/a/p", .error (.backwardsRange 3 1)),
+  ("0s/a/b/", .error (.lineOutOfRange 0)),
+  ("'zs/a/b/", .error (.unsetMark 'z')),
+  ("0g/a/p", .error (.lineOutOfRange 0)),
+  ("'zg/a/p", .error (.unsetMark 'z')),
+  ("3,1g/a/p", .error (.backwardsRange 3 1)),
+  ("0G/a/", .error (.lineOutOfRange 0)),
+  ("6G/a/", .error (.lineOutOfRange 6)),
+  ("'zG/a/", .error (.unsetMark 'z')),
+  ("3,1G/a/", .error (.backwardsRange 3 1)),
+  ("0v/a/p", .error (.lineOutOfRange 0)),
+  ("6v/a/p", .error (.lineOutOfRange 6)),
+  ("'zv/a/p", .error (.unsetMark 'z')),
+  ("0V/a/", .error (.lineOutOfRange 0)),
+  ("6V/a/", .error (.lineOutOfRange 6)),
+  ("'zV/a/", .error (.unsetMark 'z')),
+  ("3,1V/a/", .error (.backwardsRange 3 1)),
+  ("'zm1", .error (.unsetMark 'z')),
+  ("'zt1", .error (.unsetMark 'z')),
+  ("6t1", .error (.lineOutOfRange 6)),
+  ("0w file", .error (.lineOutOfRange 0)),
+  ("'zw file", .error (.unsetMark 'z')),
+  ("'zr file", .error (.unsetMark 'z')),
+  ("0z5", .error (.lineOutOfRange 0)),
+  ("6z5", .error (.lineOutOfRange 6)),
+  ("'zz5", .error (.unsetMark 'z'))]
+
+def argumentsOnEmptyBuffer := resolves emptyBuffer [
+  ("kx", .error (.lineOutOfRange 0)),
+  ("m0", .error (.lineOutOfRange 0)),
+  ("t0", .error (.lineOutOfRange 0)),
+  ("s/a/b/", .error (.lineOutOfRange 0)),
+  ("z5", .error (.lineOutOfRange 1)),
+  ("r file", .ok (.read 0 (some "file"))),
+  ("e file", .ok (.edit (some "file")))]
 
 def invalidDestinations := resolves onLineFourOfFive [
   ("1m6", .error (.lineOutOfRange 6)),
@@ -402,7 +501,25 @@ def invalidDestinations := resolves onLineFourOfFive [
   ("1m-5", .error (.lineOutOfRange (-1))),
   ("1t6", .error (.lineOutOfRange 6)),
   ("1t'z", .error (.unsetMark 'z')),
-  ("1,2t$+1", .error (.lineOutOfRange 6))]
+  ("1,2t$+1", .error (.lineOutOfRange 6)),
+  ("1,3m1", .error (.destinationInsideRange 1)),
+  ("1,3m2", .error (.destinationInsideRange 2)),
+  ("2,4m2", .error (.destinationInsideRange 2)),
+  (",m.", .error (.destinationInsideRange 4))]
+
+def invalidArguments := resolves onLineFourOfFive [
+  ("k", .error (.invalidArgument "")),
+  ("kA", .error (.invalidArgument "A")),
+  ("k1", .error (.invalidArgument "1")),
+  ("1kA", .error (.invalidArgument "A")),
+  ("z0", .error (.invalidArgument "0")),
+  ("1z0", .error (.invalidArgument "0")),
+  ("1z00", .error (.invalidArgument "00")),
+  ("s", .error (.invalidArgument "")),
+  ("g", .error (.invalidArgument "")),
+  ("G", .error (.invalidArgument "")),
+  ("v", .error (.invalidArgument "")),
+  ("V", .error (.invalidArgument ""))]
 
 def fileArguments := resolves onLineFourOfFive [
   ("e file", .ok (.edit (some "file"))),
@@ -443,7 +560,10 @@ def destinations := resolves onLineFourOfFive [
   ("t.", .ok (.copy 4 4 4 none)),
   ("1,3t2", .ok (.copy 1 3 2 none)),
   (",t$", .ok (.copy 1 5 5 none)),
-  ("1t'an", .ok (.copy 1 1 2 (some .number)))]
+  ("1t'an", .ok (.copy 1 1 2 (some .number))),
+  ("1,3m0", .ok (.move 1 3 0 none)),
+  ("1,3m3", .ok (.move 1 3 3 none)),
+  ("2,4m1", .ok (.move 2 4 1 none))]
 
 def regexArguments := resolves onLineFourOfFive [
   ("s/a/b/", .ok (.substitute 4 4 "/a/b/")),
@@ -452,6 +572,12 @@ def regexArguments := resolves onLineFourOfFive [
   ("2,3g/re/d", .ok (.global 2 3 "/re/d")),
   ("v/re/p", .ok (.globalNonMatched 1 5 "/re/p")),
   ("G/re/", .ok (.interactiveGlobal 1 5 "/re/")),
-  ("2V/re/", .ok (.interactiveGlobalNonMatched 2 2 "/re/"))]
+  ("2V/re/", .ok (.interactiveGlobalNonMatched 2 2 "/re/")),
+  ("1s/a/b/", .ok (.substitute 1 1 "/a/b/")),
+  ("'a,'bs/a/b/", .ok (.substitute 2 3 "/a/b/")),
+  ("3g/re/p", .ok (.global 3 3 "/re/p")),
+  ("2,3v/re/p", .ok (.globalNonMatched 2 3 "/re/p")),
+  ("2,3G/re/", .ok (.interactiveGlobal 2 3 "/re/")),
+  ("V/re/", .ok (.interactiveGlobalNonMatched 1 5 "/re/"))]
 
 end Tests

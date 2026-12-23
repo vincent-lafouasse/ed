@@ -24,6 +24,7 @@ namespace Address
 public inductive ParseError where
   | invalidMark (mark : Char)
   | absentMark
+  | unimplementedSearch
   deriving Inhabited
 
 def charToInt (c : Char) : Option Nat :=
@@ -49,6 +50,7 @@ def parseBase (s : String.Slice) : Except ParseError (Address × String.Slice) :
     mark.isLower
       |>.thenSome (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
+  | some '/' | some '?' => throw .unimplementedSearch
   | _ =>
     if let some (i, s) := parseInteger s
     then pure (.absolute i, s)
@@ -196,6 +198,8 @@ public inductive Command.Error
   | unsetMark (mark : Char)
   | lineOutOfRange (line : Int)
   | backwardsRange (first : Nat) (last : Nat)
+  | invalidArgument (argument : String)
+  | destinationInsideRange (line : Nat)
   | unimplemented (kind : Kind)
 
 def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Slice) :=
@@ -246,10 +250,19 @@ def Command.Suffix.parse (c : Char) : Option Suffix :=
   | 'n' => pure .number
   | _ => none
 
+def Command.Kind.expectsArgument (kind : Kind) (rest : String.Slice) : Bool :=
+  match kind with
+  | .edit | .forceEdit | .filename | .read | .write => rest.front?.any Char.isWhitespace
+  | .move | .copy | .scroll => (rest.front? >>= Suffix.parse).isNone
+  | .mark | .shell | .substitute => true
+  | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => true
+  | _ => false
+
 def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let (kind, rest) ← Kind.parse input
   if rest.isEmpty then return { kind, addrs }
+  if kind.expectsArgument rest then throw (.unimplemented kind)
   let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toString)
   unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toString)
   pure { kind, addrs, suffix }

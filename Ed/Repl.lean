@@ -25,8 +25,8 @@ public partial def Repl.run (state : State) : IO UInt32 := do
   let some line := (← Repl.readline).get? | return state.exitCode
   match Command.parse state.context line with
   | .ok .quit => pure state.exitCode
-  | .ok _ | .error (.unimplemented _) =>
-    IO.println "oops, unimplemented"
+  | .ok _ | .error (.unimplemented _) | .error (.ofAddrError .unimplementedSearch) =>
+    IO.println s!"!!! FIXME: `{line}` IS NOT IMPLEMENTED !!!"
     run { state with failed := true }
   | .error _err =>
     IO.println "?"

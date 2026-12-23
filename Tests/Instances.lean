@@ -31,6 +31,7 @@ instance : ToString Address.ParseError where
     match err with
     | .invalidMark mark => s!"invalid mark `{mark}`"
     | .absentMark => "absent mark"
+    | .unimplementedSearch => "searches are not implemented"
 
 instance : ToString Address.Separator where
   toString sep :=
@@ -150,5 +151,7 @@ instance : ToString Command.Error where
     | .unsetMark mark => s!"mark `{mark}` is not set"
     | .lineOutOfRange line => s!"line {line} is out of range"
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
+    | .invalidArgument argument => s!"invalid argument `{argument}`"
+    | .destinationInsideRange line => s!"destination {line} is inside the range"
     | .unimplemented kind => s!"`{kind}` is not implemented"
     | .unknownCommand input => s!"unknown command `{input}`"
