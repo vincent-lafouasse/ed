@@ -48,9 +48,36 @@ public structure Command.Raw where
   suffix : Option Suffix := none
 
 public inductive Command where
+  | append (line : Nat) (suffix : Option Command.Suffix)
+  | change (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | delete (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | edit (file : Option String)
+  | forceEdit (file : Option String)
+  | filename (file : Option String)
+  | global (first : Nat) (last : Nat) (argument : String)
+  | interactiveGlobal (first : Nat) (last : Nat) (argument : String)
+  | help (suffix : Option Command.Suffix)
+  | helpMode (suffix : Option Command.Suffix)
+  | insert (line : Nat) (suffix : Option Command.Suffix)
+  | join (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | mark (line : Nat) (name : Char) (suffix : Option Command.Suffix)
+  | list (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | move (first : Nat) (last : Nat) (destination : Nat) (suffix : Option Command.Suffix)
+  | number (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
   | print (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
-  | null (line : Nat)
+  | promptMode (suffix : Option Command.Suffix)
   | quit
+  | forceQuit
+  | read (line : Nat) (file : Option String)
+  | substitute (first : Nat) (last : Nat) (argument : String)
+  | copy (first : Nat) (last : Nat) (destination : Nat) (suffix : Option Command.Suffix)
+  | undo (suffix : Option Command.Suffix)
+  | globalNonMatched (first : Nat) (last : Nat) (argument : String)
+  | interactiveGlobalNonMatched (first : Nat) (last : Nat) (argument : String)
+  | write (first : Nat) (last : Nat) (file : Option String)
+  | lineNumber (line : Nat) (suffix : Option Command.Suffix)
+  | shell (command : String)
+  | null (line : Nat)
 
 public inductive Command.Error
   | ofAddrError (err : Address.ParseError)
