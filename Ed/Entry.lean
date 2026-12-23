@@ -93,6 +93,15 @@ partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.
 
 end Address
 
+inductive Command.Kind where
+  | print
+  | null
+  | quit
+
+structure Command.Raw where
+  kind : Kind
+  addrs : Address.Chain
+
 inductive Command where
   | print (addrs : Address.Chain)
   | null (addrs : Address.Chain)
@@ -103,16 +112,26 @@ inductive Command.Error
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand
 
-def Command.parse (input : String.Slice) : Except Error Command := do
-  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let nAddrs := addrs.length
-  if nAddrs > 2 then throw (.unexpectedNumAddresses nAddrs)
-  if input == "q" then
-    if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
-    else return quit
-  if input == "p" then return print addrs
-  if input == "" then return null addrs
+def Command.Kind.parse (input : String.Slice) : Except Error Kind := do
+  if input == "q" then return quit
+  if input == "p" then return print
+  if input == "" then return null
   throw .unknownCommand
+
+def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
+  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
+  let kind ← Kind.parse input
+  pure { kind, addrs }
+
+def Command.Raw.resolve (raw : Raw) : Except Error Command := do
+  let nAddrs := raw.addrs.length
+  if nAddrs > 2 then throw (.unexpectedNumAddresses nAddrs)
+  match raw.kind with
+  | .print => return .print raw.addrs
+  | .null => return .null raw.addrs
+  | .quit =>
+    if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
+    return .quit
 
 inductive StringOrEof
   | str (s : String.Slice)
@@ -134,7 +153,7 @@ partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
   let some line := (← Repl.readline).get? | return
-  match Command.parse line with
+  match Command.Raw.parse line >>= Command.Raw.resolve with
   | .ok .quit => pure ()
   | .error _err =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
