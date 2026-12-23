@@ -78,9 +78,9 @@ structure Range where
 
 def Chain.resolve : Range := sorry
 
-def Address.resolve : Nat := sorry
+def Address.resolve (state : State) : Nat := sorry
 
-def Range.resolve : Nat × Nat := sorry
+def Range.resolve (state : State) : Nat × Nat := sorry
 
 end Address
 
