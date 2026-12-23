@@ -25,6 +25,7 @@ public partial def Repl.run (state : State) : IO Unit := do
   let some line := (← Repl.readline).get? | return
   match Command.parse state.context line with
   | .ok .quit => pure ()
+  | .ok .terseMode => run { state with terse := !state.terse }
   | .ok _ | .error (.unimplemented _) =>
     IO.println "oops, unimplemented"
     run state

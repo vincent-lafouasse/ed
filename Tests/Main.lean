@@ -19,6 +19,7 @@ public def main : IO UInt32 :=
     runSuite "Command.Raw.parse, command letters" Tests.commandLetters,
     runSuite "Command.Raw.parse, malformed commands" Tests.malformedCommands,
     runSuite "Command.Raw.resolve, quit" Tests.quitAddresses,
+    runSuite "Command.Raw.resolve, terse mode" Tests.terseModeAddresses,
     runSuite "Address.parse, line numbers" Tests.lineNumbers,
     runSuite "Address.parse, offsets" Tests.offsets,
     runSuite "Address.Chain.parse, pairs" Tests.addressPairs,
