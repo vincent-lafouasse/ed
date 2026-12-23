@@ -199,6 +199,7 @@ def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
 def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except Error Command := do
   let nAddrs := raw.addrs.length
   match raw.kind with
+  -- XXX: dummy
   | .print => return .print 0 0 raw.suffix
   | .null => return .null 0
   | .quit =>
