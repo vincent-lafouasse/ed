@@ -9,22 +9,12 @@ public structure State where
   prompt : String
   context : Address.Context
   silent : Bool
-  failed : Bool
 
-public def State.exitCode (state : State) : UInt32 :=
-  if state.failed then 1 else 0
-
-open IO.FS in
-open System.FilePath in
 public def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
     match cfg.file with
     | .none => pure (#[], none)
-    | .some path =>
-      if (← pathExists path) then
-        pure (← IO.FS.lines path, some (← Handle.mk path .readWrite))
-      else
-        pure (#[], some (← Handle.mk path .writeNew))
+    | .some _path => throw (IO.userError "!!! FIXME: OPENING A FILE IS NOT IMPLEMENTED !!!")
   pure {
     buffer
     file
@@ -34,5 +24,4 @@ public def State.fromConfig (cfg : Config) : IO State := do
       lastLine := buffer.size
     }
     silent := cfg.silent
-    failed := false
   }

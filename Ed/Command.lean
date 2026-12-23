@@ -28,7 +28,12 @@ public inductive ParseError where
   deriving Inhabited
 
 def charToInt (c : Char) : Option Nat :=
-  c.isDigit.then (c.toNat - '0'.toNat)
+  let byte := c.toUInt8
+  let zero := '0'.toUInt8
+  let nine := '9'.toUInt8
+  if byte ∈ (zero...=nine) then
+    (byte - zero).toNat
+  else none
 
 partial def parseInteger (s : String.Slice) : Option (Nat × String.Slice) := do
   let c ← s.front?
@@ -57,15 +62,13 @@ def parseBase (s : String.Slice) : Except ParseError (Address × String.Slice) :
     else pure (implied, s)
 
 partial def parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
-  let (base, s) ← parseBase (s.dropWhile Char.isWhitespace)
+  let (base, s) ← parseBase s
   go base s
 where go (base : Address) (s : String.Slice) := do
-  let s := s.dropWhile Char.isWhitespace
   let opt : Option (Int × String.Slice) := match s.front? with
   | some '+' => some (1, s.popFront)
   | some '-' => some (-1, s.popFront)
-  | some c => c.isDigit.thenSome (1, s)
-  | none => none
+  | _ => none
   let opt := opt.map λ (sign, s) =>
     if let some (i, s) := parseInteger s
     then (sign * i, s)
@@ -237,35 +240,11 @@ def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Sli
   | some '!' => pure (shell, input.popFront)
   | _ => throw (.unknownCommand input.toString)
 
-def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
-  match kind with
-  | .edit | .forceEdit | .filename | .quit | .forceQuit => false
-  | .read | .write | .shell | .null => false
-  | _ => true
-
-def Command.Suffix.parse (c : Char) : Option Suffix :=
-  match c with
-  | 'p' => pure .print
-  | 'l' => pure .list
-  | 'n' => pure .number
-  | _ => none
-
-def Command.Kind.expectsArgument (kind : Kind) (rest : String.Slice) : Bool :=
-  match kind with
-  | .edit | .forceEdit | .filename | .read | .write => rest.front?.any Char.isWhitespace
-  | .move | .copy | .scroll => (rest.front? >>= Suffix.parse).isNone
-  | .mark | .shell | .substitute => true
-  | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => true
-  | _ => false
-
 def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let (kind, rest) ← Kind.parse input
-  if rest.isEmpty then return { kind, addrs }
-  if kind.expectsArgument rest then throw (.unimplemented kind)
-  let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toString)
-  unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toString)
-  pure { kind, addrs, suffix }
+  unless rest.isEmpty do throw (.unimplemented kind)
+  pure { kind, addrs }
 
 def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except Error Command := do
   let nAddrs := raw.addrs.length

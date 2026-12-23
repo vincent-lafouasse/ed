@@ -17,7 +17,7 @@ These can be tested once the code exists.
 | What | Waiting for | Then |
 |---|---|---|
 | `.edrc`, or whatever sets the interactive defaults | a decision on its name, place and syntax | give `HOME` a startup file in a session's `setup`; check that `-s` scripts are unaffected |
-| `Address.ParseError.unimplementedSearch`, `Kind.expectsArgument`, the FIXME line | nothing: they are stopgaps | delete them; the real behaviour is already covered by the search and argument suites |
+| `Address.ParseError.unimplementedSearch`, the FIXME lines | nothing: they are stopgaps | delete them; the real behaviour is already covered by the search and argument suites |
 | which `Command.Error` gives which message | something that turns an error into its message | a unit table; until then the "error messages" sessions check the wording |
 | the regex engine on its own | its types | unit tables for parsing and matching; until then only sessions check it |
 | the buffer, undo and global commands on their own | their types | unit tables; until then only sessions check them |

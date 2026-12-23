@@ -19,15 +19,15 @@ def Repl.readline : IO StringOrEof := do
   let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
   pure (.str (trim raw))
 
-public partial def Repl.run (state : State) : IO UInt32 := do
+public partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
-  let some line := (← Repl.readline).get? | return state.exitCode
+  let some line := (← Repl.readline).get? | return
   match Command.parse state.context line with
-  | .ok .quit => pure state.exitCode
+  | .ok .quit => pure ()
   | .ok _ | .error (.unimplemented _) | .error (.ofAddrError .unimplementedSearch) =>
     IO.println s!"!!! FIXME: `{line}` IS NOT IMPLEMENTED !!!"
-    run { state with failed := true }
+    run state
   | .error _err =>
     IO.println "?"
-    run { state with failed := true }
+    run state
