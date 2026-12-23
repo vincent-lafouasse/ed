@@ -4,6 +4,13 @@ module
 
 public import Ed.Command
 import all Ed.Command
+import Tests.Parser
+
+instance : Coe String ByteArray where
+  coe := String.toUTF8
+
+instance : Coe Char UInt8 where
+  coe := Char.toUInt8
 
 deriving instance BEq for Address.ParseError
 deriving instance BEq for Command.Kind
@@ -12,18 +19,21 @@ deriving instance BEq for Command.Raw
 deriving instance BEq for Command
 deriving instance BEq for Command.Error
 
+def showMark (mark : UInt8) : String :=
+  showBytes (ByteArray.mk #[mark])
+
 def Address.toString (addr : Address) : String :=
   match addr with
   | .implied => "implied"
   | .current => "current"
   | .last => "last"
   | .absolute n => s!"line {n}"
-  | .search .forward "" => "next match of the last regex"
-  | .search .backward "" => "previous match of the last regex"
-  | .search .forward re => s!"next match of `{re}`"
-  | .search .backward re => s!"previous match of `{re}`"
+  | .search dir re =>
+    let direction := if dir == .forward then "next" else "previous"
+    let regex := if re.isEmpty then "the last regex" else s!"`{showBytes re}`"
+    s!"{direction} match of {regex}"
   | .offset base n => s!"{base.toString} {if n < 0 then "-" else "+"} {n.natAbs}"
-  | .marked mark => s!"mark {mark}"
+  | .marked mark => s!"mark {showMark mark}"
 
 instance : ToString Address where
   toString := Address.toString
@@ -31,7 +41,7 @@ instance : ToString Address where
 instance : ToString Address.ParseError where
   toString err :=
     match err with
-    | .invalidMark mark => s!"invalid mark `{mark}`"
+    | .invalidMark mark => s!"invalid mark `{showMark mark}`"
     | .absentMark => "absent mark"
     | .unimplementedSearch => "searches are not implemented"
 
@@ -93,14 +103,14 @@ instance : ToString Command.Suffix where
 
 instance : ToString Command.Raw where
   toString raw :=
-    let argument := if raw.argument.isEmpty then "" else s!", argument: `{raw.argument}`"
+    let argument := if raw.argument.isEmpty then "" else s!", argument: `{showBytes raw.argument}`"
     let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
     s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
 def withSuffix (description : String) (suffix : Option Command.Suffix) : String :=
   if let some suffix := suffix then s!"{description}, suffix: {suffix}" else description
 
-def describeFile (file : Option String) : String :=
+def describeFile (file : Option System.FilePath) : String :=
   if let some file := file then s!"`{file}`" else "the remembered file"
 
 instance : ToString Command where
@@ -112,14 +122,14 @@ instance : ToString Command where
     | .edit file => s!"edit {describeFile file}"
     | .forceEdit file => s!"force edit {describeFile file}"
     | .filename file => s!"filename {describeFile file}"
-    | .global first last argument => s!"global `{argument}` on lines {first} to {last}"
+    | .global first last argument => s!"global `{showBytes argument}` on lines {first} to {last}"
     | .interactiveGlobal first last argument =>
-      s!"interactive global `{argument}` on lines {first} to {last}"
+      s!"interactive global `{showBytes argument}` on lines {first} to {last}"
     | .help suffix => withSuffix "help" suffix
     | .helpMode suffix => withSuffix "toggle help mode" suffix
     | .insert line suffix => withSuffix s!"insert before line {line}" suffix
     | .join first last suffix => withSuffix s!"join lines {first} to {last}" suffix
-    | .mark line name suffix => withSuffix s!"mark line {line} as `{name}`" suffix
+    | .mark line name suffix => withSuffix s!"mark line {line} as `{showMark name}`" suffix
     | .list first last suffix => withSuffix s!"list lines {first} to {last}" suffix
     | .move first last destination suffix =>
       withSuffix s!"move lines {first} to {last} after line {destination}" suffix
@@ -129,14 +139,15 @@ instance : ToString Command where
     | .quit => "quit"
     | .forceQuit => "force quit"
     | .read line file => s!"read {describeFile file} after line {line}"
-    | .substitute first last argument => s!"substitute `{argument}` on lines {first} to {last}"
+    | .substitute first last argument =>
+      s!"substitute `{showBytes argument}` on lines {first} to {last}"
     | .copy first last destination suffix =>
       withSuffix s!"copy lines {first} to {last} after line {destination}" suffix
     | .undo suffix => withSuffix "undo" suffix
     | .globalNonMatched first last argument =>
-      s!"global non matched `{argument}` on lines {first} to {last}"
+      s!"global non matched `{showBytes argument}` on lines {first} to {last}"
     | .interactiveGlobalNonMatched first last argument =>
-      s!"interactive global non matched `{argument}` on lines {first} to {last}"
+      s!"interactive global non matched `{showBytes argument}` on lines {first} to {last}"
     | .write first last file => s!"write lines {first} to {last} to {describeFile file}"
     | .scroll line none suffix => withSuffix s!"scroll a screenful from line {line}" suffix
     | .scroll line (some count) suffix =>
@@ -150,10 +161,10 @@ instance : ToString Command.Error where
     match err with
     | .ofAddrError err => s!"{err}"
     | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
-    | .unsetMark mark => s!"mark `{mark}` is not set"
+    | .unsetMark mark => s!"mark `{showMark mark}` is not set"
     | .lineOutOfRange line => s!"line {line} is out of range"
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
-    | .invalidArgument argument => s!"invalid argument `{argument}`"
+    | .invalidArgument argument => s!"invalid argument `{showBytes argument}`"
     | .destinationInsideRange line => s!"destination {line} is inside the range"
     | .unimplemented kind => s!"`{kind}` is not implemented"
-    | .unknownCommand input => s!"unknown command `{input}`"
+    | .unknownCommand input => s!"unknown command `{showBytes input}`"

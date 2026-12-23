@@ -9,9 +9,12 @@ import Tests.Parser
 namespace Tests
 
 def parseRaw (input : String) : Except Command.Error Command.Raw :=
-  Command.Raw.parse input.toSlice
+  Command.Raw.parse input.toUTF8
 
-def commandKinds := parserGroups (withRest Command.Kind.parse) [
+def parseKind (input : ByteSlice) : Except Command.Error (Command.Kind × ByteSlice) :=
+  (Command.Kind.parse input).map λ (kind, rest) => (kind, rest)
+
+def commandKinds := parserGroups (withRest parseKind) [
   .basic [.look] [
     ("", .ok (.null, "")),
     ("a", .ok (.append, "")),
@@ -47,7 +50,7 @@ def commandKinds := parserGroups (withRest Command.Kind.parse) [
     ("=", .ok (.lineNumber, "")),
     ("!ls", .ok (.shell, "ls"))]]
 
-def unknownLetters := parserGroups (withRest Command.Kind.parse) [
+def unknownLetters := parserGroups (withRest parseKind) [
   .basic [.look] [
     ("b", .error (.unknownCommand "b")),
     ("o", .error (.unknownCommand "o")),

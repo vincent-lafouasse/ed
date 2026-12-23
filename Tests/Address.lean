@@ -29,7 +29,7 @@ def symbolsAndMarks := parserGroups (withRest Address.parse) [
   .compliance [.marks] [
     ("''", .error (.invalidMark '\'')),
     ("' a", .error (.invalidMark ' ')),
-    ("'é", .error (.invalidMark 'é'))]]
+    ("'é", .error (.invalidMark 0xc3))]]
 
 def separators := parserGroups (withRest Address.Chain.parse) [
   .basic [.look] [
