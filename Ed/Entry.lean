@@ -84,9 +84,10 @@ def parseBase (s : String.Slice) : Except ParseError (Address × String.Slice) :
     else pure (implied, s)
 
 partial def parse (s : String.Slice) : Except ParseError (Address × String.Slice) := do
-  let (base, s) ← parseBase s
+  let (base, s) ← parseBase (s.dropWhile Char.isWhitespace)
   go base s
 where go (base : Address) (s : String.Slice) := do
+  let s := s.dropWhile Char.isWhitespace
   let opt : Option (Int × String.Slice) := match s.front? with
   | some '+' => some (1, s.popFront)
   | some '-' => some (-1, s.popFront)
