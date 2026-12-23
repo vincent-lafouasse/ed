@@ -19,6 +19,9 @@ public instance : ToString Config.ParseError where
 def Subarray.front? (self : Subarray α) : Option α :=
   self[0]?
 
+def Subarray.uncons? (self : Subarray α) : Option (α × Subarray α) :=
+  self.front?.map λ val => (val, self.popFront)
+
 partial def Config.parse_operands_iter (args : Subarray String) (cfg : Config) :
     Config :=
   match args.front? with
@@ -29,13 +32,12 @@ partial def Config.parse_operands_iter (args : Subarray String) (cfg : Config) :
 public partial def Config.parse (args : List String) : Except ParseError Config :=
   go args.toArray[*...*] {}
 where go (args : Subarray String) (cfg : Config) : Except ParseError Config := do
-    let some arg := args[0]? | return cfg
-    let args := args.popFront
+    let some (arg, args) := args.uncons? | return cfg
     match arg with
-    | "-s" => go args.popFront { cfg with silent := true }
+    | "-s" => go args { cfg with silent := true }
     | "-p" =>
-      if let some prompt := args.front? then
-        go args.popFront { cfg with prompt }
+      if let some (prompt, rest) := args.uncons? then
+        go rest { cfg with prompt }
       else
         throw .expectedPrompt
     | "--" => pure <| parse_operands_iter args cfg
