@@ -2,10 +2,10 @@ module
 
 public import Std.Data.ByteSlice
 
-public import Base.Combinator
-import Base.String
-
 public import Base.Ascii
+public import Base.Combinator
+import Base.Bool
+import Base.String
 
 namespace ByteSlice
 
@@ -32,6 +32,10 @@ public def popFront (s : ByteSlice) : ByteSlice :=
 @[inline]
 public def front? (s : ByteSlice) : Option UInt8 :=
   s[0]?
+
+@[inline]
+public def back? (s : ByteSlice) : Option UInt8 :=
+  not s.isEmpty |>.then s[s.stop - 1]!
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
