@@ -161,16 +161,32 @@ inductive Command.Error
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : String)
 
-def Command.Kind.parse (input : String.Slice) : Except Error Kind := do
-  if input == "q" then return quit
-  if input == "p" then return print
-  if input == "" then return null
-  throw (.unknownCommand input.toString)
+def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Slice) :=
+  match input.front? with
+  | none => pure (null, input)
+  | some 'p' => pure (print, input.popFront)
+  | some 'q' => pure (quit, input.popFront)
+  | _ => throw (.unknownCommand input.toString)
+
+def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
+  match kind with
+  | .print => true
+  | .null | .quit => false
+
+def Command.Suffix.parse (c : Char) : Option Suffix :=
+  match c with
+  | 'p' => pure .print
+  | 'l' => pure .list
+  | 'n' => pure .number
+  | _ => none
 
 def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let kind ← Kind.parse input
-  pure { kind, addrs }
+  let (kind, rest) ← Kind.parse input
+  if rest.isEmpty then return { kind, addrs }
+  let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toString)
+  unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toString)
+  pure { kind, addrs, suffix }
 
 def Command.Raw.resolve (raw : Raw) : Except Error Command := do
   let nAddrs := raw.addrs.length
