@@ -35,7 +35,9 @@ public def front? (s : ByteSlice) : Option UInt8 :=
 
 @[inline]
 public def back? (s : ByteSlice) : Option UInt8 :=
-  not s.isEmpty |>.then s[s.stop - 1]!
+  match h : s.size with
+  | 0 => none
+  | n + 1 => some s[n]
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
