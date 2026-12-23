@@ -22,11 +22,14 @@ def Subarray.front? (self : Subarray α) : Option α :=
 def Subarray.uncons? (self : Subarray α) : Option (α × Subarray α) :=
   self.front?.map λ val => (val, self.popFront)
 
+partial def Subarray.foldl (f : β → α → β) (init : β) (as : Subarray α) : β :=
+  match as.uncons? with
+  | .some (val, rest) => foldl f (f init val) rest
+  | .none => init
+
 partial def Config.parse_operands_iter (args : Subarray String) (cfg : Config) :
     Config :=
-  match args.uncons? with
-  | .none => cfg
-  | .some (arg, rest) => parse_operands_iter rest { cfg with infile := arg }
+  args.foldl (λ cfg (str : String) => { cfg with infile := str }) cfg
 
 -- todo: can probably show termination since args.size decreases
 public partial def Config.parse (args : List String) : Except ParseError Config :=
