@@ -6,6 +6,7 @@ import Tests.Infra.Instances
 import all Tests.Instances
 import all Tests.Address
 import all Tests.Command
+import all Tests.Config
 
 open TestSuite in
 def runSuite [BEq β] (label : String) (suite : TestSuite α β) : IO Summary := do
@@ -27,7 +28,9 @@ public def main : IO UInt32 := do
     runSuite "Command.Raw.parse, command letters" Tests.commandLetters,
     runSuite "Command.Raw.parse, print suffixes" Tests.printSuffixes,
     runSuite "Command.Raw.parse, malformed commands" Tests.malformedCommands,
-    runSuite "Command.Raw.resolve, address counts" Tests.addressCounts].mapM id
+    runSuite "Command.Raw.resolve, address counts" Tests.addressCounts,
+    runSuite "Config.parse, options" Tests.options,
+    runSuite "Config.parse, files" Tests.files].mapM id
   let passed := (summaries.map (·.passed)).sum
   let total := (summaries.map (·.total)).sum
   IO.println s!"\n{passed}/{total} passed"

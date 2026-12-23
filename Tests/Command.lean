@@ -18,13 +18,26 @@ def commandLetters :=
       (" p", .ok { kind := .print, addrs := .address .implied }),
       (". p", .ok { kind := .print, addrs := .address .current }),
       ("q", .ok { kind := .quit, addrs := .address .implied }),
-      (".q", .ok { kind := .quit, addrs := .address .current })]
+      (".q", .ok { kind := .quit, addrs := .address .current }),
+      (" q", .ok { kind := .quit, addrs := .address .implied }),
+      ("\tp", .ok { kind := .print, addrs := .address .implied }),
+      (",", .ok { kind := .null, addrs := .chained .implied .comma (.address .implied) }),
+      (",p", .ok { kind := .print, addrs := .chained .implied .comma (.address .implied) }),
+      ("'p", .ok { kind := .null, addrs := .address (.marked 'p') }),
+      ("'pp", .ok { kind := .print, addrs := .address (.marked 'p') }),
+      ("'qq", .ok { kind := .quit, addrs := .address (.marked 'q') })]
 
 def printSuffixes :=
   parserSuite parseRaw
     [("pp", .ok { kind := .print, addrs := .address .implied, suffix := some .print }),
       ("pl", .ok { kind := .print, addrs := .address .implied, suffix := some .list }),
-      ("pn", .ok { kind := .print, addrs := .address .implied, suffix := some .number })]
+      ("pn", .ok { kind := .print, addrs := .address .implied, suffix := some .number }),
+      ("$pn", .ok { kind := .print, addrs := .address .last, suffix := some .number }),
+      (",pl",
+        .ok
+          { kind := .print
+            addrs := .chained .implied .comma (.address .implied)
+            suffix := some .list })]
 
 def malformedCommands :=
   parserSuite parseRaw
@@ -32,6 +45,11 @@ def malformedCommands :=
       (".z", .error (.unknownCommand "z")),
       ("pq", .error (.unknownCommand "pq")),
       ("qp", .error (.unknownCommand "qp")),
+      ("ql", .error (.unknownCommand "ql")),
+      ("p,", .error (.unknownCommand "p,")),
+      ("p1", .error (.unknownCommand "p1")),
+      (".,z", .error (.unknownCommand "z")),
+      (".,'A", .error (.ofAddrError (.invalidMark 'A'))),
       ("..", .error (.unknownCommand ".")),
       (".$p", .error (.unknownCommand "$p")),
       ("'a'bp", .error (.unknownCommand "'bp")),
@@ -48,6 +66,7 @@ def addressCounts :=
   parserSuite Command.Raw.resolve
     [({ kind := .null, addrs := .address .implied }, .ok (.null (.address .implied))),
       ({ kind := .null, addrs := oneAddress }, .ok (.null oneAddress)),
+      ({ kind := .null, addrs := twoAddresses }, .ok (.null twoAddresses)),
       ({ kind := .print, addrs := .address .implied }, .ok (.print (.address .implied))),
       ({ kind := .print, addrs := oneAddress }, .ok (.print oneAddress)),
       ({ kind := .print, addrs := twoAddresses }, .ok (.print twoAddresses)),
