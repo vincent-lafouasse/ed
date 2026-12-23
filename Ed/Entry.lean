@@ -46,6 +46,7 @@ namespace Address
 inductive ParseError where
   | invalidMark (mark : Char)
   | absentMark
+  deriving Inhabited
 
 def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
@@ -71,6 +72,14 @@ def Separator.parse (c : Char) : Option Address.Separator :=
 inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
+
+partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
+  let (addr, s) ← Address.parse s
+  match s.front?.bind Separator.parse with
+  | .none => pure (.address addr, s)
+  | .some sep =>
+    let (chainRest, s) ← Chain.parse s.popFront
+    pure (.chained addr sep chainRest, s)
 
 end Address
 
