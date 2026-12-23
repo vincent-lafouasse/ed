@@ -66,6 +66,10 @@ def Address.Separator.parse (c : Char) : Option Address.Separator :=
   | ';' => pure .semicolon
   | _ => none
 
+inductive Address.Chain
+  | chained (addr : Address) (sep : Separator) (rest : Chain)
+  | address (addr : Address)
+
 structure Range where
   fst : Address
   snd : Address
