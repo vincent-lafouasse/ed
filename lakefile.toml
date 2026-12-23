@@ -1,6 +1,6 @@
 name = "ed"
 version = "0.1.0"
-defaultTargets = ["ed"]
+defaultTargets = ["ed", "ed-core", "base"]
 testDriver = "tests"
 
 [[lean_exe]]
