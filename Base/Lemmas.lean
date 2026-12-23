@@ -12,7 +12,7 @@ theorem My.Nat.pred_le (i : Nat) : i - 1 ≤ i :=
   | n + 1 => Nat.le.step (Nat.le_refl n)
 
 open My.Nat in
-example (i size : Nat) (h : i < size) : i - 1 < size :=
+example {i size : Nat} (h : i < size) : i - 1 < size :=
   have h' := Nat.succ_le_succ (pred_le i)
   Nat.le_trans h' h
 
