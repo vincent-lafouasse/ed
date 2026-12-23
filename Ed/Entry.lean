@@ -50,12 +50,11 @@ public def Address.parse (s : String.Slice) : Except ParseError (Address × Stri
   match s.front? with
   | some '.' => pure (current, s.popFront)
   | some '$' => pure (last, s.popFront)
-  | some '\'' =>
-    if let some mark := s.peek? then
-      if mark.isLower
-      then pure (marked mark, s.drop 2)
-      else throw (.invalidMark mark)
-    else throw (.absentMark)
+  | some '\'' => do
+    let some mark := s.peek? | throw (.absentMark)
+    if mark.isLower
+    then pure (marked mark, s.drop 2)
+    else throw (.invalidMark mark)
   | _ => pure (implied, s)
 
 structure Range where
