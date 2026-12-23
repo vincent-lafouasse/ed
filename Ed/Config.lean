@@ -22,20 +22,20 @@ partial def Config.parse_operands_iter (args : List String) (cfg : Config) :
   | [] => pure cfg
   | s :: rest => parse_operands_iter rest { cfg with infile := s }
 
-partial def Config.parse_iter (args : List String) (cfg : Config) : Except ParseError Config :=
-  match args with
-  | [] => pure cfg
-  | s :: rest =>
-    match s with
-    | "-s" => parse_iter rest { cfg with silent := true }
-    | "-p" =>
-      match args with
-      | prompt :: rest => parse_iter rest { cfg with prompt }
-      | [] => throw .expectedPrompt
-    | "--" => parse_operands_iter rest cfg
-    | _ =>
-      if let some '-' := s.front? then throw (.unrecognisedOption s)
-      else parse_iter rest { cfg with infile := s }
-
-public def Config.parse (args : List String) : Except ParseError Config :=
-  parse_iter args {}
+-- todo: can probably show termination since args.size decreases
+public partial def Config.parse (args : List String) : Except ParseError Config :=
+  go args {}
+where go (args : List String) (cfg : Config) : Except ParseError Config :=
+    match args with
+    | [] => pure cfg
+    | s :: rest =>
+      match s with
+      | "-s" => go rest { cfg with silent := true }
+      | "-p" =>
+        match args with
+        | prompt :: rest => go rest { cfg with prompt }
+        | [] => throw .expectedPrompt
+      | "--" => parse_operands_iter rest cfg
+      | _ =>
+        if let some '-' := s.front? then throw (.unrecognisedOption s)
+        else go rest { cfg with infile := s }
