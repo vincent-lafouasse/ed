@@ -210,7 +210,7 @@ public inductive Command.Error
   | unimplemented (kind : Kind)
 
 def Command.Kind.parse (input : ByteSlice) : Except Error (Kind × ByteArray) :=
-  -- duplication. just map after
+  -- XXX duplication. just map after
   match input.front? <&> Char.ofUInt8 with
   | none => pure (null, input.toByteArray)
   | some 'a' => pure (append, input.popFront.toByteArray)
