@@ -89,7 +89,8 @@ partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.
 end Address
 
 inductive Command where
-  | print (range : Address.Chain)
+  | print (addrs : Address.Chain)
+  | null (addrs : Address.Chain)
   | quit
 
 def Command.parse (input : String.Slice) : Option Command := do
