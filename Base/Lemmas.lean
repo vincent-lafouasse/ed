@@ -16,6 +16,9 @@ example (i size : Nat) (h : i < size) : i - 1 < size :=
 
 example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
+theorem My.Nat.pred_lt_of_ne {n : Nat} (h : n ≠ 0) : i - 1 < i := by
+  sorry
+
 theorem My.Nat.le_of_lt {a b : Nat} : a < b → a ≤ b := by
   intro (h : a + 1 ≤ b)
   refine Nat.le_trans ?_ h
