@@ -16,7 +16,7 @@ public instance : ToString Config.ParseError where
     | .unrecognisedOption (opt : String) => s!"Unrecognised option: \"{opt}\""
     | .expectedPrompt => "Expected prompt but args ended"
 
-partial def Config.parse_operands_iter (args : Array String) (i : Nat) (cfg : Config) :
+partial def Config.parse_operands_iter (args : Subarray String) (i : Nat) (cfg : Config) :
     Config :=
   match args[i]? with
   | .none => cfg
@@ -24,8 +24,8 @@ partial def Config.parse_operands_iter (args : Array String) (i : Nat) (cfg : Co
 
 -- todo: can probably show termination since args.size decreases
 public partial def Config.parse (args : List String) : Except ParseError Config :=
-  go args.toArray 0 {}
-where go (args : Array String) (i : Nat) (cfg : Config) : Except ParseError Config := do
+  go args.toArray[*...*] 0 {}
+where go (args : Subarray String) (i : Nat) (cfg : Config) : Except ParseError Config := do
     let some arg := args[i]? | return cfg
     match arg with
     | "-s" => go args (i + 1) { cfg with silent := true }
