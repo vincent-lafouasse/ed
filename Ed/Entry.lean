@@ -77,7 +77,7 @@ def State.from_config (cfg : Config) : IO State := do
     match cfg.file with
     | .some file => IO.FS.lines file
     | .none => pure #[]
-  let open_file := flip IO.FS.Handle.mk IO.FS.Mode.write
+  let open_file := (IO.FS.Handle.mk · IO.FS.Mode.write)
   let file ← cfg.file |> Option.mapM open_file
   pure {
         buffer
