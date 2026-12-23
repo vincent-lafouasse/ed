@@ -30,8 +30,9 @@ theorem My.Nat.succ_of_ne {i : Nat} (h : i ≠ 0) : ∃ n : Nat, i = n + 1 := by
   exact sub_one_add_one h
 
 theorem My.Nat.pred_lt_of_ne {i : Nat} (h : i ≠ 0) : i - 1 < i := by
- -- this one's next
-  sorry
+  obtain ⟨n, h⟩ := succ_of_ne h
+  subst h
+  exact lt_add_one n
 
 theorem My.Nat.le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
   have h' : a ≤ a + 1 := le_succ a
