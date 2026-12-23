@@ -1,0 +1,23 @@
+module
+
+import Tests.Integration.Session
+import Tests.Integration.Sessions
+import Tests.Runner
+
+public def main (args : List String) : IO UInt32 := do
+  let ed ← IO.FS.realPath (args.head?.getD ".lake/build/bin/ed")
+  runUntilFailure [
+    Session.runAll ed "start and quit" Sessions.startAndQuit,
+    Session.runAll ed "printing" Sessions.printing,
+    Session.runAll ed "line numbers" Sessions.lineNumbers,
+    Session.runAll ed "errors" Sessions.errors,
+    Session.runAll ed "deleting" Sessions.deleting,
+    Session.runAll ed "inserting text" Sessions.inserting,
+    Session.runAll ed "joining, moving and copying" Sessions.rearranging,
+    Session.runAll ed "marks" Sessions.marking,
+    Session.runAll ed "undo" Sessions.undoing,
+    Session.runAll ed "files" Sessions.files,
+    Session.runAll ed "shell commands" Sessions.shell,
+    Session.runAll ed "searches" Sessions.searching,
+    Session.runAll ed "substitutions" Sessions.substituting,
+    Session.runAll ed "global commands" Sessions.globally]
