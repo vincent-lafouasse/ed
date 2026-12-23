@@ -1,12 +1,13 @@
 module
 
+public import Ed.Address
 public import Ed.Config
 
 public structure State where
   buffer : Array String
   file : Option IO.FS.Handle
   prompt : String
-  currentLine : Nat
+  context : Address.Context
   terse : Bool
   silent : Bool
 
@@ -25,15 +26,10 @@ public def State.fromConfig (cfg : Config) : IO State := do
     buffer
     file
     prompt := cfg.prompt.getD "*"
-    currentLine := buffer.size -- lines indexing is 1 based
+    context := {
+      currentLine := buffer.size -- lines indexing is 1 based
+      lastLine := buffer.size
+    }
     terse := false
     silent := cfg.silent
   }
-
-public structure State.Context where
-  currentLine : Nat
-  lastLine : Nat
-  marks : List (Char × Nat) := []
-
-public def State.context (state : State) : Context :=
-  { currentLine := state.currentLine, lastLine := state.buffer.size }

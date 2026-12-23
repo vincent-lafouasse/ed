@@ -105,4 +105,9 @@ public partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × 
     let (chainRest, s) ← Chain.parse s.popFront
     pure (.chained addr sep chainRest, s)
 
+public structure Context where
+  currentLine : Nat
+  lastLine : Nat
+  marks : List (Char × Nat) := []
+
 end Address

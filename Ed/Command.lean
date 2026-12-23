@@ -3,7 +3,6 @@ module
 import Base.String
 
 public import Ed.Address
-public import Ed.State
 
 public inductive Command.Kind where
   | print
@@ -60,7 +59,7 @@ public def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toString)
   pure { kind, addrs, suffix }
 
-public def Command.Raw.resolve (context : State.Context) (raw : Raw) : Except Error Command := do
+public def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except Error Command := do
   let nAddrs := raw.addrs.length
   match raw.kind with
   -- XXX: dummy
