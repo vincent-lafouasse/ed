@@ -76,6 +76,12 @@ structure Range where
   fst : Address
   snd : Address
 
+def Chain.resolve : Range := sorry
+
+def Address.resolve : Nat := sorry
+
+def Range.resolve : Nat × Nat := sorry
+
 end Address
 
 inductive Command where
