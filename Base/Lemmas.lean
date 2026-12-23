@@ -20,6 +20,15 @@ example {i size : Nat} (h : i < size) : i - 1 < size :=
 
 example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
+theorem My.Nat.sub_one_add_one {i : Nat} (h : i ≠ 0) : i = i - 1 + 1 :=
+  match i with
+  | 0 => by contradiction
+  | n + 1 => rfl
+
+theorem My.Nat.succ_of_ne {i : Nat} (h : i ≠ 0) : ∃ n : Nat, i = n + 1 := by
+  exists i - 1
+  exact sub_one_add_one h
+
 theorem My.Nat.pred_lt_of_ne {i : Nat} (h : i ≠ 0) : i - 1 < i := by
  -- this one's next
   sorry
