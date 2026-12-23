@@ -102,6 +102,7 @@ def Command.Error.ofAddrrError (err : Address.ParseError) : Command.Error :=
 
 def Command.parse (input : String.Slice) : Except Error Command := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError Error.ofAddrrError
+  -- let nAddrs := addrs.length
   if input == "q" then return quit
   if input == "p" then return print addrs
   return null addrs
