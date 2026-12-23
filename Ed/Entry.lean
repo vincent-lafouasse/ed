@@ -56,12 +56,7 @@ inductive ParseError where
   deriving Inhabited
 
 def charToInt (c : Char) : Option Nat :=
-  let byte := c.toUInt8
-  let zero := '0'.toUInt8
-  let nine := '9'.toUInt8
-  if byte ∈ (zero...=nine) then
-    (byte - zero).toNat
-  else none
+  c.isDigit.then (c.toNat - '0'.toNat)
 
 partial def parseInteger (s : String.Slice) : Option (Nat × String.Slice) := do
   let c ← s.front?
@@ -95,14 +90,15 @@ where go (base : Address) (s : String.Slice) := do
   let opt : Option (Int × String.Slice) := match s.front? with
   | some '+' => some (1, s.popFront)
   | some '-' => some (-1, s.popFront)
-  | _ => none
+  | some c => c.isDigit.thenSome (1, s)
+  | none => none
   let opt := opt.map λ (sign, s) =>
     if let some (i, s) := parseInteger s
     then (sign * i, s)
     else (sign, s)
   match opt with
   | some (i, s) =>
-    let base := if let implied := base then current else base
+    let base := if let .implied := base then current else base
     go (.offset base i) s
   | none => pure (base, s)
 
