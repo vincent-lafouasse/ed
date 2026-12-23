@@ -81,7 +81,7 @@ def parseBase (s : String.Slice) : Except ParseError (Address × String.Slice) :
   | some '\'' => do
     let some mark := s.popFront.front? | throw (.absentMark)
     mark.isLower
-      |>.then (marked mark, s.drop 2)
+      |>.thenSome (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
   | _ =>
     if let some (i, s) := parseInteger s
