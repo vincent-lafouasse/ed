@@ -36,7 +36,7 @@ def Command.parse (input : String.Slice) : Option Command :=
 
 structure State where
   buffer : Array String
-  outfile : Option IO.FS.Handle
+  file : Option IO.FS.Handle
   prompt : String
   currentLine : Nat
   terse : Bool
@@ -74,14 +74,14 @@ partial def Repl.run (state : State) : IO Unit := do
 
 def State.from_config (cfg : Config) : IO State := do
   let buffer : Array String ←
-    match cfg.infile with
-    | .some infile => IO.FS.lines infile
+    match cfg.file with
+    | .some file => IO.FS.lines file
     | .none => pure #[]
-  let open_outfile := flip IO.FS.Handle.mk IO.FS.Mode.write
-  let outfile ← cfg.infile |> Option.mapM open_outfile
+  let open_file := flip IO.FS.Handle.mk IO.FS.Mode.write
+  let file ← cfg.file |> Option.mapM open_file
   pure {
         buffer
-        outfile
+        file
         prompt := cfg.prompt.getD "*"
         currentLine := buffer.size -- lines indexing is 1 based
         terse := false

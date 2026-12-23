@@ -1,7 +1,7 @@
 module
 
 public structure Config where
-  infile : Option System.FilePath := none
+  file : Option System.FilePath := none
   prompt : Option String := none
   terse : Bool := false
   silent : Bool := false
@@ -18,7 +18,7 @@ public instance : ToString Config.ParseError where
 
 def Config.parsePositional (args : List String) (cfg : Config) :
     Config :=
-  args.foldl (λ cfg (str : String) => { cfg with infile := str }) cfg
+  args.foldl (λ cfg (str : String) => { cfg with file := str }) cfg
 
 public def Config.parse (args : List String) : Except ParseError Config :=
   go args {}
@@ -31,4 +31,4 @@ where go (args : List String) (cfg : Config) : Except ParseError Config := do
     | "--" :: rest => pure <| parsePositional rest cfg
     | arg :: rest =>
       if let some '-' := arg.front? then throw (.unrecognisedOption arg)
-      go rest { cfg with infile := arg }
+      go rest { cfg with file := arg }
