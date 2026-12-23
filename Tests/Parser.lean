@@ -7,12 +7,13 @@ open TestSuite
 
 public def parserSuite [ToString α] [ToString β] (run : α → β) (table : List (α × β)) :
     TestSuite α β where
-  checker :=
-    { run
-      report := λ case actual =>
-        let expected := s!"{Ansi.dim "expected"}  {Ansi.green (toString case.expected)}"
-        let actual := s!"{Ansi.dim "actual"}    {Ansi.red (toString actual)}"
-        s!"  {Ansi.bold case.name}\n    {expected}\n    {actual}" }
+  checker := {
+    run
+    report := λ case actual =>
+      let expected := s!"{Ansi.dim "expected"}  {Ansi.green (toString case.expected)}"
+      let actual := s!"{Ansi.dim "actual"}    {Ansi.red (toString actual)}"
+      s!"  {Ansi.bold case.name}\n    {expected}\n    {actual}"
+  }
   cases := table.map λ (input, expected) => { name := s!"`{input}`", input, expected }
 
 public def withRest (parse : String.Slice → Except ε (α × String.Slice)) (input : String) :

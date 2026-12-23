@@ -93,9 +93,9 @@ public inductive Chain
 public def Chain.length (chain : Chain) : Nat :=
   if chain == .address .implied then 0 else go chain
 where go chain :=
-    match chain with
-    | .address _ => 1
-    | .chained _ _ rest => 1 + go rest
+  match chain with
+  | .address _ => 1
+  | .chained _ _ rest => 1 + go rest
 
 public partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
   let (addr, s) ← Address.parse s

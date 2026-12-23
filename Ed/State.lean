@@ -22,12 +22,13 @@ public def State.fromConfig (cfg : Config) : IO State := do
       else
         pure (#[], some (← Handle.mk path .writeNew))
   pure {
-        buffer
-        file
-        prompt := cfg.prompt.getD "*"
-        currentLine := buffer.size -- lines indexing is 1 based
-        terse := false
-        silent := cfg.silent }
+    buffer
+    file
+    prompt := cfg.prompt.getD "*"
+    currentLine := buffer.size -- lines indexing is 1 based
+    terse := false
+    silent := cfg.silent
+  }
 
 public structure State.Context where
   currentLine : Nat

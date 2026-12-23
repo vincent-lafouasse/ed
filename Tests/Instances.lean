@@ -4,15 +4,10 @@ public import Ed.Address
 public import Ed.Command
 
 deriving instance BEq for Address.ParseError
-
 deriving instance BEq for Command.Kind
-
 deriving instance BEq for Command.Suffix
-
 deriving instance BEq for Command.Raw
-
 deriving instance BEq for Command
-
 deriving instance BEq for Command.Error
 
 def Address.toString (addr : Address) : String :=
