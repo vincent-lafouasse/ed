@@ -19,17 +19,17 @@ def Repl.readline : IO StringOrEof := do
   let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
   pure (.str (trim raw))
 
-public partial def Repl.run (state : State) : IO Unit := do
+public partial def Repl.run (state : State) : IO UInt32 := do
   IO.print state.prompt
   (← IO.getStdout).flush
-  let some line := (← Repl.readline).get? | return
+  let some line := (← Repl.readline).get? | return state.exitCode
   match Command.parse state.context line with
-  | .ok .quit => pure ()
+  | .ok .quit => pure state.exitCode
   | .ok .terseMode => run { state with terse := !state.terse }
   | .ok _ | .error (.unimplemented _) =>
     IO.println "oops, unimplemented"
-    run state
+    run { state with failed := true }
   | .error _err =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
     IO.println msg
-    run state
+    run { state with failed := true }

@@ -10,6 +10,10 @@ public structure State where
   context : Address.Context
   terse : Bool
   silent : Bool
+  failed : Bool
+
+public def State.exitCode (state : State) : UInt32 :=
+  if state.failed then 1 else 0
 
 open IO.FS in
 open System.FilePath in
@@ -30,6 +34,7 @@ public def State.fromConfig (cfg : Config) : IO State := do
       currentLine := buffer.size -- lines indexing is 1 based
       lastLine := buffer.size
     }
-    terse := false
+    terse := true
     silent := cfg.silent
+    failed := false
   }
