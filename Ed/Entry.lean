@@ -103,11 +103,8 @@ inductive Command.Error
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand
 
-def Command.Error.ofAddrrError (err : Address.ParseError) : Command.Error :=
-  .ofAddrError err
-
 def Command.parse (input : String.Slice) : Except Error Command := do
-  let (addrs, input) ← Address.Chain.parse input |>.mapError Error.ofAddrrError
+  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let nAddrs := addrs.length
   if nAddrs > 2 then throw (.unexpectedNumAddresses nAddrs)
   if input == "q" then
