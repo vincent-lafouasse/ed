@@ -29,11 +29,19 @@ check() {
 }
 
 check warn  'ofUInt8'   '-- careful with non ascii bytes'
-check error 'toUInt8'   '-- non injective; slices first byte of a potentially multi byte pattern'
-check error 'ofNat'     '-- fallible but doesnt feel like telling you'
+check warn  'toUInt8'   '-- non injective; keeps the low byte of the number. fine on ascii literals'
+check error 'ofNat'     '-- fallible but doesnt feel like telling you. Char gives 0, UInt8 wraps'
 check warn  'getLine'   '-- might replace invalid characters to try and save you'
 check error 'fromUTF8!' '-- prefer the version that returns Option'
 check info  'toString'  '-- does non trivial things. beware'
 check info  'toByteSlice'  '-- just use the coercion'
+check warn  'fromUTF8Lossy' '-- for messages only, replaces invalid bytes'
+check warn  'readFile'  '-- throws on invalid utf8. readBinFile takes anything'
+check warn  'readToEnd' '-- throws on invalid utf8. readBinToEnd takes anything'
+check error 'FS.lines'  '-- might replace invalid characters, like getLine'
+check warn  'Handle.mk' '-- .write mode empties the file as soon as it is opened'
+check warn  'withFile'  '-- .write mode empties the file as soon as it is opened'
+check error ']!'        '-- panicking doesnt stop the program, it carries on with a default value'
+check error 'get!'      '-- panicking doesnt stop the program, it carries on with a default value'
 
 exit "$status"
