@@ -14,20 +14,18 @@ deriving instance BEq for Command
 
 deriving instance BEq for Command.Error
 
-def SearchDirection.delimiter (dir : SearchDirection) : String :=
-  match dir with
-  | .forward => "/"
-  | .backward => "?"
-
 def Address.toString (addr : Address) : String :=
   match addr with
-  | .implied => "_"
-  | .current => "."
-  | .last => "$"
-  | .absolute n => s!"{n}"
-  | .search dir re => s!"{dir.delimiter}{re}{dir.delimiter}"
-  | .offset base n => s!"{base.toString}{if n < 0 then "" else "+"}{n}"
-  | .marked mark => s!"'{mark}"
+  | .implied => "implied"
+  | .current => "current"
+  | .last => "last"
+  | .absolute n => s!"line {n}"
+  | .search .forward "" => "next match of the last regex"
+  | .search .backward "" => "previous match of the last regex"
+  | .search .forward re => s!"next match of `{re}`"
+  | .search .backward re => s!"previous match of `{re}`"
+  | .offset base n => s!"{base.toString} {if n < 0 then "-" else "+"} {n.natAbs}"
+  | .marked mark => s!"mark {mark}"
 
 instance : ToString Address where
   toString := Address.toString
@@ -35,7 +33,7 @@ instance : ToString Address where
 instance : ToString Address.ParseError where
   toString err :=
     match err with
-    | .invalidMark mark => s!"invalid mark {mark.quote}"
+    | .invalidMark mark => s!"invalid mark `{mark}`"
     | .absentMark => "absent mark"
 
 instance : ToString Address.Separator where
@@ -47,10 +45,10 @@ instance : ToString Address.Separator where
 def Address.Chain.toString (chain : Address.Chain) : String :=
   match chain with
   | .address addr => s!"{addr}"
-  | .chained addr sep rest => s!"{addr}{sep}{rest.toString}"
+  | .chained addr sep rest => s!"{addr}{sep} {rest.toString}"
 
 instance : ToString Address.Chain where
-  toString := Address.Chain.toString
+  toString chain := s!"[{chain.toString}]"
 
 instance : ToString Command.Kind where
   toString kind :=
@@ -69,8 +67,8 @@ instance : ToString Command.Suffix where
 instance : ToString Command.Raw where
   toString raw :=
     match raw.suffix with
-    | none => s!"{raw.kind} {raw.addrs}"
-    | some suffix => s!"{raw.kind} {raw.addrs} then {suffix}"
+    | none => s!"kind: {raw.kind}, addresses: {raw.addrs}"
+    | some suffix => s!"kind: {raw.kind}, addresses: {raw.addrs}, suffix: {suffix}"
 
 instance : ToString Command where
   toString cmd :=
@@ -84,4 +82,4 @@ instance : ToString Command.Error where
     match err with
     | .ofAddrError err => s!"{err}"
     | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
-    | .unknownCommand input => s!"unknown command {input.quote}"
+    | .unknownCommand input => s!"unknown command `{input}`"

@@ -8,25 +8,27 @@ import all Tests.Address
 import all Tests.Command
 
 open TestSuite in
-def runSuite [BEq β] (label : String) (suite : TestSuite α β) : IO UInt32 := do
-  let summary ← present (checkSuite suite)
-  let () ← IO.println s!"{label}: {summary.passed}/{summary.total}"
-  pure <| if summary.ok then 0 else 1
+def runSuite [BEq β] (label : String) (suite : TestSuite α β) : IO Summary := do
+  let outcomes := checkSuite suite
+  IO.println s!"{label}: {outcomes.countP (·.pass)}/{outcomes.length}"
+  present outcomes
 
 public def main : IO UInt32 := do
-  let codes ← [
-    runSuite "Address.parse" Tests.addressParse,
-    runSuite "Address.Chain.parse" Tests.chainParse,
-    runSuite "Command.Raw.parse" Tests.rawParse,
-    runSuite "Command.Raw.resolve" Tests.rawResolve,
-    runSuite "accepts line numbers" Tests.acceptsLineNumbers,
-    runSuite "accepts offsets" Tests.acceptsOffsets,
-    runSuite "accepts searches" Tests.acceptsSearches,
-    runSuite "accepts delimiters inside searches" Tests.acceptsDelimitersInsideSearches,
-    runSuite "accepts unclosed search at end of line" Tests.acceptsUnclosedSearchAtEndOfLine,
-    runSuite "accepts more than two addresses" Tests.acceptsMoreThanTwoAddresses,
-    runSuite "accepts print suffixes" Tests.acceptsPrintSuffixes,
-    runSuite "rejects suffixed quit" Tests.rejectsSuffixedQuit,
-    runSuite "rejects addressed quit" Tests.rejectsAddressedQuit,
-    runSuite "rejects malformed commands" Tests.rejectsMalformedCommands].mapM id
-  pure <| if codes.all (· == 0) then 0 else 1
+  let summaries ← [
+    runSuite "Address.parse, symbols and marks" Tests.symbolsAndMarks,
+    runSuite "Address.parse, line numbers" Tests.lineNumbers,
+    runSuite "Address.parse, offsets" Tests.offsets,
+    runSuite "Address.parse, searches" Tests.searches,
+    runSuite "Address.parse, delimiters inside searches" Tests.delimitersInsideSearches,
+    runSuite "Address.parse, unclosed searches" Tests.unclosedSearches,
+    runSuite "Address.Chain.parse, separators" Tests.separators,
+    runSuite "Address.Chain.parse, pairs" Tests.addressPairs,
+    runSuite "Address.Chain.parse, more than two addresses" Tests.moreThanTwoAddresses,
+    runSuite "Command.Raw.parse, command letters" Tests.commandLetters,
+    runSuite "Command.Raw.parse, print suffixes" Tests.printSuffixes,
+    runSuite "Command.Raw.parse, malformed commands" Tests.malformedCommands,
+    runSuite "Command.Raw.resolve, address counts" Tests.addressCounts].mapM id
+  let passed := (summaries.map (·.passed)).sum
+  let total := (summaries.map (·.total)).sum
+  IO.println s!"\n{passed}/{total} passed"
+  pure <| if passed == total then 0 else 1

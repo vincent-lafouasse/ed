@@ -4,20 +4,21 @@ public import Tests.Infra.TestSuite
 
 open TestSuite
 
-public def parserSuite [ToString β] (run : String → β) (table : List (String × β)) :
-    TestSuite String β where
+public def parserSuite [ToString α] [ToString β] (run : α → β) (table : List (α × β)) :
+    TestSuite α β where
   checker :=
     { run
       report := λ case actual =>
-        s!"FAIL {case.name}\n  expected: {case.expected}\n  actual:   {actual}" }
-  cases := table.map λ (input, expected) => { name := input.quote, input, expected }
+        s!"  {case.name}\n    expected  {case.expected}\n    actual    {actual}" }
+  cases := table.map λ (input, expected) => { name := s!"`{input}`", input, expected }
 
 public def withRest (parse : String.Slice → Except ε (α × String.Slice)) (input : String) :
     Except ε (α × String) :=
   (parse input.toSlice).map λ (val, rest) => (val, rest.toString)
 
 public instance [ToString α] : ToString (α × String) where
-  toString := λ (val, rest) => s!"{val}, rest {rest.quote}"
+  toString := λ (val, rest) =>
+    if rest.isEmpty then toString val else s!"{val}, with `{rest}` left over"
 
 public instance [ToString ε] [ToString α] : ToString (Except ε α) where
   toString result :=
