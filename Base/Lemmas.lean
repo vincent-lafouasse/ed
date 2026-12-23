@@ -22,8 +22,10 @@ theorem my.Nat.le_of_lt {a b : Nat} : a < b → a ≤ b := by
   exact Nat.le.step (Nat.le_refl a)
 
 example (n size : Nat) (h : n < size) : min n size < size := by
-  have h : min n size = if n ≤ size then n else size := Nat.min_def
-  sorry
+  let hm : ite (n ≤ size) n size = min n size := rfl
+  rw [ite_eq_left (my.Nat.le_of_lt h)] at hm
+  rw [← hm]
+  exact h
 
 example (start stop : Nat) : start + (stop - start) = stop := sorry
 
