@@ -75,7 +75,7 @@ inductive Chain
 
 partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
   let (addr, s) ← Address.parse s
-  match s.front?.bind Separator.parse with
+  match s.front? >>= Separator.parse with
   | .none => pure (.address addr, s)
   | .some sep =>
     let (chainRest, s) ← Chain.parse s.popFront
