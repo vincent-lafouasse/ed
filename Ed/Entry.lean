@@ -1,6 +1,7 @@
 module
 
 import Base.Bool
+import Base.Option
 
 import Ed.Config
 
@@ -52,9 +53,9 @@ public def Address.parse (s : String.Slice) : Except ParseError (Address × Stri
   | some '$' => pure (last, s.popFront)
   | some '\'' => do
     let some mark := s.peek? | throw (.absentMark)
-    if mark.isLower
-    then pure (marked mark, s.drop 2)
-    else throw (.invalidMark mark)
+    mark.isLower
+      |>.then (marked mark, s.drop 2)
+      |>.okOr (.invalidMark mark)
   | _ => pure (implied, s)
 
 structure Range where
