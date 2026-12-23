@@ -43,6 +43,12 @@ example {n size : Nat} (h : n < size) : min n size < size := by
   rw [ite_eq_left (My.Nat.le_of_lt h)]
   exact h
 
-example (start stop : Nat) : start + (stop - start) = stop := sorry
+example : ¬∀ (start stop : Nat), start + (stop - start) = stop :=
+  sorry
 
-example (i start stop : Nat) (h : i < stop - start) : start + i < stop := sorry
+theorem My.Nat.add_sub_of_le {start stop : Nat} (h : start ≤ stop) :
+    start + (stop - start) = stop :=
+  sorry
+
+theorem My.Nat.add_lt_of_lt_sub {i start stop : Nat} (h : i < stop - start) : start + i < stop :=
+  sorry
