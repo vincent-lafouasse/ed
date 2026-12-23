@@ -73,6 +73,11 @@ inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
 
+partial def Chain.length (chain : Chain) : Nat :=
+  match chain with
+  | .address _ => 1
+  | .chained _ _ rest => 1 + length rest
+
 partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
   let (addr, s) ← Address.parse s
   match s.front? >>= Separator.parse with
