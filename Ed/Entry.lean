@@ -2,6 +2,7 @@ module
 
 import Base.Bool
 import Base.Option
+import Base.String
 
 import Ed.Config
 
@@ -43,8 +44,6 @@ public inductive Address where
 public inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
-
-def String.Slice.popFront := (String.Slice.drop · 1)
 
 def String.Slice.peek? (s : String.Slice) := s.popFront.front?
 
