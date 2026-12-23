@@ -16,8 +16,8 @@ def Repl.readline : IO StringOrEof := do
   let stdin ← IO.getStdin
   let raw ← IO.FS.Stream.getLine stdin
   if raw.isEmpty then return .eof
-  let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
-  pure (.str (trim raw))
+  let trimmed := raw.dropEndWhile Char.isWhitespace
+  pure (.str trimmed)
 
 public partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
