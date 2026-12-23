@@ -1,5 +1,7 @@
 module
 
+import Base.Bool
+
 import Ed.Config
 
 public inductive Address where
@@ -40,19 +42,30 @@ structure State where
   terse : Bool
   silent : Bool
 
-def repl_readline : IO (Option String.Slice) :=
-  let opt_of_nonempty := λ str => if String.isEmpty str then none else some str
-  let trim := (String.dropEndWhile · Char.isWhitespace)
-  ((IO.getStdin >>= IO.FS.Stream.getLine) <&> opt_of_nonempty) <&> Option.map trim
+inductive StringOrEof
+| str (s : String.Slice)
+| eof
+
+def StringOrEof.get? (self : StringOrEof) : Option String.Slice :=
+  match self with
+  | .str s => s
+  | .eof => none
+
+def repl_readline : IO StringOrEof := do
+  let stdin ← IO.getStdin
+  let raw ← IO.FS.Stream.getLine stdin
+  if raw.isEmpty then return .eof
+  let trim (raw : String.Slice) := raw.dropEndWhile Char.isWhitespace
+  pure (.str (trim raw))
 
 partial def repl (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
-  let some input ← repl_readline | return
-  match Command.parse input with
+  let some line := (← repl_readline).get? | return
+  match Command.parse line with
   | some .quit => pure ()
   | none =>
-    let msg := if state.terse then "?" else s!"invalid: `{input}`"
+    let msg := if state.terse then "?" else s!"invalid: `{line}`"
     IO.println msg
     repl state
   | _ =>
