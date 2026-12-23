@@ -1,6 +1,6 @@
 module
 
-public import Ed.Address
+public import Ed.Command
 public import Ed.Config
 
 public structure State where

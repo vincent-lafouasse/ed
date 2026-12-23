@@ -23,7 +23,7 @@ public partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
   let some line := (← Repl.readline).get? | return
-  match Command.Raw.parse line >>= Command.Raw.resolve state.context with
+  match Command.parse state.context line with
   | .ok .quit => pure ()
   | .ok _ | .error (.unimplemented _) =>
     IO.println "oops, unimplemented"

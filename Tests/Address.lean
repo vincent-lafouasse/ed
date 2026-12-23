@@ -1,6 +1,6 @@
 module
 
-import all Ed.Address
+import all Ed.Command
 import all Tests.Instances
 import Tests.Parser
 
