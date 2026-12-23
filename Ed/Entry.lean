@@ -4,6 +4,33 @@ import Base.Bool
 
 import Ed.Config
 
+structure State where
+  buffer : Array String
+  file : Option IO.FS.Handle
+  prompt : String
+  currentLine : Nat
+  terse : Bool
+  silent : Bool
+
+open IO.FS
+open System.FilePath
+def State.fromConfig (cfg : Config) : IO State := do
+  let (buffer, file) ←
+    match cfg.file with
+    | .none => pure (#[], none)
+    | .some path =>
+      if (← pathExists path) then
+        pure (← IO.FS.lines path, some (← Handle.mk path .readWrite))
+      else
+        pure (#[], some (← Handle.mk path .writeNew))
+  pure {
+        buffer
+        file
+        prompt := cfg.prompt.getD "*"
+        currentLine := buffer.size -- lines indexing is 1 based
+        terse := false
+        silent := cfg.silent }
+
 public inductive Address where
   | implied
   | current
@@ -34,14 +61,6 @@ inductive Command where
 def Command.parse (input : String.Slice) : Option Command :=
   if input == "q" then some quit else none
 
-structure State where
-  buffer : Array String
-  file : Option IO.FS.Handle
-  prompt : String
-  currentLine : Nat
-  terse : Bool
-  silent : Bool
-
 inductive StringOrEof
   | str (s : String.Slice)
   | eof
@@ -71,25 +90,6 @@ partial def Repl.run (state : State) : IO Unit := do
   | _ =>
     IO.println "oops, unimplemented"
     run state
-
-open IO.FS
-open System.FilePath
-def State.fromConfig (cfg : Config) : IO State := do
-  let (buffer, file) ←
-    match cfg.file with
-    | .none => pure (#[], none)
-    | .some path =>
-      if (← pathExists path) then
-        pure (← IO.FS.lines path, some (← Handle.mk path .readWrite))
-      else
-        pure (#[], some (← Handle.mk path .writeNew))
-  pure {
-        buffer
-        file
-        prompt := cfg.prompt.getD "*"
-        currentLine := buffer.size -- lines indexing is 1 based
-        terse := false
-        silent := cfg.silent }
 
 public def entry (args : List String) : IO Unit := do
   let cfg ← Config.parse args |> IO.ofExcept
