@@ -49,9 +49,36 @@ instance : ToString Address.Chain where
 instance : ToString Command.Kind where
   toString kind :=
     match kind with
+    | .append => "append"
+    | .change => "change"
+    | .delete => "delete"
+    | .edit => "edit"
+    | .forceEdit => "force edit"
+    | .filename => "filename"
+    | .global => "global"
+    | .interactiveGlobal => "interactive global"
+    | .help => "help"
+    | .helpMode => "help mode"
+    | .insert => "insert"
+    | .join => "join"
+    | .mark => "mark"
+    | .list => "list"
+    | .move => "move"
+    | .number => "number"
     | .print => "print"
-    | .null => "null"
+    | .promptMode => "prompt mode"
     | .quit => "quit"
+    | .forceQuit => "force quit"
+    | .read => "read"
+    | .substitute => "substitute"
+    | .copy => "copy"
+    | .undo => "undo"
+    | .globalNonMatched => "global non matched"
+    | .interactiveGlobalNonMatched => "interactive global non matched"
+    | .write => "write"
+    | .lineNumber => "line number"
+    | .shell => "shell"
+    | .null => "null"
 
 instance : ToString Command.Suffix where
   toString suffix :=
@@ -82,4 +109,5 @@ instance : ToString Command.Error where
     | .unsetMark mark => s!"mark `{mark}` is not set"
     | .lineOutOfRange line => s!"line {line} is out of range"
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
+    | .unimplemented kind => s!"`{kind}` is not implemented"
     | .unknownCommand input => s!"unknown command `{input}`"

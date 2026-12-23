@@ -5,9 +5,36 @@ import Base.String
 public import Ed.Address
 
 public inductive Command.Kind where
+  | append
+  | change
+  | delete
+  | edit
+  | forceEdit
+  | filename
+  | global
+  | interactiveGlobal
+  | help
+  | helpMode
+  | insert
+  | join
+  | mark
+  | list
+  | move
+  | number
   | print
-  | null
+  | promptMode
   | quit
+  | forceQuit
+  | read
+  | substitute
+  | copy
+  | undo
+  | globalNonMatched
+  | interactiveGlobalNonMatched
+  | write
+  | lineNumber
+  | shell
+  | null
 
 public inductive Command.Suffix where
   | print
@@ -31,18 +58,46 @@ public inductive Command.Error
   | unsetMark (mark : Char)
   | lineOutOfRange (line : Int)
   | backwardsRange (first : Nat) (last : Nat)
+  | unimplemented (kind : Kind)
 
 def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Slice) :=
   match input.front? with
   | none => pure (null, input)
+  | some 'a' => pure (append, input.popFront)
+  | some 'c' => pure (change, input.popFront)
+  | some 'd' => pure (delete, input.popFront)
+  | some 'e' => pure (edit, input.popFront)
+  | some 'E' => pure (forceEdit, input.popFront)
+  | some 'f' => pure (filename, input.popFront)
+  | some 'g' => pure (global, input.popFront)
+  | some 'G' => pure (interactiveGlobal, input.popFront)
+  | some 'h' => pure (help, input.popFront)
+  | some 'H' => pure (helpMode, input.popFront)
+  | some 'i' => pure (insert, input.popFront)
+  | some 'j' => pure (join, input.popFront)
+  | some 'k' => pure (mark, input.popFront)
+  | some 'l' => pure (list, input.popFront)
+  | some 'm' => pure (move, input.popFront)
+  | some 'n' => pure (number, input.popFront)
   | some 'p' => pure (print, input.popFront)
+  | some 'P' => pure (promptMode, input.popFront)
   | some 'q' => pure (quit, input.popFront)
+  | some 'Q' => pure (forceQuit, input.popFront)
+  | some 'r' => pure (read, input.popFront)
+  | some 's' => pure (substitute, input.popFront)
+  | some 't' => pure (copy, input.popFront)
+  | some 'u' => pure (undo, input.popFront)
+  | some 'v' => pure (globalNonMatched, input.popFront)
+  | some 'V' => pure (interactiveGlobalNonMatched, input.popFront)
+  | some 'w' => pure (write, input.popFront)
+  | some '=' => pure (lineNumber, input.popFront)
+  | some '!' => pure (shell, input.popFront)
   | _ => throw (.unknownCommand input.toString)
 
 def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
   match kind with
-  | .print => true
-  | .null | .quit => false
+  | .edit | .forceEdit | .filename | .quit | .forceQuit | .read | .write | .shell | .null => false
+  | _ => true
 
 def Command.Suffix.parse (c : Char) : Option Suffix :=
   match c with
@@ -68,3 +123,4 @@ public def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except 
   | .quit =>
     if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
     return .quit
+  | kind => throw (.unimplemented kind)

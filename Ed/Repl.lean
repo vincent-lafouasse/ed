@@ -25,10 +25,10 @@ public partial def Repl.run (state : State) : IO Unit := do
   let some line := (← Repl.readline).get? | return
   match Command.Raw.parse line >>= Command.Raw.resolve state.context with
   | .ok .quit => pure ()
+  | .ok _ | .error (.unimplemented _) =>
+    IO.println "oops, unimplemented"
+    run state
   | .error _err =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
     IO.println msg
-    run state
-  | _ =>
-    IO.println "oops, unimplemented"
     run state
