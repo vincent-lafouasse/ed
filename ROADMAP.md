@@ -21,6 +21,17 @@ Each step depends only on the ones above it in the tree.
             │           └── interactive
             └── robustness
 
+## Tests
+
+Naming a step runs its basic tests, and those of the steps above it:
+
+    lake test -- save
+    lake exe integration save
+
+A test that needs several branches only runs when all of them are named, as in `undo global`.
+Compliance tests are corner cases to leave for last. Naming a step skips them, unless
+`--compliance` is given. Naming no step runs everything, basic tests first.
+
 ## MVP
 
 ### look
@@ -34,9 +45,11 @@ Open a file and read it.
 - [ ] addresses outside the buffer, or backwards, are errors
 - [ ] `p` prints and leaves the current line on the last line printed
 - [ ] an empty command prints the next line
-- [ ] `q`, and end of input doing the same
+- [ ] `q`, and end of input doing the same; `Q` for now does no more than that
+- [ ] `=` prints the number of the last line, `.=` of the current one, without moving
 - [ ] `-p` sets the prompt
 - [ ] an error prints `?`, changes nothing, and the next command still runs
+- [ ] the exit status is not zero if anything went wrong
 
 Done when `ed` can page through a file.
 
@@ -55,8 +68,7 @@ Done when a file can be typed in from nothing.
 - [ ] `w` writes the whole buffer, or a range of it, and prints the size unless `-s`
 - [ ] `w file`, which also becomes the remembered name if there was none
 - [ ] `q` with unsaved changes prints `?` once, and quits the second time
-- [ ] `Q` quits regardless
-- [ ] the exit status is not zero if anything went wrong
+- [ ] so does end of input, except that it quits at once; `Q` never warns
 
 Done when `ed` can edit its own source.
 
@@ -65,7 +77,6 @@ Done when `ed` can edit its own source.
 ### display
 
 - [ ] `n` numbers lines, `l` makes invisible characters visible and folds long lines
-- [ ] `=` prints a line number without moving
 - [ ] `z` scrolls (not in the standard)
 - [ ] `p`, `l` and `n` as suffixes: `dp`, `an`. Not on `e E f q Q r w !`
 

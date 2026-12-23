@@ -3,6 +3,7 @@
 module
 
 public import Tests.Infra.TestSuite
+public import Tests.Roadmap
 
 import Tests.Ansi
 import Tests.Runner
@@ -178,7 +179,7 @@ def report (name : String) (expected actual : Observation) : String :=
       ++ difference "ended" (describeEnding expected.finishes) (describeEnding actual.finishes)
 
 open TestSuite in
-public def runAll (ed : System.FilePath) (label : String) (sessions : List Session) :
+def runAll (ed : System.FilePath) (label : String) (sessions : List Session) :
     IO Summary := do
   let observations ← sessions.mapM λ session => IO.asTask (session.observe ed)
   let cases ← (sessions.zip observations).mapM λ (session, observation) => do
@@ -192,5 +193,11 @@ public def runAll (ed : System.FilePath) (label : String) (sessions : List Sessi
     checker := { run := id, report := λ case actual => report case.name case.expected actual }
     cases
   }
+
+open TestSuite in
+public def runGroups (ed : System.FilePath) (label : String)
+    (groups : List (Group (List Session))) :
+    List (Group (IO Summary)) :=
+  groups.map λ group => runAll ed s!"{label} {Ansi.dim s!"({group.describe})"}" <$> group
 
 end Session

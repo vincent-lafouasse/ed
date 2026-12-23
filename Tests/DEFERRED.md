@@ -6,7 +6,7 @@ Expectations come from POSIX. Where it is unclear, they come from GNU ed 1.22.6.
 
     lake test
     lake exe integration
-    lake exe integration /opt/homebrew/opt/ed/bin/ged
+    lake exe integration --ed /opt/homebrew/opt/ed/bin/ged
 
 Both runners stop at the first failing suite.
 
