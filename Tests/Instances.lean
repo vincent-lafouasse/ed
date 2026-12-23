@@ -73,8 +73,9 @@ instance : ToString Command.Raw where
 instance : ToString Command where
   toString cmd :=
     match cmd with
-    | .print addrs => s!"print {addrs}"
-    | .null addrs => s!"null {addrs}"
+    | .print first last none => s!"print lines {first} to {last}"
+    | .print first last (some suffix) => s!"print lines {first} to {last}, suffix: {suffix}"
+    | .null line => s!"print line {line} and move there"
     | .quit => "quit"
 
 instance : ToString Command.Error where
@@ -82,4 +83,7 @@ instance : ToString Command.Error where
     match err with
     | .ofAddrError err => s!"{err}"
     | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
+    | .unsetMark mark => s!"mark `{mark}` is not set"
+    | .lineOutOfRange line => s!"line {line} is out of range"
+    | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
     | .unknownCommand input => s!"unknown command `{input}`"
