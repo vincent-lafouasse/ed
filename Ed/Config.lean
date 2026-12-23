@@ -23,7 +23,7 @@ def List.uncons? (l : List α) : Option (α × List α) :=
   | val :: tail => pure (val, tail)
   | [] => none
 
--- todo: leverage pattern matching to elide uncons and prove termination
+-- XXX leverage pattern matching to elide uncons and prove termination
 public partial def Config.parse (args : List String) : Except ParseError Config :=
   go args {}
 where go (args : List String) (cfg : Config) : Except ParseError Config := do
