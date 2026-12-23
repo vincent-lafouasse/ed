@@ -64,8 +64,9 @@ inductive Command where
   | print (range : Range)
   | quit
 
-def Command.parse (input : String.Slice) : Option Command :=
-  if input == "q" then some quit else none
+def Command.parse (input : String.Slice) : Option Command := do
+  if input == "q" then return quit
+  none
 
 inductive StringOrEof
   | str (s : String.Slice)
