@@ -33,16 +33,6 @@ def State.fromConfig (cfg : Config) : IO State := do
         terse := false
         silent := cfg.silent }
 
-def parseInteger (s : String.Slice) : Option Nat :=
-  s.front?.map Char.isDigit |>.getD false |>.then (go s 0)
-where go (s : String.Slice) (acc : Nat) : Nat :=
-  match s.front? with
-  | none => acc
-  | some c =>
-    if Char.isDigit c
-    then 10 * acc + Char.toNat c
-    else acc
-
 inductive SearchDirection where
   | forward
   | backward
@@ -65,6 +55,25 @@ inductive ParseError where
   | absentMark
   deriving Inhabited
 
+def charToInt (c : Char) : Option Nat :=
+  let byte := c.toUInt8
+  let zero := '0'.toUInt8
+  let nine := '9'.toUInt8
+  if byte ∈ (zero...=nine) then
+    (byte - zero).toNat
+  else none
+
+-- should start on a digit. should probably pass a proof but eh
+partial def parseInteger (s : String.Slice) : Nat × String.Slice :=
+  go s 0
+where go (s : String.Slice) (acc : Nat) : Nat × String.Slice :=
+  match s.front? with
+  | none => (acc, s)
+  | some c =>
+    if let some i := charToInt c
+    then go s.popFront (10 * acc + i)
+    else (acc, s)
+
 def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
   | some '.' => pure (current, s.popFront)
@@ -74,6 +83,12 @@ def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
     mark.isLower
       |>.then (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
+  | some c =>
+    if Char.isDigit c
+    then
+      let (i, s) := parseInteger s
+      pure (.absolute i, s)
+    else pure (implied, s)
   | _ => pure (implied, s)
 
 inductive Separator
