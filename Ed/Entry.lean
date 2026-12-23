@@ -70,12 +70,12 @@ inductive Address.Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
 
-structure Range where
+structure Address.Range where
   fst : Address
   snd : Address
 
 inductive Command where
-  | print (range : Range)
+  | print (range : Address.Range)
   | quit
 
 def Command.parse (input : String.Slice) : Option Command := do
