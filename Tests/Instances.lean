@@ -76,6 +76,7 @@ instance : ToString Command.Kind where
     | .globalNonMatched => "global non matched"
     | .interactiveGlobalNonMatched => "interactive global non matched"
     | .write => "write"
+    | .scroll => "scroll"
     | .lineNumber => "line number"
     | .shell => "shell"
     | .null => "null"
@@ -134,6 +135,9 @@ instance : ToString Command where
     | .interactiveGlobalNonMatched first last argument =>
       s!"interactive global non matched `{argument}` on lines {first} to {last}"
     | .write first last file => s!"write lines {first} to {last} to {describeFile file}"
+    | .scroll line none suffix => withSuffix s!"scroll a screenful from line {line}" suffix
+    | .scroll line (some count) suffix =>
+      withSuffix s!"scroll {count} lines from line {line}" suffix
     | .lineNumber line suffix => withSuffix s!"print the number of line {line}" suffix
     | .shell command => s!"run `{command}`"
     | .null line => s!"print line {line} and move there"

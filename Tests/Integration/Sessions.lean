@@ -26,6 +26,16 @@ public def printing : List Session := [
   { commands := ["2l"], prints := ["two$"] },
   { file := ["a\tb\\c"], commands := ["l"], prints := ["a\\tb\\\\c$"] }]
 
+public def scrolling : List Session := [
+  { commands := ["1z"], prints := ["one", "two", "three"] },
+  { commands := ["1", "z"], prints := ["one", "two", "three"] },
+  { commands := ["1z2"], prints := ["one", "two"] },
+  { commands := ["1z2", ".="], prints := ["one", "two", "2"] },
+  { commands := ["1z2", "z"], prints := ["one", "two", "three"] },
+  { commands := ["2z9"], prints := ["two", "three"] },
+  { commands := ["1z2n"], prints := ["1\tone", "2\ttwo"] },
+  { commands := ["z"], prints := ["?"], succeeds := false }]
+
 public def lineNumbers : List Session := [
   { commands := ["="], prints := ["3"] },
   { commands := ["1", "="], prints := ["one", "3"] },
@@ -34,7 +44,7 @@ public def lineNumbers : List Session := [
   { file := [], commands := ["="], prints := ["0"] }]
 
 public def errors : List Session := [
-  { commands := ["z"], prints := ["?"], succeeds := false },
+  { commands := ["D"], prints := ["?"], succeeds := false },
   { commands := ["4p"], prints := ["?"], succeeds := false },
   { commands := ["0p"], prints := ["?"], succeeds := false },
   { commands := ["2,1p"], prints := ["?"], succeeds := false },

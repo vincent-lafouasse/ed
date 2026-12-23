@@ -140,6 +140,7 @@ public inductive Command.Kind where
   | globalNonMatched
   | interactiveGlobalNonMatched
   | write
+  | scroll
   | lineNumber
   | shell
   | null
@@ -183,6 +184,7 @@ public inductive Command where
   | globalNonMatched (first : Nat) (last : Nat) (argument : String)
   | interactiveGlobalNonMatched (first : Nat) (last : Nat) (argument : String)
   | write (first : Nat) (last : Nat) (file : Option String)
+  | scroll (line : Nat) (count : Option Nat) (suffix : Option Command.Suffix)
   | lineNumber (line : Nat) (suffix : Option Command.Suffix)
   | shell (command : String)
   | null (line : Nat)
@@ -226,6 +228,7 @@ def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Sli
   | some 'v' => pure (globalNonMatched, input.popFront)
   | some 'V' => pure (interactiveGlobalNonMatched, input.popFront)
   | some 'w' => pure (write, input.popFront)
+  | some 'z' => pure (scroll, input.popFront)
   | some '=' => pure (lineNumber, input.popFront)
   | some '!' => pure (shell, input.popFront)
   | _ => throw (.unknownCommand input.toString)

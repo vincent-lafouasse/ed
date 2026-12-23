@@ -9,6 +9,7 @@ public def main (args : List String) : IO UInt32 := do
   runUntilFailure [
     Session.runAll ed "start and quit" Sessions.startAndQuit,
     Session.runAll ed "printing" Sessions.printing,
+    Session.runAll ed "scrolling" Sessions.scrolling,
     Session.runAll ed "line numbers" Sessions.lineNumbers,
     Session.runAll ed "errors" Sessions.errors,
     Session.runAll ed "deleting" Sessions.deleting,
