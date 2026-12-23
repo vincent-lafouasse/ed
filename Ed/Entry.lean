@@ -90,4 +90,4 @@ def State.from_config (cfg : Config) : IO State := do
 public def entry (args : List String) : IO Unit := do
   let cfg ← Config.parse args |> IO.ofExcept
   let state ← State.from_config cfg
-  repl state
+  Repl.run state
