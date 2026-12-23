@@ -131,7 +131,6 @@ public inductive Command.Kind where
   | number
   | print
   | promptMode
-  | terseMode
   | quit
   | forceQuit
   | read
@@ -175,7 +174,6 @@ public inductive Command where
   | number (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
   | print (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
   | promptMode (suffix : Option Command.Suffix)
-  | terseMode
   | quit
   | forceQuit
   | read (line : Nat) (file : Option String)
@@ -224,7 +222,6 @@ def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Sli
   | some 'r' => pure (read, input.popFront)
   | some 's' => pure (substitute, input.popFront)
   | some 't' => pure (copy, input.popFront)
-  | some 'T' => pure (terseMode, input.popFront)
   | some 'u' => pure (undo, input.popFront)
   | some 'v' => pure (globalNonMatched, input.popFront)
   | some 'V' => pure (interactiveGlobalNonMatched, input.popFront)
@@ -236,7 +233,7 @@ def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Sli
 def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
   match kind with
   | .edit | .forceEdit | .filename | .quit | .forceQuit => false
-  | .read | .write | .shell | .terseMode | .null => false
+  | .read | .write | .shell | .null => false
   | _ => true
 
 def Command.Suffix.parse (c : Char) : Option Suffix :=
@@ -263,9 +260,6 @@ def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except Error C
   | .quit =>
     if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
     return .quit
-  | .terseMode =>
-    if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
-    return .terseMode
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : String.Slice) : Except Error Command :=

@@ -67,7 +67,6 @@ instance : ToString Command.Kind where
     | .number => "number"
     | .print => "print"
     | .promptMode => "prompt mode"
-    | .terseMode => "terse mode"
     | .quit => "quit"
     | .forceQuit => "force quit"
     | .read => "read"
@@ -123,7 +122,6 @@ instance : ToString Command where
     | .number first last suffix => withSuffix s!"number lines {first} to {last}" suffix
     | .print first last suffix => withSuffix s!"print lines {first} to {last}" suffix
     | .promptMode suffix => withSuffix "toggle prompt" suffix
-    | .terseMode => "toggle terse mode"
     | .quit => "quit"
     | .forceQuit => "force quit"
     | .read line file => s!"read {describeFile file} after line {line}"

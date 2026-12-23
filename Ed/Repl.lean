@@ -25,7 +25,6 @@ public partial def Repl.run (state : State) : IO UInt32 := do
   let some line := (← Repl.readline).get? | return state.exitCode
   match Command.parse state.context line with
   | .ok .quit => pure state.exitCode
-  | .ok .terseMode => run { state with terse := !state.terse }
   | .ok _ | .error (.unimplemented _) =>
     IO.println "oops, unimplemented"
     run { state with failed := true }

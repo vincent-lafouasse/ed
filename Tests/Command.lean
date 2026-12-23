@@ -30,7 +30,6 @@ def commandKinds := parserSuite (withRest Command.Kind.parse) [
   ("n", .ok (.number, "")),
   ("p", .ok (.print, "")),
   ("P", .ok (.promptMode, "")),
-  ("T", .ok (.terseMode, "")),
   ("q", .ok (.quit, "")),
   ("Q", .ok (.forceQuit, "")),
   ("r file", .ok (.read, " file")),
@@ -107,7 +106,6 @@ def refusedSuffixes := parserSuite parseRaw [
   ("fn", .error (.unknownCommand "fn")),
   ("ql", .error (.unknownCommand "ql")),
   ("Qp", .error (.unknownCommand "Qp")),
-  ("Tp", .error (.unknownCommand "Tp")),
   ("rl", .error (.unknownCommand "rl")),
   ("wn", .error (.unknownCommand "wn"))]
 
@@ -142,11 +140,6 @@ def quitAddresses := resolves onLineFourOfFive [
   ("1,2q", .error (.unexpectedNumAddresses 2)),
   (",q", .error (.unexpectedNumAddresses 2)),
   (",,q", .error (.unexpectedNumAddresses 3))]
-
-def terseModeAddresses := resolves onLineFourOfFive [
-  ("T", .ok .terseMode),
-  ("1T", .error (.unexpectedNumAddresses 1)),
-  ("1,2T", .error (.unexpectedNumAddresses 2))]
 
 def singleAddresses := resolves onLineFourOfFive [
   ("1p", .ok (.print 1 1 none)),
