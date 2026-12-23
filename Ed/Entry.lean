@@ -100,8 +100,8 @@ inductive Command.Error
 def Command.Error.ofAddrrError (err : Address.ParseError) : Command.Error :=
   .ofAddrError err
 
-def Command.parse (input : String.Slice) : Except Address.ParseError Command := do
-  let (addrs, input) ← Address.Chain.parse input
+def Command.parse (input : String.Slice) : Except Error Command := do
+  let (addrs, input) ← Address.Chain.parse input |>.mapError Error.ofAddrrError
   if input == "q" then return quit
   if input == "p" then return print addrs
   return null addrs
