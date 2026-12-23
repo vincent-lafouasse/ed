@@ -43,8 +43,8 @@ structure State where
   silent : Bool
 
 inductive StringOrEof
-| str (s : String.Slice)
-| eof
+  | str (s : String.Slice)
+  | eof
 
 def StringOrEof.get? (self : StringOrEof) : Option String.Slice :=
   match self with
