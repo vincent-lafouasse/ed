@@ -21,10 +21,9 @@ example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 theorem My.Nat.pred_lt_of_ne {i n : Nat} (h : n ≠ 0) : i - 1 < i := by
   sorry
 
-theorem My.Nat.le_of_lt {a b : Nat} : a < b → a ≤ b := by
-  intro (h : a + 1 ≤ b)
-  refine Nat.le_trans ?_ h
-  exact Nat.le.step (Nat.le_refl a)
+theorem My.Nat.le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
+  have h' := Nat.le.step (Nat.le_refl a)
+  Nat.le_trans h' h
 
 example (n size : Nat) (h : n < size) : min n size < size := by
   let hm : ite (n ≤ size) n size = min n size := rfl
