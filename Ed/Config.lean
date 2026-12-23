@@ -24,9 +24,9 @@ def Subarray.uncons? (self : Subarray α) : Option (α × Subarray α) :=
 
 partial def Config.parse_operands_iter (args : Subarray String) (cfg : Config) :
     Config :=
-  match args.front? with
+  match args.uncons? with
   | .none => cfg
-  | .some arg => parse_operands_iter args.popFront { cfg with infile := arg }
+  | .some (arg, rest) => parse_operands_iter rest { cfg with infile := arg }
 
 -- todo: can probably show termination since args.size decreases
 public partial def Config.parse (args : List String) : Except ParseError Config :=
