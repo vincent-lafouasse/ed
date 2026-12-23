@@ -51,12 +51,12 @@ partial def repl (state : State) : IO Unit := do
   let some input ← repl_readline | return
   match Command.parse input with
   | some .quit => pure ()
-  | some (.print _range) =>
-    IO.println "oops, unimplemented"
-    repl state
   | none =>
     let msg := if state.terse then "?" else s!"invalid: `{input}`"
     IO.println msg
+    repl state
+  | _ =>
+    IO.println "oops, unimplemented"
     repl state
 
 def State.from_config (cfg : Config) : IO State := do
