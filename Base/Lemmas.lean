@@ -1,10 +1,10 @@
 module
 
-theorem My.lt_add_one (n : Nat) : n < n + 1 := Nat.le_refl (n + 1)
+theorem My.Nat.lt_add_one (n : Nat) : n < n + 1 := Nat.le_refl (n + 1)
 
 example (n size : Nat) (h : size = n + 1) : n < size := by
   rw [h]
-  exact My.lt_add_one n
+  exact My.Nat.lt_add_one n
 
 theorem My.Nat.pred_le {i : Nat} : i - 1 ≤ i :=
   match i with
