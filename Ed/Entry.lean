@@ -36,7 +36,8 @@ public inductive Address where
   | implied
   | current
   | last
-  | loc (n : Nat)
+  -- | absolute (n : Nat)
+  -- | relative (n : Int)
   | marked (mark : Char)
 
 public inductive Address.ParseError where
