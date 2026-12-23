@@ -16,25 +16,29 @@ public instance : ToString Config.ParseError where
     | .unrecognisedOption (opt : String) => s!"Unrecognised option: \"{opt}\""
     | .expectedPrompt => "Expected prompt but args ended"
 
-partial def Config.parse_operands_iter (args : Subarray String) (i : Nat) (cfg : Config) :
+def Subarray.front? (self : Subarray α) : Option α :=
+  self[0]?
+
+partial def Config.parse_operands_iter (args : Subarray String) (cfg : Config) :
     Config :=
-  match args[i]? with
+  match args.front? with
   | .none => cfg
-  | .some arg => parse_operands_iter args (i + 1) { cfg with infile := arg }
+  | .some arg => parse_operands_iter args.popFront { cfg with infile := arg }
 
 -- todo: can probably show termination since args.size decreases
 public partial def Config.parse (args : List String) : Except ParseError Config :=
-  go args.toArray[*...*] 0 {}
-where go (args : Subarray String) (i : Nat) (cfg : Config) : Except ParseError Config := do
-    let some arg := args[i]? | return cfg
+  go args.toArray[*...*] {}
+where go (args : Subarray String) (cfg : Config) : Except ParseError Config := do
+    let some arg := args[0]? | return cfg
+    let args := args.popFront
     match arg with
-    | "-s" => go args (i + 1) { cfg with silent := true }
+    | "-s" => go args.popFront { cfg with silent := true }
     | "-p" =>
-      if let some prompt := args[i + 1]? then
-        go args (i + 2) { cfg with prompt }
+      if let some prompt := args.front? then
+        go args.popFront { cfg with prompt }
       else
         throw .expectedPrompt
-    | "--" => pure <| parse_operands_iter args (i + 1) cfg
+    | "--" => pure <| parse_operands_iter args cfg
     | _ =>
       if let some '-' := arg.front? then throw (.unrecognisedOption arg)
-      go args (i + 1) { cfg with infile := arg }
+      go args { cfg with infile := arg }
