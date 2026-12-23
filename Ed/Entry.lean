@@ -33,12 +33,18 @@ def State.fromConfig (cfg : Config) : IO State := do
         terse := false
         silent := cfg.silent }
 
+inductive SearchDirection where
+  | forward
+  | backward
+  deriving BEq
+
 inductive Address where
   | implied
   | current
   | last
-  -- | absolute (n : Nat)
-  -- | relative (n : Int) yeah yeah i know
+  | absolute (n : Nat)
+  | search (dir : SearchDirection) (re : String)
+  | offset (base : Address) (n : Int)
   | marked (mark : Char)
   deriving BEq
 
@@ -98,9 +104,15 @@ inductive Command.Kind where
   | null
   | quit
 
+inductive Command.Suffix where
+  | print
+  | list
+  | number
+
 structure Command.Raw where
   kind : Kind
   addrs : Address.Chain
+  suffix : Option Suffix := none
 
 inductive Command where
   | print (addrs : Address.Chain)
@@ -110,13 +122,13 @@ inductive Command where
 inductive Command.Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
-  | unknownCommand
+  | unknownCommand (input : String)
 
 def Command.Kind.parse (input : String.Slice) : Except Error Kind := do
   if input == "q" then return quit
   if input == "p" then return print
   if input == "" then return null
-  throw .unknownCommand
+  throw (.unknownCommand input.toString)
 
 def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
