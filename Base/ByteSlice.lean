@@ -43,11 +43,11 @@ public partial def any (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
 public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   not <| s.any (Combinator.not pred)
 
-private partial def coTraverse (str : String.Slice) (s : ByteSlice) : ByteSlice × String.Slice :=
-  match s.front?, str.front? with
+private partial def coTraverse (str : String.Slice) (bytes : ByteSlice) : ByteSlice × String.Slice :=
+  match bytes.front?, str.front? with
   | some b, some c =>
-    if c == Char.ofUInt8 b then s.popFront.coTraverse str.popFront else (s, str)
-  | _, _ => (s, str)
+    if c == Char.ofUInt8 b then bytes.popFront.coTraverse str.popFront else (bytes, str)
+  | _, _ => (bytes, str)
 
 @[inline]
 public def startsWith (str : String.Slice) (s : ByteSlice) : Bool :=
