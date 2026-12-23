@@ -17,9 +17,9 @@ public instance : ToString Config.ParseError where
     | .expectedPrompt => "Expected prompt but args ended"
 
 partial def Config.parse_operands_iter (args : Array String) (i : Nat) (cfg : Config) :
-    Except ParseError Config :=
+    Config :=
   match args[i]? with
-  | .none => pure cfg
+  | .none => cfg
   | .some arg => parse_operands_iter args (i + 1) { cfg with infile := arg }
 
 -- todo: can probably show termination since args.size decreases
@@ -34,10 +34,7 @@ where go (args : Array String) (i : Nat) (cfg : Config) : Except ParseError Conf
         go args (i + 2) { cfg with prompt }
       else
         throw .expectedPrompt
-    | "--" =>
-      parse_operands_iter args (i + 1) cfg
+    | "--" => pure <| parse_operands_iter args (i + 1) cfg
     | _ =>
-      if let some '-' := arg.front? then
-        throw (.unrecognisedOption arg)
-      else
-        go args (i + 1) { cfg with infile := arg }
+      if let some '-' := arg.front? then throw (.unrecognisedOption arg)
+      go args (i + 1) { cfg with infile := arg }
