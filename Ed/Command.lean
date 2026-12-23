@@ -44,6 +44,7 @@ public inductive Command.Suffix where
 public structure Command.Raw where
   kind : Kind
   addrs : Address.Chain
+  argument : String := ""
   suffix : Option Suffix := none
 
 public inductive Command where
