@@ -45,14 +45,12 @@ public inductive Address.ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
-def String.Slice.peek? (s : String.Slice) := s.popFront.front?
-
 public def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
   | some '.' => pure (current, s.popFront)
   | some '$' => pure (last, s.popFront)
   | some '\'' => do
-    let some mark := s.peek? | throw (.absentMark)
+    let some mark := s.popFront.front? | throw (.absentMark)
     mark.isLower
       |>.then (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
