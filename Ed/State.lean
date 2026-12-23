@@ -25,7 +25,7 @@ public def State.fromConfig (cfg : Config) : IO State := do
   pure {
     buffer
     file
-    prompt := cfg.prompt.getD "*"
+    prompt := cfg.prompt.getD ""
     context := {
       currentLine := buffer.size -- lines indexing is 1 based
       lastLine := buffer.size
