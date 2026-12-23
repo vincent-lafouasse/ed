@@ -72,20 +72,10 @@ inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
 
-structure Range where
-  fst : Address
-  snd : Address
-
-def Chain.resolve : Range := sorry
-
-def Address.resolve (state : State) : Nat := sorry
-
-def Range.resolve (state : State) : Nat × Nat := sorry
-
 end Address
 
 inductive Command where
-  | print (range : Address.Range)
+  | print (range : Address.Chain)
   | quit
 
 def Command.parse (input : String.Slice) : Option Command := do
