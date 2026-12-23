@@ -15,17 +15,20 @@ def commandLetters :=
       ("$", .ok { kind := .null, addrs := .address .last }),
       ("p", .ok { kind := .print, addrs := .address .implied }),
       (".p", .ok { kind := .print, addrs := .address .current }),
-      (" p", .ok { kind := .print, addrs := .address .implied }),
-      (". p", .ok { kind := .print, addrs := .address .current }),
       ("q", .ok { kind := .quit, addrs := .address .implied }),
       (".q", .ok { kind := .quit, addrs := .address .current }),
-      (" q", .ok { kind := .quit, addrs := .address .implied }),
-      ("\tp", .ok { kind := .print, addrs := .address .implied }),
       (",", .ok { kind := .null, addrs := .chained .implied .comma (.address .implied) }),
       (",p", .ok { kind := .print, addrs := .chained .implied .comma (.address .implied) }),
       ("'p", .ok { kind := .null, addrs := .address (.marked 'p') }),
       ("'pp", .ok { kind := .print, addrs := .address (.marked 'p') }),
       ("'qq", .ok { kind := .quit, addrs := .address (.marked 'q') })]
+
+def blanksBeforeCommandLetters :=
+  parserSuite parseRaw
+    [(" p", .ok { kind := .print, addrs := .address .implied }),
+      (". p", .ok { kind := .print, addrs := .address .current }),
+      (" q", .ok { kind := .quit, addrs := .address .implied }),
+      ("\tp", .ok { kind := .print, addrs := .address .implied })]
 
 def printSuffixes :=
   parserSuite parseRaw
