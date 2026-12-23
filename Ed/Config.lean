@@ -25,7 +25,7 @@ def List.uncons? (l : List α) : Option (α × List α) :=
   | val :: tail => pure (val, tail)
   | [] => none
 
--- todo: can probably show termination since args.size decreases
+-- todo: can probably show termination since size decreases
 public partial def Config.parse (args : List String) : Except ParseError Config :=
   go args {}
 where go (args : List String) (cfg : Config) : Except ParseError Config := do
