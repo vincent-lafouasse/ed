@@ -12,6 +12,10 @@ name = "ed-core"
 roots = ["Ed.Entry"]
 globs = ["Ed.+"]
 
+[[lean_lib]]
+name = "base"
+globs = ["Base.+"]
+
 [[lean_exe]]
 name = "tests"
 root = "Tests.Main"
