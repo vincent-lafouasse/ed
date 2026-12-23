@@ -41,11 +41,13 @@ inductive Address where
   -- | relative (n : Int) yeah yeah i know
   | marked (mark : Char)
 
-inductive Address.ParseError where
+namespace Address
+
+inductive ParseError where
   | invalidMark (mark : Char)
   | absentMark
 
-def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
+def parse (s : String.Slice) : Except ParseError (Address × String.Slice) :=
   match s.front? with
   | some '.' => pure (current, s.popFront)
   | some '$' => pure (last, s.popFront)
@@ -56,23 +58,25 @@ def Address.parse (s : String.Slice) : Except ParseError (Address × String.Slic
       |>.okOr (.invalidMark mark)
   | _ => pure (implied, s)
 
-inductive Address.Separator
+inductive Separator
   | comma
   | semicolon
 
-def Address.Separator.parse (c : Char) : Option Address.Separator :=
+def Separator.parse (c : Char) : Option Address.Separator :=
   match c with
   | ',' => pure .comma
   | ';' => pure .semicolon
   | _ => none
 
-inductive Address.Chain
+inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
 
-structure Address.Range where
+structure Range where
   fst : Address
   snd : Address
+
+end Address
 
 inductive Command where
   | print (range : Address.Range)
