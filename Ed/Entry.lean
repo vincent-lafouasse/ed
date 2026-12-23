@@ -81,7 +81,7 @@ def Chain.length (chain : Chain) : Nat :=
 where go chain :=
     match chain with
     | .address _ => 1
-    | .chained _ _ rest => 1 + length rest
+    | .chained _ _ rest => 1 + go rest
 
 partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.Slice) := do
   let (addr, s) ← Address.parse s
