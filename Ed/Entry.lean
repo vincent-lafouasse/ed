@@ -33,6 +33,16 @@ def State.fromConfig (cfg : Config) : IO State := do
         terse := false
         silent := cfg.silent }
 
+def parseInteger (s : String.Slice) : Option Nat :=
+  s.front?.map Char.isDigit |>.getD false |>.then (go s 0)
+where go (s : String.Slice) (acc : Nat) : Nat :=
+  match s.front? with
+  | none => acc
+  | some c =>
+    if Char.isDigit c
+    then 10 * acc + Char.toNat c
+    else acc
+
 inductive SearchDirection where
   | forward
   | backward
