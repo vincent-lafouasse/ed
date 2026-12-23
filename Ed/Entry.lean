@@ -134,6 +134,11 @@ partial def Chain.parse (s : String.Slice) : Except ParseError (Chain × String.
     let (chainRest, s) ← Chain.parse s.popFront
     pure (.chained addr sep chainRest, s)
 
+structure Context where
+  currentLine : Nat
+  lastLine : Nat
+  marks : List (Char × Nat) := []
+
 end Address
 
 inductive Command.Kind where
@@ -152,14 +157,17 @@ structure Command.Raw where
   suffix : Option Suffix := none
 
 inductive Command where
-  | print (addrs : Address.Chain)
-  | null (addrs : Address.Chain)
+  | print (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | null (line : Nat)
   | quit
 
 inductive Command.Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : String)
+  | unsetMark (mark : Char)
+  | lineOutOfRange (line : Int)
+  | backwardsRange (first : Nat) (last : Nat)
 
 def Command.Kind.parse (input : String.Slice) : Except Error (Kind × String.Slice) :=
   match input.front? with
@@ -188,12 +196,11 @@ def Command.Raw.parse (input : String.Slice) : Except Error Raw := do
   unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toString)
   pure { kind, addrs, suffix }
 
-def Command.Raw.resolve (raw : Raw) : Except Error Command := do
+def Command.Raw.resolve (context : Address.Context) (raw : Raw) : Except Error Command := do
   let nAddrs := raw.addrs.length
-  if nAddrs > 2 then throw (.unexpectedNumAddresses nAddrs)
   match raw.kind with
-  | .print => return .print raw.addrs
-  | .null => return .null raw.addrs
+  | .print => return .print 0 0 raw.suffix
+  | .null => return .null 0
   | .quit =>
     if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
     return .quit
@@ -218,7 +225,8 @@ partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
   (← IO.getStdout).flush
   let some line := (← Repl.readline).get? | return
-  match Command.Raw.parse line >>= Command.Raw.resolve with
+  let context : Address.Context := { currentLine := state.currentLine, lastLine := state.buffer.size }
+  match Command.Raw.parse line >>= Command.Raw.resolve context with
   | .ok .quit => pure ()
   | .error _err =>
     let msg := if state.terse then "?" else s!"invalid: `{line}`"
