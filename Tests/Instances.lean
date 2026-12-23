@@ -6,19 +6,31 @@ deriving instance BEq for Address.ParseError
 
 deriving instance BEq for Command.Kind
 
+deriving instance BEq for Command.Suffix
+
 deriving instance BEq for Command.Raw
 
 deriving instance BEq for Command
 
 deriving instance BEq for Command.Error
 
+def SearchDirection.delimiter (dir : SearchDirection) : String :=
+  match dir with
+  | .forward => "/"
+  | .backward => "?"
+
+def Address.toString (addr : Address) : String :=
+  match addr with
+  | .implied => "_"
+  | .current => "."
+  | .last => "$"
+  | .absolute n => s!"{n}"
+  | .search dir re => s!"{dir.delimiter}{re}{dir.delimiter}"
+  | .offset base n => s!"{base.toString}{if n < 0 then "" else "+"}{n}"
+  | .marked mark => s!"'{mark}"
+
 instance : ToString Address where
-  toString addr :=
-    match addr with
-    | .implied => "_"
-    | .current => "."
-    | .last => "$"
-    | .marked mark => s!"'{mark}"
+  toString := Address.toString
 
 instance : ToString Address.ParseError where
   toString err :=
@@ -47,8 +59,18 @@ instance : ToString Command.Kind where
     | .null => "null"
     | .quit => "quit"
 
+instance : ToString Command.Suffix where
+  toString suffix :=
+    match suffix with
+    | .print => "print"
+    | .list => "list"
+    | .number => "number"
+
 instance : ToString Command.Raw where
-  toString raw := s!"{raw.kind} {raw.addrs}"
+  toString raw :=
+    match raw.suffix with
+    | none => s!"{raw.kind} {raw.addrs}"
+    | some suffix => s!"{raw.kind} {raw.addrs} then {suffix}"
 
 instance : ToString Command where
   toString cmd :=
@@ -62,4 +84,4 @@ instance : ToString Command.Error where
     match err with
     | .ofAddrError err => s!"{err}"
     | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
-    | .unknownCommand => "unknown command"
+    | .unknownCommand input => s!"unknown command {input.quote}"

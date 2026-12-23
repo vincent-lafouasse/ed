@@ -18,3 +18,9 @@ public def withRest (parse : String.Slice → Except ε (α × String.Slice)) (i
 
 public instance [ToString α] : ToString (α × String) where
   toString := λ (val, rest) => s!"{val}, rest {rest.quote}"
+
+public instance [ToString ε] [ToString α] : ToString (Except ε α) where
+  toString result :=
+    match result with
+    | .ok val => toString val
+    | .error err => s!"error: {err}"
