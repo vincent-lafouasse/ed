@@ -17,10 +17,9 @@ partial def Input.readlineBytes (stream : IO.FS.Stream) : IO ByteArray :=
 where go (acc : ByteArray) (stream : IO.FS.Stream) : IO ByteArray := do
   let byteSingleton ← stream.read 1
   let acc := acc.append byteSingleton
-  if Char.ofUInt8 byteSingleton[0]! == '\n' then
-    pure acc
-  else
-    go acc stream
+  match byteSingleton[0]?.map Char.ofUInt8 with
+  | some '\n' | none => pure acc
+  | some _ => go acc stream
 
 def Repl.readline : IO BytesOrEof := do
   let stdin ← IO.getStdin
