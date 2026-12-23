@@ -166,3 +166,7 @@ Outside the standard, in no particular order.
 - a startup file for interactive sessions
 - line editing and history
 - output limited to 100 baud
+
+And maybe, below everything else:
+
+- editing binary files, cut into fixed-width lines and shown in hex
