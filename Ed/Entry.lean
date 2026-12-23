@@ -38,7 +38,7 @@ public inductive Address where
   | current
   | last
   -- | absolute (n : Nat)
-  -- | relative (n : Int)
+  -- | relative (n : Int) yeah yeah i know
   | marked (mark : Char)
 
 public inductive Address.ParseError where
