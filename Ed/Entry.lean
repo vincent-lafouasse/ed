@@ -93,9 +93,11 @@ inductive Command where
   | null (addrs : Address.Chain)
   | quit
 
-def Command.parse (input : String.Slice) : Option Command := do
+def Command.parse (input : String.Slice) : Except Address.ParseError Command := do
+  let (addrs, input) ← Address.Chain.parse input
   if input == "q" then return quit
-  none
+  if input == "p" then return print addrs
+  return null addrs
 
 inductive StringOrEof
   | str (s : String.Slice)
