@@ -93,6 +93,13 @@ inductive Command where
   | null (addrs : Address.Chain)
   | quit
 
+inductive Command.Error
+  | ofAddrError (err : Address.ParseError)
+  | unexpectedNumAddresses (nAddr : Nat)
+
+def Command.Error.ofAddrrError (err : Address.ParseError) : Command.Error :=
+  .ofAddrError err
+
 def Command.parse (input : String.Slice) : Except Address.ParseError Command := do
   let (addrs, input) ← Address.Chain.parse input
   if input == "q" then return quit
