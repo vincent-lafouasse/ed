@@ -12,7 +12,8 @@ theorem My.Nat.pred_le {i : Nat} : i - 1 ≤ i :=
   | n + 1 => Nat.le.step (Nat.le_refl n)
 
 example (i size : Nat) (h : i < size) : i - 1 < size :=
-  Nat.le_trans (Nat.succ_le_succ My.Nat.pred_le) h
+  have h' := Nat.succ_le_succ My.Nat.pred_le
+  Nat.le_trans h' h
 
 example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
