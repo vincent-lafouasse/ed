@@ -15,34 +15,38 @@ theorem add_mono (k : Nat) : Monotone (· + k) :=
 theorem add_strict_mono (k : Nat) : StrictMono (· + k) :=
   sorry
 
-theorem lt_add_one (n : Nat) : n < n + 1 :=
+-- ------------------------------------------------------
+
+theorem lt_succ (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
-theorem le_add_one (n : Nat) : n ≤ n + 1 :=
+theorem le_succ (n : Nat) : n ≤ n + 1 :=
   Nat.le.step (Nat.le_refl n)
 
-theorem sub_one_le (n : Nat) : n - 1 ≤ n :=
+theorem pred_le (n : Nat) : n - 1 ≤ n :=
   match n with
   | 0 => Nat.le_refl 0
-  | k + 1 => le_add_one k
+  | k + 1 => le_succ k
 
-theorem no_sub_one_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
+theorem no_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
+
+-- ------------------------------------------------------
 
 example {i size : Nat} (h : i < size) : i - 1 < size :=
-  have h' : (i - 1) + 1 ≤ i + 1 := Nat.succ_le_succ (sub_one_le i)
+  have h' : (i - 1) + 1 ≤ i + 1 := Nat.succ_le_succ (pred_le i)
   Nat.le_trans h' h
 
-theorem sub_one_add_one {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
+theorem pred_succ {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
   match i with
   | 0 => by contradiction
   | n + 1 => rfl
 
 theorem succ_of_ne {i : Nat} (h : i ≠ 0) : ∃ n : Nat, i = n + 1 := by
   exists i - 1
-  exact Eq.symm (sub_one_add_one h)
+  exact Eq.symm (pred_succ h)
 
 theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
-  have h' : a ≤ a + 1 := le_add_one a
+  have h' : a ≤ a + 1 := le_succ a
   Nat.le_trans h' h
 
 example {n size : Nat} (h : n < size) : min n size < size := by
@@ -82,7 +86,7 @@ theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c :=
     rw [hc]
     calc
       n + c
-      _ = n + (c - 1 + 1) := by rw [sub_one_add_one hcnz]
+      _ = n + (c - 1 + 1) := by rw [pred_succ hcnz]
       _ = n + 1 + (c - 1) := by ac_rfl
 
 theorem add_sub_of_le {start stop : Nat} (h : start ≤ stop) : start + (stop - start) = stop :=
