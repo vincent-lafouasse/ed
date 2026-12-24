@@ -56,11 +56,14 @@ theorem My.Nat.exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a
   | succ n ih =>
     change n < b at h -- not necessary this version makes more sense
     obtain ⟨c, hc⟩ := ih (le_of_lt h)
-    clear ih
     have hcnz : c ≠ 0 := by
-      rw [hc] at h; clear hc
+      rw [hc] at h
       exact lt_add_right_iff_ne_zero.mp h
-    sorry
+    exists c - 1
+    rw [hc]
+    calc n + c
+      _ = n + (c - 1 + 1) := by rw [sub_one_add_one hcnz]
+      _ = n + 1 + (c - 1) := by ac_rfl
 
 theorem My.Nat.add_sub_of_le {start stop : Nat} (h : start ≤ stop) :
     start + (stop - start) = stop :=
