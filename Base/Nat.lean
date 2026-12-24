@@ -139,7 +139,8 @@ theorem lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
   le_succ_of_le h
 
 theorem lt_of_succ_lt {a b : Nat} (h : a + 1 < b) : a < b :=
-  sorry
+  have h : a + 1 < b + 1 := lt_succ_of_lt h
+  lt_of_succ_lt_succ h
 
 theorem le_add_right (n k : Nat) : n ≤ n + k :=
   sorry
