@@ -27,12 +27,6 @@ theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
     have h := ih hlt
     exact Nat.succ_le_succ h
 
-theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
-  @add_right_mono 1
-
-theorem succ_lt_succ : ∀ {n m : Nat}, n < m → n.succ < m.succ :=
-  @add_right_strict_mono 1
-
 theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
   intro a b hle
   show k + a ≤ k + b
@@ -43,6 +37,12 @@ theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
 theorem add_left_strict_mono (k : Nat) : Monotone (k + ·) := by
   intro _ _ hlt
   exact add_left_mono k hlt
+
+theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
+  @add_right_mono 1
+
+theorem succ_lt_succ : ∀ {n m : Nat}, n < m → n.succ < m.succ :=
+  @add_right_strict_mono 1
 
 -- ------------------------------------------------------
 
