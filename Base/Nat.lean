@@ -40,6 +40,7 @@ theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b := by
 theorem succ_le_succ_iff_le {a b : Nat} : a + 1 ≤ b + 1 ↔ a ≤ b :=
   Iff.intro le_of_succ_le_succ succ_le_succ
 
+-- XXX use show on all LT proofs to really expose what i'm doing instead of just plainly invoking the LE versions
 theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
   succ_le_succ h
 
