@@ -46,11 +46,6 @@ public theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.s
 public theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
   sorry
 
--- COWARD size_ne_zero_of_front?_eq_some
-public theorem size_ne_zero_of_front?_eq_some {s : ByteSlice} {b : UInt8}
-    (h : s.front? = some b) : s.size ≠ 0 :=
-  sorry
-
 -- COWARD foldl
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
@@ -66,10 +61,6 @@ public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
 -- a BackwardPattern could replace the predicate someday
 -- COWARD dropEndWhile
 public def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
-  sorry
-
--- COWARD splitLines
-public def splitLines (s : ByteSlice) : Array ByteSlice :=
   sorry
 
 -- COWARD coTraverse
