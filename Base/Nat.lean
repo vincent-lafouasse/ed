@@ -251,11 +251,28 @@ theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
 theorem add_lt_of_lt_sub {a b k : Nat} (h : a < b - k) : k + a < b :=
   sorry
 
--- min --------------------------------------------------
+-- min and max ------------------------------------------
 
-example {a b : Nat} (h : a < b) : min a b < b := by
+theorem le_min_iff {a b c : Nat} : c ≤ min a b ↔ c ≤ a ∧ c ≤ b :=
+  sorry
+
+theorem max_le_iff {a b c : Nat} : max a b ≤ c ↔ a ≤ c ∧ b ≤ c :=
+  sorry
+
+theorem min_lt_of_lt {a b : Nat} (h : a < b) : min a b < b := by
   show ite (a ≤ b) a b < b -- alternatively, rw [Nat.min_def] but showing's more explicit
   rw [ite_eq_left (le_of_lt h)]
   exact h
+
+-- examples ---------------------------------------------
+
+example {a b : Nat} (h : a + b = 0) : a = 0 ∧ b = 0 :=
+  sorry
+
+example : ¬∀ a b c : Nat, max a c = max b c → a = b :=
+  sorry
+
+example (a b : Nat) : min a b + max a b = a + b :=
+  sorry
 
 end My.Nat
