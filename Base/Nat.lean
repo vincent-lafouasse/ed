@@ -261,8 +261,9 @@ theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by so
 theorem lt_add_right_iff_ne_zero {a b : Nat} : a < a + b ↔ b ≠ 0 :=
   Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
 
-theorem lt_add_left_iff_ne_zero {a b : Nat} : a < b + a ↔ b ≠ 0 :=
-  sorry
+theorem lt_add_left_iff_ne_zero {a b : Nat} : a < b + a ↔ b ≠ 0 := by
+  rw [Nat.add_comm]
+  exact lt_add_right_iff_ne_zero
 
 theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c := by
   induction a with
