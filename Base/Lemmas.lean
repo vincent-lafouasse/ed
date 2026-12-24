@@ -44,6 +44,27 @@ theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
 theorem succ_lt_succ : ∀ {n m : Nat}, n < m → n.succ < m.succ :=
   @add_right_strict_mono 1
 
+theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
+  induction k with
+  | zero => exact λ _ _ hle => hle
+  | succ n ih =>
+    intro a b hle
+    have h := ih hle
+    exact Nat.sub_le_sub_right hle (n + 1)
+
+theorem sub_left_mono (k : Nat) : Monotone (k - ·) := by
+  induction k with
+  | zero =>
+    intro a b hle
+    show 0 - a ≤ 0 - b
+    rw [Nat.zero_sub, Nat.zero_sub]
+    exact Nat.le_refl 0
+  | succ n ih =>
+    intro a b hle
+    have h : n - a ≤ n - b := ih hle
+    show n + 1 - a ≤ n + 1 - b
+    sorry
+
 -- ------------------------------------------------------
 
 theorem lt_succ (n : Nat) : n < n + 1 :=
