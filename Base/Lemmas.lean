@@ -30,6 +30,12 @@ theorem pred_le (n : Nat) : n - 1 ≤ n :=
 
 theorem no_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
+theorem le_succ_of_le {n m : Nat} (h : n ≤ m) : n ≤ m + 1 :=
+  Nat.le.step h
+
+theorem lt_succ_of_lt {n m : Nat} (h : n < m) : n < m + 1 :=
+  Nat.le.step h
+
 -- ------------------------------------------------------
 
 example {i size : Nat} (h : i < size) : i - 1 < size :=
