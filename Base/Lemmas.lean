@@ -27,6 +27,12 @@ theorem add_strict_mono (k : Nat) : StrictMono (· + k) := by
     have h := ih hle
     exact Nat.succ_le_succ h
 
+theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
+  @add_mono 1
+
+theorem succ_lt_succ : ∀ {n m : Nat}, n < m → n.succ < m.succ :=
+  @add_strict_mono 1
+
 -- ------------------------------------------------------
 
 theorem lt_succ (n : Nat) : n < n + 1 :=
@@ -55,7 +61,7 @@ theorem pred_le_of_le {n m : Nat} (h : n ≤ m) : n - 1 ≤ m :=
   Nat.le_trans h' h
 
 theorem pred_lt_of_lt {n m : Nat} (h : n < m) : n - 1 < m :=
-  have h' : (n - 1) + 1 ≤ n + 1 := Nat.succ_le_succ (pred_le n)
+  have h' : (n - 1) + 1 ≤ n + 1 := succ_le_succ (pred_le n)
   Nat.le_trans h' h
 
 -- ------------------------------------------------------
