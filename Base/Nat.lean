@@ -174,11 +174,12 @@ theorem le_of_add_right_le {a b k : Nat} (h : a + k ≤ b) : a ≤ b :=
 theorem lt_of_add_right_lt {a b k : Nat} (h : a + k < b) : a < b :=
   sorry
 
-theorem le_of_add_left_le {a b k : Nat} (h : k + a ≤ b) : a ≤ b :=
-  sorry
+theorem le_of_add_left_le {a b k : Nat} (h : k + a ≤ b) : a ≤ b := by
+  rw [Nat.add_comm k a] at h
+  exact le_of_add_right_le h
 
 theorem lt_of_add_left_lt {a b k : Nat} (h : k + a < b) : a < b :=
-  sorry
+  le_of_add_left_le h
 
 -- lt and le --------------------------------------------
 
