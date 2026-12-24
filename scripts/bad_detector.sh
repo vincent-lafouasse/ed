@@ -63,6 +63,18 @@ filter_ignored() {
     }' <(printf '%s\n' "$ignored") <(printf '%s\n' "$index") -
 }
 
+# prints the ignored keys that have more copies in the code than in bad_ignore
+ambiguous() {
+  awk -F '\t' '
+    FNR == 1 { part++ }
+    part == 1 { if ($0 != "") listed[$0]++; next }
+    $2 in listed { found[$2]++ }
+    END {
+      for (key in found) if (found[key] > listed[key])
+        print found[key] " in the code, " listed[key] " ignored: " key
+    }' <(printf '%s\n' "$ignored") <(printf '%s\n' "$index")
+}
+
 # drops the lines containing any of the arguments, ignoring colors
 except() {
   awk '
@@ -147,6 +159,7 @@ splitting into lines'
 if [ $# -eq 0 ]; then
   report warn '-- in bad_ignore but not in the code' \
     "$(grep -vxF -f <(cut -f 2- <<< "$index") <<< "$ignored")"
+  report warn '-- ambiguous in bad_ignore. list it once per copy if they are all fine' "$(ambiguous)"
 fi
 
 exit "$status"
