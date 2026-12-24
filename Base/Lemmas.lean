@@ -30,17 +30,23 @@ theorem pred_le (n : Nat) : n - 1 ≤ n :=
 
 theorem no_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
+-- ------------------------------------------------------
+
 theorem le_succ_of_le {n m : Nat} (h : n ≤ m) : n ≤ m + 1 :=
   Nat.le.step h
 
 theorem lt_succ_of_lt {n m : Nat} (h : n < m) : n < m + 1 :=
-  Nat.le.step h
+  le_succ_of_le h
+
+theorem pred_le_of_le {n m : Nat} (h : n ≤ m) : n - 1 ≤ m :=
+  have h' : n - 1 ≤ n := pred_le n
+  Nat.le_trans h' h
+
+theorem pred_lt_of_lt {n m : Nat} (h : n < m) : n - 1 < m :=
+  have h' : (n - 1) + 1 ≤ n + 1 := Nat.succ_le_succ (pred_le n)
+  Nat.le_trans h' h
 
 -- ------------------------------------------------------
-
-example {i size : Nat} (h : i < size) : i - 1 < size :=
-  have h' : (i - 1) + 1 ≤ i + 1 := Nat.succ_le_succ (pred_le i)
-  Nat.le_trans h' h
 
 theorem pred_succ {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
   match i with
