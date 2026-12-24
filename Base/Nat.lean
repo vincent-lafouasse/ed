@@ -13,6 +13,27 @@ def Antitone (f : Nat → Nat) :=
 
 -- ------------------------------------------------------
 
+theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
+  _root_.Nat.succ_le_succ h
+
+theorem pred_le_pred {a b : Nat} (h : a ≤ b) : a - 1 ≤ b - 1 :=
+  _root_.Nat.pred_le_pred h
+
+theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b := by
+  replace h := pred_le_pred h
+  rw [Nat.add_succ_sub_one, Nat.add_succ_sub_one] at h
+  rw [Nat.add_zero, Nat.add_zero] at h
+  exact h
+
+theorem succ_le_succ_iff_le {a b : Nat} : a ≤ b ↔ a + 1 ≤ b + 1 :=
+  Iff.intro succ_le_succ le_of_succ_le_succ
+
+theorem lt_of_succ_lt_succ {a b : Nat} (h : a + 1 < b + 1) : a < b :=
+  le_of_succ_le_succ h
+
+theorem succ_lt_succ_iff_lt {a b : Nat} : a ≤ b ↔ a + 1 ≤ b + 1 :=
+  succ_le_succ_iff_le
+
 -- (N, +) is a commutative ordered monoid
 theorem add_right_mono (k : Nat) : Monotone (· + k) := by
   induction k with
@@ -20,7 +41,7 @@ theorem add_right_mono (k : Nat) : Monotone (· + k) := by
   | succ n ih =>
     intro _ _ hle
     have h := ih hle
-    exact Nat.succ_le_succ h
+    exact succ_le_succ h
 
 theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
   induction k with
@@ -28,7 +49,7 @@ theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
   | succ n ih =>
     intro _ _ hlt
     have h := ih hlt
-    exact Nat.succ_le_succ h
+    exact succ_le_succ h
 
 theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
   intro a b hle
@@ -54,9 +75,6 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b :=
   sorry
 
 -- ------------------------------------------------------
-
-theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
-  add_right_mono 1 h
 
 theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
   add_right_strict_mono 1 h
