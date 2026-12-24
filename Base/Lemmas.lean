@@ -11,7 +11,7 @@ def StrictMono (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a < b → f a < f b
 
 -- (N, +) is a commutative ordered monoid
-theorem add_mono (k : Nat) : Monotone (· + k) := by
+theorem add_right_mono (k : Nat) : Monotone (· + k) := by
   induction k with
   | zero => exact λ _ _ hle => hle
   | succ n ih =>
@@ -19,7 +19,7 @@ theorem add_mono (k : Nat) : Monotone (· + k) := by
     have h := ih hle
     exact Nat.succ_le_succ h
 
-theorem add_strict_mono (k : Nat) : StrictMono (· + k) := by
+theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
   induction k with
   | zero => exact λ _ _ hle => hle
   | succ n ih =>
@@ -28,10 +28,10 @@ theorem add_strict_mono (k : Nat) : StrictMono (· + k) := by
     exact Nat.succ_le_succ h
 
 theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
-  @add_mono 1
+  @add_right_mono 1
 
 theorem succ_lt_succ : ∀ {n m : Nat}, n < m → n.succ < m.succ :=
-  @add_strict_mono 1
+  @add_right_strict_mono 1
 
 -- ------------------------------------------------------
 
