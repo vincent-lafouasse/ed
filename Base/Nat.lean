@@ -107,6 +107,48 @@ theorem le_succ_of_le {a b : Nat} (h : a ≤ b) : a ≤ b + 1 :=
 theorem lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
   le_succ_of_le h
 
+theorem lt_succ_of_le {a b : Nat} (h : a ≤ b) : a < b + 1 :=
+  sorry
+
+theorem le_of_lt_succ {a b : Nat} (h : a < b + 1) : a ≤ b :=
+  sorry
+
+theorem lt_succ_iff_le {a b : Nat} : a < b + 1 ↔ a ≤ b :=
+  sorry
+
+theorem lt_of_succ_lt {a b : Nat} (h : a + 1 < b) : a < b :=
+  sorry
+
+theorem le_add_right (n k : Nat) : n ≤ n + k :=
+  sorry
+
+theorem le_add_left (n k : Nat) : n ≤ k + n :=
+  sorry
+
+theorem le_add_right_of_le {a b k : Nat} (h : a ≤ b) : a ≤ b + k :=
+  sorry
+
+theorem lt_add_right_of_lt {a b k : Nat} (h : a < b) : a < b + k :=
+  sorry
+
+theorem le_add_left_of_le {a b k : Nat} (h : a ≤ b) : a ≤ k + b :=
+  sorry
+
+theorem lt_add_left_of_lt {a b k : Nat} (h : a < b) : a < k + b :=
+  sorry
+
+theorem le_of_add_right_le {a b k : Nat} (h : a + k ≤ b) : a ≤ b :=
+  sorry
+
+theorem lt_of_add_right_lt {a b k : Nat} (h : a + k < b) : a < b :=
+  sorry
+
+theorem le_of_add_left_le {a b k : Nat} (h : k + a ≤ b) : a ≤ b :=
+  sorry
+
+theorem lt_of_add_left_lt {a b k : Nat} (h : k + a < b) : a < b :=
+  sorry
+
 -- ------------------------------------------------------
 
 theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
