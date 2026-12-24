@@ -226,7 +226,13 @@ theorem exists_succ_of_ne_zero {a : Nat} (h : a ≠ 0) : ∃ (n : Nat), a = n + 
 
 -- order as addition ------------------------------------
 
-theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a := sorry
+theorem zero_lt_succ (a : Nat) : 0 < a + 1 :=
+  sorry
+
+theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a :=
+  match a with
+  | 0 => by contradiction
+  | n + 1 => zero_lt_succ n
 
 theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := sorry
 
