@@ -77,6 +77,10 @@ theorem pred_lt_of_lt {n m : Nat} (h : n < m) : n - 1 < m :=
 
 -- ------------------------------------------------------
 
+theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
+  have h' : a ≤ a + 1 := le_succ a
+  Nat.le_trans h' h
+
 theorem pred_succ {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
   match i with
   | 0 => by contradiction
@@ -85,10 +89,6 @@ theorem pred_succ {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
 theorem succ_of_ne {i : Nat} (h : i ≠ 0) : ∃ n : Nat, i = n + 1 := by
   exists i - 1
   exact Eq.symm (pred_succ h)
-
-theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
-  have h' : a ≤ a + 1 := le_succ a
-  Nat.le_trans h' h
 
 example {n size : Nat} (h : n < size) : min n size < size := by
   show ite (n ≤ size) n size < size -- alternatively, rw [Nat.min_def] but showing's more explicit
