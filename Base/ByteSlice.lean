@@ -39,6 +39,16 @@ public def back? (s : ByteSlice) : Option UInt8 :=
   | 0 => none
   | n + 1 => some s[n]
 
+public theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.size :=
+  sorry
+
+public theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
+  sorry
+
+public theorem size_ne_zero_of_front?_eq_some {s : ByteSlice} {b : UInt8}
+    (h : s.front? = some b) : s.size ≠ 0 :=
+  sorry
+
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
 

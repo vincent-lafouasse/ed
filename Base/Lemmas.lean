@@ -10,6 +10,9 @@ def Monotone (f : Nat → Nat) :=
 def StrictMono (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a < b → f a < f b
 
+def Antitone (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a ≤ b → f b ≤ f a
+
 -- (N, +) is a commutative ordered monoid
 theorem add_right_mono (k : Nat) : Monotone (· + k) := by
   induction k with
@@ -38,6 +41,9 @@ theorem add_left_strict_mono (k : Nat) : Monotone (k + ·) := by
   intro _ _ hlt
   exact add_left_mono k hlt
 
+theorem le_of_add_le_add_right {n m k : Nat} (h : n + k ≤ m + k) : n ≤ m :=
+  sorry
+
 theorem succ_le_succ : ∀ {n m : Nat}, n ≤ m → n.succ ≤ m.succ :=
   @add_right_mono 1
 
@@ -52,8 +58,8 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     exact Nat.sub_le_sub_right hle (n + 1)
 
--- actually antitone; it reverses order
--- theorem sub_left_mono (k : Nat) : Monotone (k - ·)
+theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
+  sorry
 
 -- ------------------------------------------------------
 
@@ -141,7 +147,19 @@ theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c :=
       _ = n + (c - 1 + 1) := by rw [pred_succ hcnz]
       _ = n + 1 + (c - 1) := by ac_rfl
 
+theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
+  sorry
+
+theorem add_sub_cancel_left (a c : Nat) : a + c - a = c :=
+  sorry
+
+theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
+  sorry
+
 theorem add_sub_of_le {start stop : Nat} (h : start ≤ stop) : start + (stop - start) = stop :=
+  sorry
+
+theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
   sorry
 
 theorem add_lt_of_lt_sub {i start stop : Nat} (h : i < stop - start) : start + i < stop :=
