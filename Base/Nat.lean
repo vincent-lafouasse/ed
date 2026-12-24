@@ -256,7 +256,10 @@ theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b := by
     rw [← Nat.add_assoc]
     exact succ_lt_succ ih
 
-theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by sorry
+theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by
+  have h : a + 0 < a + b := by rw [Nat.add_zero]; exact hlt
+  rw [@add_lt_add_left_iff_lt 0 b a] at h
+  exact ne_zero_of_zero_lt h
 
 theorem lt_add_right_iff_ne_zero {a b : Nat} : a < a + b ↔ b ≠ 0 :=
   Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
