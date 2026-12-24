@@ -236,7 +236,9 @@ theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a :=
   | 0 => by contradiction
   | n + 1 => zero_lt_succ n
 
-theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := sorry
+theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := by
+  intro hz
+  cases a <;> contradiction
 
 theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
   Iff.intro zero_lt_of_ne_zero ne_zero_of_zero_lt
