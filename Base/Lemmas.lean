@@ -18,17 +18,13 @@ theorem add_strict_mono (k : Nat) : StrictMono (· + k) :=
 theorem lt_add_one (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
-example {n size : Nat} (h : size = n + 1) : n < size := by
-  rw [h]
-  exact lt_add_one n
-
-theorem le_succ (i : Nat) : i ≤ i + 1 :=
+theorem le_add_one (i : Nat) : i ≤ i + 1 :=
   Nat.le.step (Nat.le_refl i)
 
 theorem pred_le (i : Nat) : i - 1 ≤ i :=
   match i with
   | 0 => Nat.le_refl 0
-  | n + 1 => le_succ n
+  | n + 1 => le_add_one n
 
 example {i size : Nat} (h : i < size) : i - 1 < size :=
   have h' : (i - 1) + 1 ≤ i + 1 := Nat.succ_le_succ (pred_le i)
@@ -51,7 +47,7 @@ theorem pred_lt_of_ne {i : Nat} (h : i ≠ 0) : i - 1 < i := by
   exact lt_add_one n
 
 theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
-  have h' : a ≤ a + 1 := le_succ a
+  have h' : a ≤ a + 1 := le_add_one a
   Nat.le_trans h' h
 
 example {n size : Nat} (h : n < size) : min n size < size := by
