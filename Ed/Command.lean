@@ -3,7 +3,7 @@ module
 import Base.Bool
 import Base.Option
 import Base.String
-public import Base.ByteSlice
+public import Base.Collections.ByteSlice
 
 inductive SearchDirection where
   | forward
