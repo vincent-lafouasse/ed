@@ -2,7 +2,8 @@ module
 
 namespace My.Nat
 
-theorem lt_add_one (n : Nat) : n < n + 1 := Nat.le_refl (n + 1)
+theorem lt_add_one (n : Nat) : n < n + 1 :=
+  Nat.le_refl (n + 1)
 
 example {n size : Nat} (h : size = n + 1) : n < size := by
   rw [h]
@@ -74,12 +75,12 @@ theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c :=
       exact ne_zero_of_lt_add_right h
     exists c - 1
     rw [hc]
-    calc n + c
+    calc
+      n + c
       _ = n + (c - 1 + 1) := by rw [sub_one_add_one hcnz]
       _ = n + 1 + (c - 1) := by ac_rfl
 
-theorem add_sub_of_le {start stop : Nat} (h : start ≤ stop) :
-    start + (stop - start) = stop :=
+theorem add_sub_of_le {start stop : Nat} (h : start ≤ stop) : start + (stop - start) = stop :=
   sorry
 
 theorem add_lt_of_lt_sub {i start stop : Nat} (h : i < stop - start) : start + i < stop :=
