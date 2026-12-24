@@ -226,8 +226,9 @@ theorem exists_succ_of_ne_zero {a : Nat} (h : a ≠ 0) : ∃ (n : Nat), a = n + 
 
 -- order as addition ------------------------------------
 
-theorem zero_lt_succ (a : Nat) : 0 < a + 1 :=
-  sorry
+theorem zero_lt_succ (a : Nat) : 0 < a + 1 := by
+  show 1 ≤ a + 1
+  exact le_add_left 1 a
 
 theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a :=
   match a with
