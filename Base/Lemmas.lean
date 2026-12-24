@@ -18,13 +18,13 @@ theorem add_strict_mono (k : Nat) : StrictMono (· + k) :=
 theorem lt_add_one (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
-theorem le_add_one (i : Nat) : i ≤ i + 1 :=
-  Nat.le.step (Nat.le_refl i)
+theorem le_add_one (n : Nat) : n ≤ n + 1 :=
+  Nat.le.step (Nat.le_refl n)
 
-theorem sub_one_le (i : Nat) : i - 1 ≤ i :=
-  match i with
+theorem sub_one_le (n : Nat) : n - 1 ≤ n :=
+  match n with
   | 0 => Nat.le_refl 0
-  | n + 1 => le_add_one n
+  | k + 1 => le_add_one k
 
 theorem no_sub_one_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
