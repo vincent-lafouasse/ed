@@ -9,8 +9,13 @@ def StrictMono (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a < b → f a < f b
 
 -- (N, +) is a commutative ordered monoid
-theorem add_mono (k : Nat) : Monotone (· + k) :=
-  sorry
+theorem add_mono (k : Nat) : Monotone (· + k) := by
+  induction k with
+  | zero => exact λ _ _ hle => hle
+  | succ n ih =>
+    intro _ _ hle
+    have h := ih hle
+    exact Nat.succ_le_succ h
 
 theorem add_strict_mono (k : Nat) : StrictMono (· + k) :=
   sorry
