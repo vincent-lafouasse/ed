@@ -246,8 +246,13 @@ theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
 theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b := by
   induction a with
   | zero =>
-    rw [Nat.zero_add]; exact ne_zero_iff_zero_lt.mp hnz
-  | succ n ih => sorry
+    rw [Nat.zero_add]
+    exact zero_lt_of_ne_zero hnz
+  | succ n ih =>
+    rw [Nat.add_assoc]
+    rw [Nat.add_comm 1 b]
+    rw [← Nat.add_assoc]
+    exact succ_lt_succ ih
 
 theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by sorry
 
