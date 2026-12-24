@@ -221,7 +221,7 @@ example {a b : Nat} (h : a < b) : min a b < b := by
   rw [ite_eq_left (le_of_lt h)]
   exact h
 
--- ------------------------------------------------------
+-- sub --------------------------------------------------
 
 theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
   induction k with
