@@ -1,3 +1,7 @@
+# -k prints the key of each line, to paste into bad_ignore
+keys=0
+if [ "${1:-}" = -k ]; then keys=1; shift; fi
+
 if [ $# -gt 0 ]; then paths=("$@"); else paths=(Ed Base); fi
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -9,6 +13,55 @@ else
 fi
 
 status=0
+ignore_file=$(dirname "$0")/bad_ignore
+
+# prints `file:line:<TAB>file declaration: text` for every line
+# unindented lines that are not declarations belong to the next one
+index_lines() {
+  find "${paths[@]}" -name '*.lean' -exec awk '
+    function put(where, name, text) { print where "\t" file " " name ": " text }
+    function flush(name) { for (i = 1; i <= n; i++) put(wheres[i], name, texts[i]); n = 0 }
+    function declared(line) {
+      gsub(/@\[[^]]*\] */, "", line)
+      while (sub(/^(public|private|protected|noncomputable|partial|unsafe|scoped|local) +/, "", line)) {}
+      if (line !~ /^(def|theorem|abbrev|instance|structure|inductive|class|example|opaque|axiom)( |$)/) return ""
+      split(line, words, /[ :({]+/)
+      return words[2] == "" ? words[1] : words[2]
+    }
+    FNR == 1 { flush("-"); file = FILENAME; decl = "-" }
+    !NF { next }
+    {
+      where = FILENAME ":" FNR ":"
+      text = $0
+      gsub(/^ +| +$/, "", text)
+      name = declared($0)
+      if (name != "") { decl = name; flush(decl) }
+      else if (/^[^ ]/ && !/^(where|termination_by|decreasing_by|[|)])/ || n) {
+        n++; wheres[n] = where; texts[n] = text; next
+      }
+      put(where, decl, text)
+    }
+    END { flush("-") }' {} +
+}
+
+index=$(index_lines)
+ignored=$(grep -v -e '^#' -e '^$' "$ignore_file" 2> /dev/null)
+
+# drops the ignored lines, or prints their keys with -k
+filter_ignored() {
+  awk -F '\t' -v keys="$keys" '
+    FNR == 1 { part++ }
+    part == 1 { ignored[$0]; next }
+    part == 2 { key[$1] = $2; next }
+    {
+      plain = $0
+      gsub(/\033\[[0-9;]*[mK]/, "", plain)
+      where = match(plain, /^[^:]+:[0-9]+:/) ? substr(plain, 1, RLENGTH) : ""
+      known = where in key
+      if (known && key[where] in ignored) next
+      print keys && known ? key[where] : $0
+    }' <(printf '%s\n' "$ignored") <(printf '%s\n' "$index") -
+}
 
 # drops the lines containing any of the arguments, ignoring colors
 except() {
@@ -53,8 +106,9 @@ check_long_defs() {
 }
 
 report() {
-  local severity=$1 message=$2 res=$3 color
+  local severity=$1 message=$2 res color
 
+  res=$(filter_ignored <<< "$3")
   if [ -z "$res" ]; then return; fi
 
   case $severity in
@@ -105,5 +159,10 @@ check_regex info '\.drop [2-9]' '-- magic number'
 check_long_defs 20 '-- long'
 report info '-- write this you coward' 'binary search
 splitting into lines'
+
+if [ $# -eq 0 ]; then
+  report warn '-- in bad_ignore but not in the code' \
+    "$(grep -vxF -f <(cut -f 2- <<< "$index") <<< "$ignored")"
+fi
 
 exit "$status"
