@@ -109,16 +109,20 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
   exact lt_of_add_lt_add_right h
 
 theorem add_le_add_right_iff_le {a b k : Nat} : a + k ≤ b + k ↔ a ≤ b :=
-  sorry
+  Iff.intro le_of_add_le_add_right (@add_right_mono k a b)
 
 theorem add_lt_add_right_iff_lt {a b k : Nat} : a + k < b + k ↔ a < b :=
-  sorry
+  Iff.intro lt_of_add_lt_add_right (@add_right_strict_mono k a b)
 
-theorem add_le_add_left_iff_le {a b k : Nat} : k + a ≤ k + b ↔ a ≤ b :=
-  sorry
+theorem add_le_add_left_iff_le {a b k : Nat} : k + a ≤ k + b ↔ a ≤ b := by
+  rw [Nat.add_comm k a]
+  rw [Nat.add_comm k b]
+  exact add_le_add_right_iff_le
 
-theorem add_lt_add_left_iff_lt {a b k : Nat} : k + a < k + b ↔ a < b :=
-  sorry
+theorem add_lt_add_left_iff_lt {a b k : Nat} : k + a < k + b ↔ a < b := by
+  rw [Nat.add_comm k a]
+  rw [Nat.add_comm k b]
+  exact add_lt_add_right_iff_lt
 
 -- one-sided lifting ------------------------------------
 
