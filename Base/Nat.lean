@@ -110,6 +110,7 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
   rw [Nat.add_comm k b] at h
   exact lt_of_add_lt_add_right h
 
+-- XXX consider not taking a b k as implicit since there's no binder
 theorem add_le_add_right_iff_le {a b k : Nat} : a + k ≤ b + k ↔ a ≤ b :=
   Iff.intro le_of_add_le_add_right (@add_right_mono k a b)
 
