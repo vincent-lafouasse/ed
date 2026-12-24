@@ -26,11 +26,11 @@ theorem sub_one_le (i : Nat) : i - 1 ≤ i :=
   | 0 => Nat.le_refl 0
   | n + 1 => le_add_one n
 
+theorem no_sub_one_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
+
 example {i size : Nat} (h : i < size) : i - 1 < size :=
   have h' : (i - 1) + 1 ≤ i + 1 := Nat.succ_le_succ (sub_one_le i)
   Nat.le_trans h' h
-
-example : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 
 theorem sub_one_add_one {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
   match i with
