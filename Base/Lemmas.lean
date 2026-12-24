@@ -2,6 +2,8 @@ module
 
 namespace My.Nat
 
+-- ------------------------------------------------------
+
 def Monotone (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a ≤ b → f a ≤ f b
 
@@ -43,7 +45,7 @@ theorem no_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
 -- ------------------------------------------------------
 
 theorem le_succ_of_le {n m : Nat} (h : n ≤ m) : n ≤ m + 1 :=
-  Nat.le.step h
+  Nat.le_trans h (le_succ m)
 
 theorem lt_succ_of_lt {n m : Nat} (h : n < m) : n < m + 1 :=
   le_succ_of_le h
