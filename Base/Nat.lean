@@ -31,7 +31,7 @@ theorem succ_le_succ_iff_le {a b : Nat} : a ≤ b ↔ a + 1 ≤ b + 1 :=
 theorem lt_of_succ_lt_succ {a b : Nat} (h : a + 1 < b + 1) : a < b :=
   le_of_succ_le_succ h
 
-theorem succ_lt_succ_iff_lt {a b : Nat} : a ≤ b ↔ a + 1 ≤ b + 1 :=
+theorem succ_lt_succ_iff_lt {a b : Nat} : a < b ↔ a + 1 < b + 1 :=
   succ_le_succ_iff_le
 
 -- (N, +) is a commutative ordered monoid
@@ -54,25 +54,39 @@ theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
 theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
   intro a b hle
   show k + a ≤ k + b
-  conv => lhs; rw [Nat.add_comm]
-  conv => rhs; rw [Nat.add_comm]
+  rw [Nat.add_comm k a]
+  rw [Nat.add_comm k b]
   exact add_right_mono k hle
 
 theorem add_left_strict_mono (k : Nat) : StrictMono (k + ·) := by
   intro _ _ hlt
   exact add_left_mono k hlt
 
-theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b :=
-  sorry
+theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b := by
+  induction k with
+  | zero => rw [Nat.add_zero, Nat.add_zero] at h; exact h
+  | succ n ih =>
+    rw [← Nat.add_assoc, ← Nat.add_assoc] at h
+    rw [← succ_le_succ_iff_le] at h
+    exact ih h
 
-theorem lt_of_add_lt_add_right {a b k : Nat} (h : a + k < b + k) : a < b :=
-  sorry
+theorem lt_of_add_lt_add_right {a b k : Nat} (h : a + k < b + k) : a < b := by
+  induction k with
+  | zero => rw [Nat.add_zero, Nat.add_zero] at h; exact h
+  | succ n ih =>
+    rw [← Nat.add_assoc, ← Nat.add_assoc] at h
+    rw [← succ_lt_succ_iff_lt] at h
+    exact ih h
 
-theorem le_of_add_le_add_left {a b k : Nat} (h : k + a ≤ k + b) : a ≤ b :=
-  sorry
+theorem le_of_add_le_add_left {a b k : Nat} (h : k + a ≤ k + b) : a ≤ b := by
+  rw [Nat.add_comm k a] at h
+  rw [Nat.add_comm k b] at h
+  exact le_of_add_le_add_right h
 
-theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b :=
-  sorry
+theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
+  rw [Nat.add_comm k a] at h
+  rw [Nat.add_comm k b] at h
+  exact lt_of_add_lt_add_right h
 
 -- ------------------------------------------------------
 
