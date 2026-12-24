@@ -2,6 +2,12 @@ module
 
 namespace My.Nat
 
+def Monotone (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a ≤ b → f a ≤ f b
+
+def StrictMono (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a < b → f a < f b
+
 theorem lt_add_one (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
@@ -27,7 +33,7 @@ theorem sub_one_add_one {i : Nat} (h : i ≠ 0) : i - 1 + 1 = i :=
   match i with
   | 0 => by contradiction
   | n + 1 => rfl
-                                                -- it's unique too obviously
+
 theorem succ_of_ne {i : Nat} (h : i ≠ 0) : ∃ n : Nat, i = n + 1 := by
   exists i - 1
   exact Eq.symm (sub_one_add_one h)
@@ -51,15 +57,16 @@ example : ¬∀ (start stop : Nat), start + (stop - start) = stop := by
   have he : 1 = 0 := h 1 0
   contradiction
 
-theorem lt_add_right_of_ne_zero {n x : Nat} (hnz : x ≠ 0) : n < n + x := by
-  obtain ⟨y, hsucc⟩ := succ_of_ne hnz
-  subst hsucc; clear hnz
-  rw [← Nat.add_assoc, Nat.add_right_comm]
-  apply Nat.lt_trans (lt_add_one n)
+theorem ne_zero_iff_zero_lt (x : Nat) : x ≠ 0 ↔ 0 < x :=
   sorry
 
-theorem ne_zero_of_lt_add_right {n x : Nat} (hlt : n < n + x) : x ≠ 0 := by
-  sorry
+theorem lt_add_right_of_ne_zero {n x : Nat} (hnz : x ≠ 0) : n < n + x := by
+  induction n with
+  | zero =>
+    rw [Nat.zero_add]; exact (ne_zero_iff_zero_lt x).mp hnz
+  | succ n ih => sorry
+
+theorem ne_zero_of_lt_add_right {n x : Nat} (hlt : n < n + x) : x ≠ 0 := by sorry
 
 theorem lt_add_right_iff_ne_zero {n x : Nat} : n < n + x ↔ x ≠ 0 :=
   Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
