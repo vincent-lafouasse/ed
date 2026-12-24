@@ -187,14 +187,16 @@ theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
   have h' : a ≤ a + 1 := le_succ a
   le_trans h' h
 
-theorem lt_succ_of_le {a b : Nat} (h : a ≤ b) : a < b + 1 :=
-  sorry
+theorem lt_succ_of_le {a b : Nat} (h : a ≤ b) : a < b + 1 := by
+  show a + 1 ≤ b + 1
+  exact succ_le_succ h
 
-theorem le_of_lt_succ {a b : Nat} (h : a < b + 1) : a ≤ b :=
-  sorry
+theorem le_of_lt_succ {a b : Nat} (h : a < b + 1) : a ≤ b := by
+  change a + 1 ≤ b + 1 at h
+  exact le_of_succ_le_succ h
 
 theorem lt_succ_iff_le {a b : Nat} : a < b + 1 ↔ a ≤ b :=
-  sorry
+  Iff.intro le_of_lt_succ lt_succ_of_le
 
 -- pred -------------------------------------------------
 
