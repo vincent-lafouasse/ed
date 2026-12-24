@@ -33,25 +33,29 @@ public def popFront (s : ByteSlice) : ByteSlice :=
 public def front? (s : ByteSlice) : Option UInt8 :=
   s[0]?
 
+-- COWARD back?
 @[inline]
 public def back? (s : ByteSlice) : Option UInt8 :=
-  match h : s.size with
-  | 0 => none
-  | n + 1 => some s[n]
+  sorry
 
+-- COWARD size_take
 public theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.size :=
   sorry
 
+-- COWARD size_drop
 public theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
   sorry
 
+-- COWARD size_ne_zero_of_front?_eq_some
 public theorem size_ne_zero_of_front?_eq_some {s : ByteSlice} {b : UInt8}
     (h : s.front? = some b) : s.size ≠ 0 :=
   sorry
 
+-- COWARD foldl
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
 
+-- COWARD any
 public partial def any (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   s.front?.any λ b => pred b || s.popFront.any pred
 
@@ -60,9 +64,15 @@ public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   not <| s.any (Combinator.not pred)
 
 -- a BackwardPattern could replace the predicate someday
+-- COWARD dropEndWhile
 public def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   sorry
 
+-- COWARD splitLines
+public def splitLines (s : ByteSlice) : Array ByteSlice :=
+  sorry
+
+-- COWARD coTraverse
 private partial def coTraverse (str : String.Slice) (bytes : ByteSlice) : ByteSlice × String.Slice :=
   match bytes.front?, str.front? with
   | some b, some c =>

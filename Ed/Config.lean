@@ -24,6 +24,7 @@ def List.uncons? (l : List α) : Option (α × List α) :=
   | [] => none
 
 -- XXX leverage pattern matching to elide uncons and prove termination
+-- COWARD Config.parse
 public partial def Config.parse (args : List String) : Except ParseError Config :=
   go args {}
 where go (args : List String) (cfg : Config) : Except ParseError Config := do

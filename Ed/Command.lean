@@ -36,6 +36,7 @@ def asciiDigitToInt (ascii : UInt8) : Option Nat :=
   else none
 
 -- XXX is this really partial
+-- COWARD parseInteger
 partial def parseInteger (s : ByteSlice) : Option (Nat × ByteSlice) := do
   let c ← s.front?
   c.isDigit.then (go s 0)
@@ -63,6 +64,7 @@ def parseBase (s : ByteSlice) : Except ParseError (Address × ByteSlice) :=
     else pure (.implied, s)
 
 -- XXX is this really partial
+-- COWARD Address.parse
 partial def parse (s : ByteSlice) : Except ParseError (Address × ByteSlice) := do
   let (base, s) ← parseBase s
   go base s
@@ -106,6 +108,7 @@ where go chain :=
   | .address _ => 1
   | .chained _ _ rest => 1 + go rest
 
+-- COWARD Chain.parse
 partial def Chain.parse (s : ByteSlice) : Except ParseError (Chain × ByteSlice) := do
   let (addr, s) ← Address.parse s
   match s.front? >>= Separator.parse with

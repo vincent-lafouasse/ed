@@ -59,5 +59,6 @@ check info  '.start'    '-- index into the underlying array, not into the slice'
 check info  ' - '       '-- Nat stops at 0, UInt8 wraps'
 check info  'partial'   '-- nobody checked that this terminates'
 check info  'XXX'       '-- marked for rewrite'
+check info  'COWARD'    '-- prove this you coward'
 
 exit "$status"
