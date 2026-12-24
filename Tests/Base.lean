@@ -5,7 +5,7 @@ module
 import Base.Bool
 import Base.Combinator
 import Base.Option
-import Base.String
+import Base.Collections.String
 import Tests.Infra.Instances
 import Tests.Parser
 

@@ -2,7 +2,7 @@ module
 
 import Base.Bool
 import Base.Option
-import Base.String
+import Base.Collections.String
 public import Base.Collections.ByteSlice
 
 inductive SearchDirection where

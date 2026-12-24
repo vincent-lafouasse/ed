@@ -5,7 +5,7 @@ public import Std.Data.ByteSlice
 public import Base.Ascii
 public import Base.Combinator
 import Base.Bool
-import Base.String
+import Base.Collections.String
 
 namespace ByteSlice
 
