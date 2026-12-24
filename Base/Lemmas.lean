@@ -48,7 +48,18 @@ example : ¬∀ (start stop : Nat), start + (stop - start) = stop := by
   have he : 1 = 0 := h 1 0
   contradiction
 
-theorem My.Nat.lt_add_right_iff_ne_zero {n x : Nat} : n < n + x ↔ x ≠ 0 := sorry
+theorem My.Nat.lt_add_right_of_ne_zero {n x : Nat} (hnz : x ≠ 0) : n < n + x := by
+  obtain ⟨y, hsucc⟩ := succ_of_ne hnz
+  subst hsucc; clear hnz
+  rw [← Nat.add_assoc, Nat.add_right_comm]
+  apply Nat.lt_trans (lt_add_one n)
+  sorry
+
+theorem My.Nat.ne_zero_of_lt_add_right {n x : Nat} (hlt : n < n + x) : x ≠ 0 := by
+  sorry
+
+theorem My.Nat.lt_add_right_iff_ne_zero {n x : Nat} : n < n + x ↔ x ≠ 0 :=
+  Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
 
 theorem My.Nat.exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c := by
   induction a with
@@ -58,7 +69,7 @@ theorem My.Nat.exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a
     obtain ⟨c, hc⟩ := ih (le_of_lt h)
     have hcnz : c ≠ 0 := by
       rw [hc] at h
-      exact lt_add_right_iff_ne_zero.mp h
+      exact ne_zero_of_lt_add_right h
     exists c - 1
     rw [hc]
     calc n + c
