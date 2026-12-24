@@ -142,11 +142,16 @@ theorem lt_of_succ_lt {a b : Nat} (h : a + 1 < b) : a < b :=
   have h : a + 1 < b + 1 := lt_succ_of_lt h
   lt_of_succ_lt_succ h
 
-theorem le_add_right (n k : Nat) : n ≤ n + k :=
-  sorry
+theorem le_add_right (n k : Nat) : n ≤ n + k := by
+  induction k with
+  | zero => rw [Nat.add_zero]; exact le_refl n
+  | succ k ih =>
+    rw [← Nat.add_assoc]
+    exact le_succ_of_le ih
 
-theorem le_add_left (n k : Nat) : n ≤ k + n :=
-  sorry
+theorem le_add_left (n k : Nat) : n ≤ k + n := by
+  rw [Nat.add_comm]
+  exact le_add_right n k
 
 theorem le_add_right_of_le {a b k : Nat} (h : a ≤ b) : a ≤ b + k :=
   sorry
