@@ -206,7 +206,9 @@ theorem pred_le (n : Nat) : n - 1 ≤ n :=
   | 0 => le_refl 0
   | k + 1 => le_succ k
 
-theorem not_forall_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => lt_irrefl 0 (h 0)
+theorem not_forall_pred_lt : ¬∀ n : Nat, n - 1 < n := by
+  intro h
+  exact lt_irrefl 0 (h 0)
 
 theorem pred_le_of_le {a b : Nat} (h : a ≤ b) : a - 1 ≤ b :=
   have h' : a - 1 ≤ a := pred_le a
