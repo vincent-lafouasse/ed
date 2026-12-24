@@ -8,6 +8,13 @@ def Monotone (f : Nat → Nat) :=
 def StrictMono (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a < b → f a < f b
 
+-- (N, +) is a commutative ordered monoid
+theorem add_mono (k : Nat) : Monotone (· + k) :=
+  sorry
+
+theorem add_strict_mono (k : Nat) : StrictMono (· + k) :=
+  sorry
+
 theorem lt_add_one (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
