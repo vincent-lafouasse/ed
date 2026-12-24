@@ -90,11 +90,6 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
 
 -- ------------------------------------------------------
 
-theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
-  add_right_strict_mono 1 h
-
--- ------------------------------------------------------
-
 theorem lt_succ (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
 
@@ -150,6 +145,9 @@ theorem lt_of_add_left_lt {a b k : Nat} (h : k + a < b) : a < b :=
   sorry
 
 -- ------------------------------------------------------
+
+theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
+  add_right_strict_mono 1 h
 
 theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
   have h' : a ≤ a + 1 := le_succ a
