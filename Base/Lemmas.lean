@@ -48,6 +48,20 @@ example : ¬∀ (start stop : Nat), start + (stop - start) = stop := by
   have he : 1 = 0 := h 1 0
   contradiction
 
+theorem My.Nat.lt_add_right_iff_ne_zero {n x : Nat} : n < n + x ↔ x ≠ 0 := sorry
+
+theorem My.Nat.exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c := by
+  induction a with
+  | zero => exact Exists.intro b (Nat.zero_add b).symm
+  | succ n ih =>
+    change n < b at h -- not necessary this version makes more sense
+    obtain ⟨c, hc⟩ := ih (le_of_lt h)
+    clear ih
+    have hcnz : c ≠ 0 := by
+      rw [hc] at h; clear hc
+      exact lt_add_right_iff_ne_zero.mp h
+    sorry
+
 theorem My.Nat.add_sub_of_le {start stop : Nat} (h : start ≤ stop) :
     start + (stop - start) = stop :=
   sorry
