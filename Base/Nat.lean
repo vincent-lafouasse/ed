@@ -170,6 +170,7 @@ theorem lt_add_left_of_lt {a b k : Nat} (h : a < b) : a < k + b :=
 theorem le_of_add_right_le {a b k : Nat} (h : a + k ≤ b) : a ≤ b :=
   le_trans (le_add_right a k) h
 
+-- XXX didn't follow immediately from LE version; can't be bothered rn
 theorem lt_of_add_right_lt {a b k : Nat} (h : a + k < b) : a < b :=
   sorry
 
