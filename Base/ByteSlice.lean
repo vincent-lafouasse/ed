@@ -59,6 +59,10 @@ public partial def any (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
 public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   not <| s.any (Combinator.not pred)
 
+-- a BackwardPattern could replace the predicate someday
+public def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
+  sorry
+
 private partial def coTraverse (str : String.Slice) (bytes : ByteSlice) : ByteSlice × String.Slice :=
   match bytes.front?, str.front? with
   | some b, some c =>
