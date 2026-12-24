@@ -11,12 +11,13 @@ fi
 status=0
 
 check() {
-  local severity=$1 pattern=$2 message=$3 color res rc
+  local severity=$1 pattern=$2 message=$3 except=${4:-} color res rc
 
   res=$(grep -rnF --include='*.lean' --color="$grep_color" -e "$pattern" -- "${paths[@]}")
   rc=$?
 
   if [ "$rc" -gt 1 ]; then status=2; fi
+  if [ -n "$except" ]; then res=$(grep -vF -e "$except" <<< "$res"); fi
   if [ -z "$res" ]; then return; fi
 
   case $severity in
@@ -34,7 +35,7 @@ check error 'ofNat'     '-- fallible but doesnt feel like telling you. Char give
 check warn  'getLine'   '-- might replace invalid characters to try and save you'
 check error 'fromUTF8!' '-- prefer the version that returns Option'
 check info  'toString'  '-- does non trivial things. beware'
-check info  'toByteSlice'  '-- just use the coercion'
+check info  'toByteSlice'  '-- just use the coercion' 'coe := '
 check warn  'fromUTF8Lossy' '-- for messages only, replaces invalid bytes'
 check warn  'readFile'  '-- throws on invalid utf8. readBinFile takes anything'
 check warn  'readToEnd' '-- throws on invalid utf8. readBinToEnd takes anything'
