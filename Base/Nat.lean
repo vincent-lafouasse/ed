@@ -1,5 +1,7 @@
 module
 
+@[expose] public section
+
 namespace My.Nat
 
 def Monotone (f : Nat → Nat) :=
@@ -13,6 +15,18 @@ def Antitone (f : Nat → Nat) :=
 
 -- core axioms ------------------------------------------
 
+theorem le_refl (n : Nat) : n ≤ n :=
+  _root_.Nat.le_refl n
+
+theorem le_trans {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
+  _root_.Nat.le_trans hab hbc
+
+theorem le_total (a b : Nat) : a ≤ b ∨ b ≤ a :=
+  _root_.Nat.le_total a b
+
+theorem lt_irrefl (n : Nat) : ¬n < n :=
+  _root_.Nat.lt_irrefl n
+
 theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
   _root_.Nat.succ_le_succ h
 
@@ -25,8 +39,8 @@ theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b := by
   rw [Nat.add_zero, Nat.add_zero] at h
   exact h
 
-theorem succ_le_succ_iff_le {a b : Nat} : a ≤ b ↔ a + 1 ≤ b + 1 :=
-  Iff.intro succ_le_succ le_of_succ_le_succ
+theorem succ_le_succ_iff_le {a b : Nat} : a + 1 ≤ b + 1 ↔ a ≤ b :=
+  Iff.intro le_of_succ_le_succ succ_le_succ
 
 theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
   succ_le_succ h
@@ -34,7 +48,7 @@ theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
 theorem lt_of_succ_lt_succ {a b : Nat} (h : a + 1 < b + 1) : a < b :=
   le_of_succ_le_succ h
 
-theorem succ_lt_succ_iff_lt {a b : Nat} : a < b ↔ a + 1 < b + 1 :=
+theorem succ_lt_succ_iff_lt {a b : Nat} : a + 1 < b + 1 ↔ a < b :=
   succ_le_succ_iff_le
 
 -- monotonicity -----------------------------------------
@@ -74,7 +88,7 @@ theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b := 
   | zero => rw [Nat.add_zero, Nat.add_zero] at h; exact h
   | succ n ih =>
     rw [← Nat.add_assoc, ← Nat.add_assoc] at h
-    rw [← succ_le_succ_iff_le] at h
+    rw [succ_le_succ_iff_le] at h
     exact ih h
 
 theorem lt_of_add_lt_add_right {a b k : Nat} (h : a + k < b + k) : a < b := by
@@ -82,7 +96,7 @@ theorem lt_of_add_lt_add_right {a b k : Nat} (h : a + k < b + k) : a < b := by
   | zero => rw [Nat.add_zero, Nat.add_zero] at h; exact h
   | succ n ih =>
     rw [← Nat.add_assoc, ← Nat.add_assoc] at h
-    rw [← succ_lt_succ_iff_lt] at h
+    rw [succ_lt_succ_iff_lt] at h
     exact ih h
 
 theorem le_of_add_le_add_left {a b k : Nat} (h : k + a ≤ k + b) : a ≤ b := by
@@ -95,16 +109,28 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
   rw [Nat.add_comm k b] at h
   exact lt_of_add_lt_add_right h
 
+theorem add_le_add_right_iff_le {a b k : Nat} : a + k ≤ b + k ↔ a ≤ b :=
+  sorry
+
+theorem add_lt_add_right_iff_lt {a b k : Nat} : a + k < b + k ↔ a < b :=
+  sorry
+
+theorem add_le_add_left_iff_le {a b k : Nat} : k + a ≤ k + b ↔ a ≤ b :=
+  sorry
+
+theorem add_lt_add_left_iff_lt {a b k : Nat} : k + a < k + b ↔ a < b :=
+  sorry
+
 -- one-sided lifting ------------------------------------
 
 theorem lt_succ (n : Nat) : n < n + 1 :=
-  Nat.le_refl (n + 1)
+  le_refl (n + 1)
 
 theorem le_succ (n : Nat) : n ≤ n + 1 :=
-  Nat.le.step (Nat.le_refl n)
+  Nat.le.step (le_refl n)
 
 theorem le_succ_of_le {a b : Nat} (h : a ≤ b) : a ≤ b + 1 :=
-  Nat.le_trans h (le_succ b)
+  le_trans h (le_succ b)
 
 theorem lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
   le_succ_of_le h
@@ -146,7 +172,7 @@ theorem lt_of_add_left_lt {a b k : Nat} (h : k + a < b) : a < b :=
 
 theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
   have h' : a ≤ a + 1 := le_succ a
-  Nat.le_trans h' h
+  le_trans h' h
 
 theorem lt_succ_of_le {a b : Nat} (h : a ≤ b) : a < b + 1 :=
   sorry
@@ -161,18 +187,18 @@ theorem lt_succ_iff_le {a b : Nat} : a < b + 1 ↔ a ≤ b :=
 
 theorem pred_le (n : Nat) : n - 1 ≤ n :=
   match n with
-  | 0 => Nat.le_refl 0
+  | 0 => le_refl 0
   | k + 1 => le_succ k
 
-theorem not_forall_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
+theorem not_forall_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => lt_irrefl 0 (h 0)
 
 theorem pred_le_of_le {a b : Nat} (h : a ≤ b) : a - 1 ≤ b :=
   have h' : a - 1 ≤ a := pred_le a
-  Nat.le_trans h' h
+  le_trans h' h
 
 theorem pred_lt_of_lt {a b : Nat} (h : a < b) : a - 1 < b :=
   have h' : (a - 1) + 1 ≤ a + 1 := succ_le_succ (pred_le a)
-  Nat.le_trans h' h
+  le_trans h' h
 
 theorem succ_pred {a : Nat} (h : a ≠ 0) : a - 1 + 1 = a :=
   match a with
@@ -198,6 +224,9 @@ theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by so
 
 theorem lt_add_right_iff_ne_zero {a b : Nat} : a < a + b ↔ b ≠ 0 :=
   Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
+
+theorem lt_add_left_iff_ne_zero {a b : Nat} : a < b + a ↔ b ≠ 0 :=
+  sorry
 
 theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c := by
   induction a with
@@ -226,7 +255,7 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
   | succ n ih =>
     intro a b hle
     have h := ih hle
-    exact Nat.sub_le_sub_right hle (n + 1)
+    sorry
 
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
@@ -249,6 +278,12 @@ theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
   sorry
 
 theorem add_lt_of_lt_sub {a b k : Nat} (h : a < b - k) : k + a < b :=
+  sorry
+
+theorem lt_sub_of_add_lt {a b k : Nat} (h : k + a < b) : a < b - k :=
+  sorry
+
+theorem lt_sub_iff_add_lt {a b k : Nat} : a < b - k ↔ k + a < b :=
   sorry
 
 -- min and max ------------------------------------------
