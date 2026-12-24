@@ -155,10 +155,10 @@ theorem le_add_left (n k : Nat) : n ≤ k + n := by
   exact le_add_right n k
 
 theorem le_add_right_of_le {a b k : Nat} (h : a ≤ b) : a ≤ b + k :=
-  sorry
+  le_trans h (le_add_right b k)
 
 theorem lt_add_right_of_lt {a b k : Nat} (h : a < b) : a < b + k :=
-  sorry
+  le_add_right_of_le h
 
 theorem le_add_left_of_le {a b k : Nat} (h : a ≤ b) : a ≤ k + b :=
   sorry
