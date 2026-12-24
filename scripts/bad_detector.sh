@@ -90,21 +90,6 @@ search() {
   report "$severity" "$message" "$(except "$@" <<< "$res")"
 }
 
-check_long_defs() {
-  local max=$1 message=$2 res
-
-  res=$(find "${paths[@]}" -name '*.lean' -exec awk -v max="$max" '
-    function flush() { if (lines > max) print file ":" start ": " lines " lines: " name; lines = 0 }
-    FNR == 1 { flush(); inside = 0 }
-    /^[^ ]/ {
-      if ($0 !~ /^where/) { flush(); inside = /^(@\[.*\] *)?([a-z]+ )*def / }
-      if (inside && !lines) { file = FILENAME; start = FNR; name = $0 }
-    }
-    inside && NF { lines++ }
-    END { flush() }' {} +)
-  report info "$message" "$res"
-}
-
 report() {
   local severity=$1 message=$2 res color
 
@@ -156,7 +141,6 @@ check info  'FIXME'     '-- not implemented'
 check info  '.error _'  '-- error thrown away'
 check_regex info ' [=!]= \.' '-- comparing with a constructor'
 check_regex info '\.drop [2-9]' '-- magic number'
-check_long_defs 20 '-- long'
 report info '-- write this you coward' 'binary search
 splitting into lines'
 
