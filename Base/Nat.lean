@@ -50,8 +50,8 @@ theorem succ_lt_succ_iff_lt {a b : Nat} : a + 1 < b + 1 ↔ a < b :=
   succ_le_succ_iff_le
 
 -- monotonicity -----------------------------------------
-
 -- (N, +) is a commutative ordered monoid
+
 theorem add_right_mono (k : Nat) : Monotone (· + k) := by
   induction k with
   | zero => exact λ _ _ hle => hle
@@ -80,6 +80,7 @@ theorem add_left_strict_mono (k : Nat) : StrictMono (k + ·) := by
   exact add_left_mono k hlt
 
 -- cancellation lemmas ----------------------------------
+-- (N, +) is a commutative cancel monoid
 
 theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b := by
   induction k with
