@@ -1,0 +1,177 @@
+module
+
+namespace My.Nat
+
+def Monotone (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a ≤ b → f a ≤ f b
+
+def StrictMono (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a < b → f a < f b
+
+def Antitone (f : Nat → Nat) :=
+  ∀ ⦃a b : Nat⦄, a ≤ b → f b ≤ f a
+
+-- ------------------------------------------------------
+
+-- (N, +) is a commutative ordered monoid
+theorem add_right_mono (k : Nat) : Monotone (· + k) := by
+  induction k with
+  | zero => exact λ _ _ hle => hle
+  | succ n ih =>
+    intro _ _ hle
+    have h := ih hle
+    exact Nat.succ_le_succ h
+
+theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
+  induction k with
+  | zero => exact λ _ _ hlt => hlt
+  | succ n ih =>
+    intro _ _ hlt
+    have h := ih hlt
+    exact Nat.succ_le_succ h
+
+theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
+  intro a b hle
+  show k + a ≤ k + b
+  conv => lhs; rw [Nat.add_comm]
+  conv => rhs; rw [Nat.add_comm]
+  exact add_right_mono k hle
+
+theorem add_left_strict_mono (k : Nat) : StrictMono (k + ·) := by
+  intro _ _ hlt
+  exact add_left_mono k hlt
+
+theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b :=
+  sorry
+
+theorem lt_of_add_lt_add_right {a b k : Nat} (h : a + k < b + k) : a < b :=
+  sorry
+
+theorem le_of_add_le_add_left {a b k : Nat} (h : k + a ≤ k + b) : a ≤ b :=
+  sorry
+
+theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b :=
+  sorry
+
+-- ------------------------------------------------------
+
+theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
+  add_right_mono 1 h
+
+theorem succ_lt_succ {a b : Nat} (h : a < b) : a + 1 < b + 1 :=
+  add_right_strict_mono 1 h
+
+theorem lt_succ (n : Nat) : n < n + 1 :=
+  Nat.le_refl (n + 1)
+
+theorem le_succ (n : Nat) : n ≤ n + 1 :=
+  Nat.le.step (Nat.le_refl n)
+
+theorem le_succ_of_le {a b : Nat} (h : a ≤ b) : a ≤ b + 1 :=
+  Nat.le_trans h (le_succ b)
+
+theorem lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
+  le_succ_of_le h
+
+theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
+  have h' : a ≤ a + 1 := le_succ a
+  Nat.le_trans h' h
+
+theorem pred_le (n : Nat) : n - 1 ≤ n :=
+  match n with
+  | 0 => Nat.le_refl 0
+  | k + 1 => le_succ k
+
+theorem not_forall_pred_lt : ¬∀ n : Nat, n - 1 < n := λ h => Nat.lt_irrefl 0 (h 0)
+
+theorem pred_le_of_le {a b : Nat} (h : a ≤ b) : a - 1 ≤ b :=
+  have h' : a - 1 ≤ a := pred_le a
+  Nat.le_trans h' h
+
+theorem pred_lt_of_lt {a b : Nat} (h : a < b) : a - 1 < b :=
+  have h' : (a - 1) + 1 ≤ a + 1 := succ_le_succ (pred_le a)
+  Nat.le_trans h' h
+
+theorem succ_pred {a : Nat} (h : a ≠ 0) : a - 1 + 1 = a :=
+  match a with
+  | 0 => by contradiction
+  | n + 1 => rfl
+
+theorem exists_succ_of_ne_zero {a : Nat} (h : a ≠ 0) : ∃ (n : Nat), a = n + 1 := by
+  exists a - 1
+  exact Eq.symm (succ_pred h)
+
+-- ------------------------------------------------------
+
+theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
+  sorry
+
+theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add]; exact ne_zero_iff_zero_lt.mp hnz
+  | succ n ih => sorry
+
+theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by sorry
+
+theorem lt_add_right_iff_ne_zero {a b : Nat} : a < a + b ↔ b ≠ 0 :=
+  Iff.intro ne_zero_of_lt_add_right lt_add_right_of_ne_zero
+
+theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c := by
+  induction a with
+  | zero => exact Exists.intro b (Nat.zero_add b).symm
+  | succ n ih =>
+    change n < b at h -- not necessary this version makes more sense
+    obtain ⟨c, hc⟩ := ih (le_of_lt h)
+    have hcnz : c ≠ 0 := by
+      rw [hc] at h
+      exact ne_zero_of_lt_add_right h
+    exists c - 1
+    rw [hc]
+    calc
+      n + c
+      _ = n + (c - 1 + 1) := by rw [succ_pred hcnz]
+      _ = n + 1 + (c - 1) := by ac_rfl
+
+theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
+  sorry
+
+example {a b : Nat} (h : a < b) : min a b < b := by
+  show ite (a ≤ b) a b < b -- alternatively, rw [Nat.min_def] but showing's more explicit
+  rw [ite_eq_left (le_of_lt h)]
+  exact h
+
+-- ------------------------------------------------------
+
+theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
+  induction k with
+  | zero => exact λ _ _ hle => hle
+  | succ n ih =>
+    intro a b hle
+    have h := ih hle
+    exact Nat.sub_le_sub_right hle (n + 1)
+
+theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
+  sorry
+
+theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
+  sorry
+
+theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
+  sorry
+
+theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
+  intro h
+  have he : 1 = 0 := h 1 0
+  contradiction
+
+theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b :=
+  sorry
+
+theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
+  sorry
+
+theorem add_lt_of_lt_sub {a b k : Nat} (h : a < b - k) : k + a < b :=
+  sorry
+
+end My.Nat
