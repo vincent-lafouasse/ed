@@ -100,8 +100,10 @@ check info  'XXX'       '-- marked for rewrite'
 check info  'COWARD'    '-- prove this you coward'
 check info  'FIXME'     '-- not implemented'
 check info  '.error _'  '-- error thrown away'
-check_regex info ' [=!]= \.' '-- comparing with a constructor. pattern match'
-check_regex info '\.drop [2-9]' '-- magic number, has to agree with what was just parsed'
-check_long_defs 20 '-- long. split it or find the repetition'
+check_regex info ' [=!]= \.' '-- comparing with a constructor'
+check_regex info '\.drop [2-9]' '-- magic number'
+check_long_defs 20 '-- long'
+report info '-- write this you coward' 'binary search
+splitting into lines'
 
 exit "$status"
