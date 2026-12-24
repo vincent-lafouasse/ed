@@ -11,7 +11,7 @@ def StrictMono (f : Nat → Nat) :=
 def Antitone (f : Nat → Nat) :=
   ∀ ⦃a b : Nat⦄, a ≤ b → f b ≤ f a
 
--- ------------------------------------------------------
+-- core axioms ------------------------------------------
 
 theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
   _root_.Nat.succ_le_succ h
@@ -33,6 +33,8 @@ theorem lt_of_succ_lt_succ {a b : Nat} (h : a + 1 < b + 1) : a < b :=
 
 theorem succ_lt_succ_iff_lt {a b : Nat} : a < b ↔ a + 1 < b + 1 :=
   succ_le_succ_iff_le
+
+-- monotonicity -----------------------------------------
 
 -- (N, +) is a commutative ordered monoid
 theorem add_right_mono (k : Nat) : Monotone (· + k) := by
@@ -62,6 +64,8 @@ theorem add_left_strict_mono (k : Nat) : StrictMono (k + ·) := by
   intro _ _ hlt
   exact add_left_mono k hlt
 
+-- cancellation lemmas ----------------------------------
+
 theorem le_of_add_le_add_right {a b k : Nat} (h : a + k ≤ b + k) : a ≤ b := by
   induction k with
   | zero => rw [Nat.add_zero, Nat.add_zero] at h; exact h
@@ -88,7 +92,7 @@ theorem lt_of_add_lt_add_left {a b k : Nat} (h : k + a < k + b) : a < b := by
   rw [Nat.add_comm k b] at h
   exact lt_of_add_lt_add_right h
 
--- ------------------------------------------------------
+-- one-sided lifting ------------------------------------
 
 theorem lt_succ (n : Nat) : n < n + 1 :=
   Nat.le_refl (n + 1)
