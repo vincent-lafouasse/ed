@@ -52,7 +52,7 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     exact Nat.sub_le_sub_right hle (n + 1)
 
--- actually antitone
+-- actually antitone; it reverses order
 -- theorem sub_left_mono (k : Nat) : Monotone (k - ·)
 
 -- ------------------------------------------------------
