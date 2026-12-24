@@ -103,8 +103,7 @@ Done when `ed` can edit its own source.
 - [ ] `u` undoes the last command that changed the buffer, current line included
 - [ ] a second `u` undoes the first
 
-Every command that changes the buffer has to cooperate, so the earlier this is done, the fewer
-there are to revisit. `g`, `v`, `G` and `V` each count as one change.
+`g`, `v`, `G` and `V` each count as one change.
 
 ### files
 
