@@ -1,0 +1,22 @@
+module
+
+@[expose] public section
+
+namespace My
+
+class Preorder (α : Type u) extends LE α, LT α where
+  le_refl : ∀ a : α, a ≤ a
+  le_trans : ∀ a b c : α, a ≤ b → b ≤ c → a ≤ c
+  lt := λ a b => a ≤ b ∧ ¬b ≤ a
+  lt_iff_le_not_ge : ∀ a b : α, a < b ↔ a ≤ b ∧ ¬b ≤ a := by intros; rfl
+
+def Monotone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+  ∀ ⦃a b : α⦄, a ≤ b → f a ≤ f b
+
+def StrictMono {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+  ∀ ⦃a b : α⦄, a < b → f a < f b
+
+def Antitone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+  ∀ ⦃a b : α⦄, a ≤ b → f b ≤ f a
+
+end My

@@ -1,17 +1,15 @@
 module
 
+public import Base.Order
+
 @[expose] public section
 
 namespace My.Nat
 
-def Monotone (f : Nat → Nat) :=
-  ∀ ⦃a b : Nat⦄, a ≤ b → f a ≤ f b
-
-def StrictMono (f : Nat → Nat) :=
-  ∀ ⦃a b : Nat⦄, a < b → f a < f b
-
-def Antitone (f : Nat → Nat) :=
-  ∀ ⦃a b : Nat⦄, a ≤ b → f b ≤ f a
+instance : Preorder Nat where
+  le_refl := _root_.Nat.le_refl
+  le_trans _ _ _ := _root_.Nat.le_trans
+  lt_iff_le_not_ge _ _ := _root_.Nat.lt_iff_le_and_not_ge
 
 -- core axioms ------------------------------------------
 
