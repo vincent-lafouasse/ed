@@ -226,8 +226,12 @@ theorem exists_succ_of_ne_zero {a : Nat} (h : a ≠ 0) : ∃ (n : Nat), a = n + 
 
 -- order as addition ------------------------------------
 
+theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a := sorry
+
+theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := sorry
+
 theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
-  sorry
+  Iff.intro zero_lt_of_ne_zero ne_zero_of_zero_lt
 
 theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b := by
   induction a with
