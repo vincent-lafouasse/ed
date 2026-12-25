@@ -242,16 +242,10 @@ theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := by
 theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
   Iff.intro zero_lt_of_ne_zero ne_zero_of_zero_lt
 
-theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b := by
-  induction a with
-  | zero =>
-    rw [Nat.zero_add]
-    exact zero_lt_of_ne_zero hnz
-  | succ n ih =>
-    rw [Nat.add_assoc]
-    rw [Nat.add_comm 1 b]
-    rw [← Nat.add_assoc]
-    exact succ_lt_succ ih
+theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b :=
+  have h : 0 < b := zero_lt_of_ne_zero hnz
+  have h : a + 0 < a + b := add_left_strict_mono a h
+  h
 
 theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by
   have h : a + 0 < a + b := by rw [Nat.add_zero]; exact hlt
@@ -280,8 +274,6 @@ theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c :=
       n + c
       _ = n + (c - 1 + 1) := by rw [succ_pred hcnz]
       _ = n + 1 + (c - 1) := by ac_rfl
-
-#print axioms exists_add_of_le
 
 theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
   sorry
