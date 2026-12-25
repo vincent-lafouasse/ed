@@ -291,6 +291,12 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
+theorem sub_le (a b : Nat) : a - b ≤ a :=
+  sorry
+
+theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) :=
+  sorry
+
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := sorry
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
@@ -299,11 +305,12 @@ theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - 
   rw [Nat.add_comm b.succ k]
   rw [Nat.add_comm b.succ a]
   rw [add_sub_add_right]
+  rw [add_sub_assoc (le_succ b)]
   -- ⊢ k - a < k + b.succ - b
   suffices k - a < k + 1 from sorry -- afraid of the shuffling but should be trivial
   show (k - a) + 1 ≤ k + 1
   suffices k - a ≤ k from sorry -- monotonicity
-  sorry -- ^ trivial but a lemma i don't have
+  exact sub_le k a
 
 theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
   sorry
