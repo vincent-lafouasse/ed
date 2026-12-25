@@ -288,6 +288,9 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     sorry
 
+theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) :=
+  sorry
+
 theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
   intro h
   have he : 1 = 0 := h 1 0
@@ -300,9 +303,6 @@ theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
 theorem sub_le (a b : Nat) : a - b ≤ a :=
-  sorry
-
-theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) :=
   sorry
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := sorry
