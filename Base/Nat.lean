@@ -14,12 +14,6 @@ instance : PartialOrder Nat where
 
 -- core axioms ------------------------------------------
 
-theorem le_refl (n : Nat) : n ≤ n :=
-  _root_.Nat.le_refl n
-
-theorem le_trans {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
-  _root_.Nat.le_trans hab hbc
-
 theorem le_total (a b : Nat) : a ≤ b ∨ b ≤ a :=
   _root_.Nat.le_total a b
 
