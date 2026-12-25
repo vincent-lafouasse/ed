@@ -309,7 +309,14 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     rw [sub_succ, sub_succ]
     exact pred_le_pred h
 
-theorem zero_sub (n : Nat) : 0 - n = 0 :=
+theorem zero_le (n : Nat) : 0 ≤ n := by
+  sorry
+
+theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 := by
+  sorry -- wait a second i don't have le_antisymm
+
+theorem zero_sub (n : Nat) : 0 - n = 0 := by
+  have h := sub_le 0 n
   sorry
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
