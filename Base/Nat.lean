@@ -31,7 +31,8 @@ theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
 theorem pred_le_pred {a b : Nat} (h : a ≤ b) : a - 1 ≤ b - 1 :=
   _root_.Nat.pred_le_pred h
 
--- XXX consider if i'm fine invoking those Nat theorems
+-- XXX consider if i'm fine invoking Nat.add_succ_sub_one
+-- maybe here starts the short "immediate properties" section
 theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b := by
   replace h := pred_le_pred h
   rw [Nat.add_succ_sub_one, Nat.add_succ_sub_one] at h
