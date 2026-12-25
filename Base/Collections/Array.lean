@@ -4,9 +4,14 @@ module
 
 namespace My.Array
 
--- COWARD foldl
+-- COWARD foldl: still needs explicit termination proof or else i'm still a coward that cops out
 def foldl {α : Type u} {β : Type v} (f : β → α → β) (init : β) (xs : Array α) : β :=
-  sorry
+  go init 0
+where go (acc : β) (i : Nat) :=
+  if inBounds : i < xs.size then
+    go (f acc (xs[i]'inBounds)) (i + 1)
+  else
+    acc
 
 -- COWARD foldr
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
