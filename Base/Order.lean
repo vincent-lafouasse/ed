@@ -51,4 +51,13 @@ end PartialOrder
 class LinearOrder (α : Type u) extends PartialOrder α, Min α, Max α, Ord α where
   le_total (a b : α) : a ≤ b ∨ b ≤ a
 
+section LinearOrder
+
+variable {α : Type u} [LinearOrder α] {a b : α}
+
+theorem le_total : ∀ a b : α, a ≤ b ∨ b ≤ a :=
+  LinearOrder.le_total
+
+end LinearOrder
+
 end My
