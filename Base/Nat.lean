@@ -288,6 +288,17 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     sorry
 
+theorem sub_succ_sub_eq_sub (n m : Nat) : n.succ - m.succ = n - m := sorry
+
+theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [← Nat.add_assoc n k 1]
+    rw [← Nat.add_assoc m k 1]
+    rw [sub_succ_sub_eq_sub]
+    exact ih
+
 theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
   obtain ⟨b, rfl⟩ := exists_add_of_le h
   sorry
@@ -297,7 +308,7 @@ theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
   have he : 1 = 0 := h 1 0
   contradiction
 
-theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b :=
+theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b := by
   sorry
 
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
@@ -305,8 +316,6 @@ theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
 
 theorem sub_le (a b : Nat) : a - b ≤ a :=
   sorry
-
-theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := sorry
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
   obtain ⟨a, rfl⟩ := exists_add_of_le hba
