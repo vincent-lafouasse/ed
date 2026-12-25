@@ -328,7 +328,8 @@ theorem add_sub_add_left (n k m : Nat) : k + n - (k + m) = n - m := by
 
 theorem add_sub_cancel_left (a b : Nat) : a + b - a = b := by
   show a + b - (a + 0) = b
-  sorry
+  rw [add_sub_add_left b a 0]
+  rfl
 
 theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
   intro h
