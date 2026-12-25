@@ -6,10 +6,11 @@ public import Base.Order
 
 namespace My.Nat
 
-instance : Preorder Nat where
+instance : PartialOrder Nat where
   le_refl := _root_.Nat.le_refl
   le_trans _ _ _ := _root_.Nat.le_trans
   lt_iff_le_not_ge _ _ := _root_.Nat.lt_iff_le_and_not_ge
+  le_antisymm _ _ := _root_.Nat.le_antisymm
 
 -- core axioms ------------------------------------------
 
