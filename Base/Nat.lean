@@ -280,11 +280,22 @@ theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
 
 -- sub --------------------------------------------------
 
-theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
-  sorry
-
 theorem sub_succ (n m : Nat) : n - m.succ = (n - m).pred :=
   rfl
+
+theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := by
+  induction m with
+  | zero => rfl -- buncha unfolding
+  | succ m ih =>
+    rw [sub_succ]
+    rw [ih]
+    rw [sub_succ]
+
+theorem sub_le (a b : Nat) : a - b ≤ a := by
+  induction b with
+  | zero => exact le_refl a
+  | succ b ih =>
+    sorry
 
 theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
   induction k with
@@ -297,13 +308,8 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     rw [sub_succ, sub_succ]
     exact pred_le_pred h
 
-theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := by
-  induction m with
-  | zero => rfl -- buncha unfolding
-  | succ m ih =>
-    rw [sub_succ]
-    rw [ih]
-    rw [sub_succ]
+theorem zero_sub (n : Nat) : 0 - n = 0 :=
+  sorry
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   induction k with
@@ -314,8 +320,7 @@ theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
     rw [succ_sub_succ]
     exact ih
 
-theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
-  obtain ⟨b, rfl⟩ := exists_add_of_le h
+theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
   sorry
 
 theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
@@ -326,11 +331,12 @@ theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
 theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b := by
   sorry
 
-theorem sub_le (a b : Nat) : a - b ≤ a := by
-  induction b with
-  | zero => exact le_refl a
-  | succ b ih =>
-    sorry
+theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
+  obtain ⟨b, rfl⟩ := exists_add_of_le h
+  sorry
+
+theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
+  sorry
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
   obtain ⟨a, rfl⟩ := exists_add_of_le hba
@@ -345,19 +351,16 @@ theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - 
   suffices k - a ≤ k from sorry -- monotonicity
   exact sub_le k a
 
-theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
+theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
-theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
+theorem lt_sub_of_add_lt {a b k : Nat} (h : k + a < b) : a < b - k :=
   sorry
 
 theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
   sorry
 
 theorem add_lt_of_lt_sub {a b k : Nat} (h : a < b - k) : k + a < b :=
-  sorry
-
-theorem lt_sub_of_add_lt {a b k : Nat} (h : k + a < b) : a < b - k :=
   sorry
 
 theorem lt_sub_iff_add_lt {a b k : Nat} : a < b - k ↔ k + a < b :=
