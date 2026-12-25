@@ -291,7 +291,11 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
-theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := sorry
+theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := by
+  induction m with
+  | zero => rfl -- buncha unfolding
+  | succ m ih =>
+    sorry
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   induction k with
