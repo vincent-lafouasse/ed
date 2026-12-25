@@ -37,4 +37,13 @@ def Antitone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α →
 class PartialOrder (α : Type u) extends Preorder α where
   le_antisymm (a b : α) : a ≤ b → b ≤ a → a = b
 
+section PartialOrder
+
+variable {α : Type u} [PartialOrder α] {a b : α}
+
+theorem le_antisymm {α : Type u_1} [PartialOrder α] {a b : α} : a ≤ b → b ≤ a → a = b :=
+  PartialOrder.le_antisymm a b
+
+end PartialOrder
+
 end My
