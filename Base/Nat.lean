@@ -294,26 +294,16 @@ theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := sorry
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
-  induction b generalizing a k with
-  | zero =>
-    -- hba : 0 < a
-    -- hbk : 0 < k
-    -- ⊢ k - a < k - 0
-    -- if k <= a, then ⊢ 0 < k; exact hbk
-    -- otherwise k - a isn't degenerate and suffices k < k + a; exact lt_add_right_of_ne_zero hba
-    sorry
-  | succ b ih =>
-    have ha : a ≠ 0 := sorry
-    have hk : k ≠ 0 := sorry
-    obtain ⟨a', ha'⟩ := exists_succ_of_ne_zero ha
-    obtain ⟨k', hk'⟩ := exists_succ_of_ne_zero hk
-    subst ha'
-    subst hk'
-    replace hba : b < a' := sorry
-    replace hbk : b < k' := sorry
-    have h'' := ih hba hbk
-    rw [add_sub_add_right, add_sub_add_right]
-    exact h''
+  obtain ⟨a, rfl⟩ := exists_add_of_le hba
+  obtain ⟨k, rfl⟩ := exists_add_of_le hbk
+  rw [Nat.add_comm b.succ k]
+  rw [Nat.add_comm b.succ a]
+  rw [add_sub_add_right]
+  -- ⊢ k - a < k + b.succ - b
+  suffices k - a < k + 1 from sorry -- afraid of the shuffling but should be trivial
+  show (k - a) + 1 ≤ k + 1
+  suffices k - a ≤ k from sorry -- monotonicity
+  sorry -- ^ trivial but a lemma i don't have
 
 theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
   sorry
