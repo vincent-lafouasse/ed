@@ -23,16 +23,18 @@ theorem le_trans : a ≤ b → b ≤ c → a ≤ c :=
 theorem lt_iff_le_not_ge : a < b ↔ a ≤ b ∧ ¬b ≤ a :=
   Preorder.lt_iff_le_not_ge _ _
 
-end Preorder
+variable {β : Type u} [Preorder β]
 
-def Monotone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+def Monotone (f : α → β) : Prop :=
   ∀ ⦃a b : α⦄, a ≤ b → f a ≤ f b
 
-def StrictMono {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+def StrictMono (f : α → β) : Prop :=
   ∀ ⦃a b : α⦄, a < b → f a < f b
 
-def Antitone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
+def Antitone (f : α → β) : Prop :=
   ∀ ⦃a b : α⦄, a ≤ b → f b ≤ f a
+
+end Preorder
 
 class PartialOrder (α : Type u) extends Preorder α where
   le_antisymm (a b : α) : a ≤ b → b ≤ a → a = b
