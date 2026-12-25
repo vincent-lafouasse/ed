@@ -19,4 +19,7 @@ def StrictMono {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α �
 def Antitone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop :=
   ∀ ⦃a b : α⦄, a ≤ b → f b ≤ f a
 
+class PartialOrder (α : Type u) extends Preorder α where
+  le_antisymm (a b : α) : a ≤ b → b ≤ a → a = b
+
 end My
