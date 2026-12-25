@@ -291,11 +291,16 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
+theorem sub_succ (n m : Nat) : n - m.succ = (n - m).pred :=
+  rfl
+
 theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := by
   induction m with
   | zero => rfl -- buncha unfolding
   | succ m ih =>
-    sorry
+    rw [sub_succ]
+    rw [ih]
+    rw [sub_succ]
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   induction k with
@@ -318,8 +323,11 @@ theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
 theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b := by
   sorry
 
-theorem sub_le (a b : Nat) : a - b ≤ a :=
-  sorry
+theorem sub_le (a b : Nat) : a - b ≤ a := by
+  induction b with
+  | zero => exact le_refl a
+  | succ b ih =>
+    sorry
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
   obtain ⟨a, rfl⟩ := exists_add_of_le hba
