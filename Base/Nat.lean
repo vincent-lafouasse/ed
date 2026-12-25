@@ -321,6 +321,11 @@ theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
     rw [succ_sub_succ]
     exact ih
 
+theorem add_sub_add_left (n k m : Nat) : k + n - (k + m) = n - m := by
+  rw [Nat.add_comm k n]
+  rw [Nat.add_comm k m]
+  exact add_sub_add_right n k m
+
 theorem add_sub_cancel_left (a b : Nat) : a + b - a = b := by
   show a + b - (a + 0) = b
   sorry
