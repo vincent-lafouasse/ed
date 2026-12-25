@@ -1,5 +1,7 @@
 module
 
+import Base.Nat
+
 @[expose] public section
 
 namespace My.Array
@@ -16,10 +18,10 @@ where
   termination_by xs.size - i
   decreasing_by
     show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
-    -- let's get rid of those pesky subtractions
-    suffices xs.size + i < xs.size + i + 1 from
+    suffices i < i + 1 from
+      -- i'm missing My.Nat.sub_left_strict_anti
       sorry
-    sorry
+    exact My.Nat.lt_succ i
 
 -- COWARD foldr
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
