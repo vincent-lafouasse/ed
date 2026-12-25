@@ -288,7 +288,8 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     sorry
 
-theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) :=
+theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
+  obtain ⟨b, rfl⟩ := exists_add_of_le h
   sorry
 
 theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
