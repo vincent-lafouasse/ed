@@ -41,7 +41,7 @@ section PartialOrder
 
 variable {α : Type u} [PartialOrder α] {a b : α}
 
-theorem le_antisymm {α : Type u_1} [PartialOrder α] {a b : α} : a ≤ b → b ≤ a → a = b :=
+theorem le_antisymm : a ≤ b → b ≤ a → a = b :=
   PartialOrder.le_antisymm a b
 
 end PartialOrder
