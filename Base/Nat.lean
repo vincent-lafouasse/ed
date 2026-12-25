@@ -306,8 +306,8 @@ theorem zero_le (n : Nat) : 0 ≤ n := by
   | zero => exact le_refl 0
   | succ n ih => exact le_trans ih (le_succ n)
 
-theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 := by
-  sorry -- wait a second i don't have le_antisymm
+theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 :=
+  le_antisymm h (zero_le n)
 
 theorem zero_sub (n : Nat) : 0 - n = 0 := by
   have h := sub_le 0 n
