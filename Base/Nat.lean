@@ -280,19 +280,22 @@ theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
 
 -- sub --------------------------------------------------
 
+theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
+  sorry
+
+theorem sub_succ (n m : Nat) : n - m.succ = (n - m).pred :=
+  rfl
+
 theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
   induction k with
   | zero => exact λ _ _ hle => hle
   | succ n ih =>
     intro a b hle
     have h := ih hle
-    sorry
-
-theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
-  sorry
-
-theorem sub_succ (n m : Nat) : n - m.succ = (n - m).pred :=
-  rfl
+    change a - n ≤ b - n at h
+    show a - (n + 1) ≤ b - (n + 1)
+    rw [sub_succ, sub_succ]
+    exact pred_le_pred h
 
 theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := by
   induction m with
