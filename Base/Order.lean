@@ -46,4 +46,7 @@ theorem le_antisymm {α : Type u_1} [PartialOrder α] {a b : α} : a ≤ b → b
 
 end PartialOrder
 
+class LinearOrder (α : Type u) extends PartialOrder α, Min α, Max α, Ord α where
+  le_total (a b : α) : a ≤ b ∨ b ≤ a
+
 end My
