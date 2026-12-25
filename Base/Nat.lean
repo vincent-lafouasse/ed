@@ -295,7 +295,8 @@ theorem sub_le (a b : Nat) : a - b ≤ a := by
   induction b with
   | zero => exact le_refl a
   | succ b ih =>
-    sorry
+    rw [sub_succ]
+    exact le_trans (pred_le (a - b)) ih
 
 theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
   induction k with
