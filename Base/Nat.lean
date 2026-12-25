@@ -309,9 +309,8 @@ theorem zero_le (n : Nat) : 0 ≤ n := by
 theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 :=
   le_antisymm h (zero_le n)
 
-theorem zero_sub (n : Nat) : 0 - n = 0 := by
-  have h := sub_le 0 n
-  sorry
+theorem zero_sub (n : Nat) : 0 - n = 0 :=
+  eq_zero_of_le_zero (sub_le 0 n)
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   induction k with
