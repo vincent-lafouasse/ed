@@ -288,7 +288,7 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     have h := ih hle
     sorry
 
-theorem sub_succ_sub_eq_sub (n m : Nat) : n.succ - m.succ = n - m := sorry
+theorem succ_sub_succ (n m : Nat) : n.succ - m.succ = n - m := sorry
 
 theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   induction k with
@@ -296,7 +296,7 @@ theorem add_sub_add_right (n k m : Nat) : n + k - (m + k) = n - m := by
   | succ k ih =>
     rw [← Nat.add_assoc n k 1]
     rw [← Nat.add_assoc m k 1]
-    rw [sub_succ_sub_eq_sub]
+    rw [succ_sub_succ]
     exact ih
 
 theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
