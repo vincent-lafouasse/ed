@@ -31,13 +31,8 @@ theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
 theorem pred_le_pred {a b : Nat} (h : a ≤ b) : a - 1 ≤ b - 1 :=
   _root_.Nat.pred_le_pred h
 
--- XXX consider if i'm fine invoking Nat.add_succ_sub_one
--- maybe here starts the short "immediate properties" section
-theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b := by
-  replace h := pred_le_pred h
-  rw [Nat.add_succ_sub_one, Nat.add_succ_sub_one] at h
-  rw [Nat.add_zero, Nat.add_zero] at h
-  exact h
+theorem le_of_succ_le_succ {a b : Nat} (h : a + 1 ≤ b + 1) : a ≤ b :=
+  pred_le_pred h
 
 theorem succ_le_succ_iff_le {a b : Nat} : a + 1 ≤ b + 1 ↔ a ≤ b :=
   Iff.intro le_of_succ_le_succ succ_le_succ
@@ -285,6 +280,8 @@ theorem exists_add_of_le {a b : Nat} (h : a ≤ b) : ∃ (c : Nat), b = a + c :=
       n + c
       _ = n + (c - 1 + 1) := by rw [succ_pred hcnz]
       _ = n + 1 + (c - 1) := by ac_rfl
+
+#print axioms exists_add_of_le
 
 theorem le_iff_exists_add {a b : Nat} : a ≤ b ↔ ∃ (c : Nat), b = a + c :=
   sorry
