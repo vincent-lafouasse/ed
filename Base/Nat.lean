@@ -302,7 +302,9 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     exact pred_le_pred h
 
 theorem zero_le (n : Nat) : 0 ≤ n := by
-  sorry
+  induction n with
+  | zero => exact le_refl 0
+  | succ n ih => exact le_trans ih (le_succ n)
 
 theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 := by
   sorry -- wait a second i don't have le_antisymm
