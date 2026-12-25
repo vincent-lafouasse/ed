@@ -337,7 +337,8 @@ theorem not_forall_add_sub : ¬∀ a b : Nat, a + (b - a) = b := by
   contradiction
 
 theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b := by
-  sorry
+  obtain ⟨c, rfl⟩ := exists_add_of_le h
+  rw [add_sub_cancel_left]
 
 theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
   obtain ⟨b, rfl⟩ := exists_add_of_le h
