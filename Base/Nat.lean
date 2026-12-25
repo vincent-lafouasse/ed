@@ -58,7 +58,7 @@ theorem add_right_mono (k : Nat) : Monotone (· + k) := by
     have h := ih hle
     exact succ_le_succ h
 
-theorem add_right_strict_mono (k : Nat) : StrictMono (· + k) := by
+theorem add_right_strictMono (k : Nat) : StrictMono (· + k) := by
   induction k with
   | zero => exact λ _ _ hlt => hlt
   | succ n ih =>
@@ -73,7 +73,7 @@ theorem add_left_mono (k : Nat) : Monotone (k + ·) := by
   rw [Nat.add_comm k b]
   exact add_right_mono k hle
 
-theorem add_left_strict_mono (k : Nat) : StrictMono (k + ·) := by
+theorem add_left_strictMono (k : Nat) : StrictMono (k + ·) := by
   intro _ _ hlt
   exact add_left_mono k hlt
 
@@ -111,7 +111,7 @@ theorem add_le_add_right_iff_le {a b k : Nat} : a + k ≤ b + k ↔ a ≤ b :=
   Iff.intro le_of_add_le_add_right (@add_right_mono k a b)
 
 theorem add_lt_add_right_iff_lt {a b k : Nat} : a + k < b + k ↔ a < b :=
-  Iff.intro lt_of_add_lt_add_right (@add_right_strict_mono k a b)
+  Iff.intro lt_of_add_lt_add_right (@add_right_strictMono k a b)
 
 theorem add_le_add_left_iff_le {a b k : Nat} : k + a ≤ k + b ↔ a ≤ b := by
   rw [Nat.add_comm k a]
@@ -244,7 +244,7 @@ theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
 
 theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b :=
   have h : 0 < b := zero_lt_of_ne_zero hnz
-  have h : a + 0 < a + b := add_left_strict_mono a h
+  have h : a + 0 < a + b := add_left_strictMono a h
   h
 
 theorem ne_zero_of_lt_add_right {a b : Nat} (hlt : a < a + b) : b ≠ 0 := by
