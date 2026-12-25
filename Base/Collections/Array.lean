@@ -18,9 +18,8 @@ where
   termination_by xs.size - i
   decreasing_by
     show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
-    suffices i < i + 1 from
-      -- i'm missing My.Nat.sub_left_strict_anti
-      sorry
+    have hi : i < i + 1 := My.Nat.lt_succ i
+    suffices i < i + 1 from My.Nat.sub_lt_sub_left hi inBounds
     exact My.Nat.lt_succ i
 
 -- COWARD foldr

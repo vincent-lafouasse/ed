@@ -291,6 +291,9 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
   sorry
 
+theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b :=
+  sorry
+
 theorem add_sub_cancel_left (a b : Nat) : a + b - a = b :=
   sorry
 
