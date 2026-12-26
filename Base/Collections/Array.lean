@@ -38,7 +38,15 @@ def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : A
       have good_stop : stop < start := lt_of_not_le bad_stop
       have good_start : start ≤ xs.size := le_of_not_lt bad_start
       have stop_ge_zero := My.Nat.zero_le stop
-      sorry
+      go init start good_start
+where go (acc : β) (start : Nat) (start_le_sz : start ≤ xs.size) :=
+  if start_ge_stop : stop < start then
+    have start_ne_zero : start ≠ 0 := sorry
+    have goes_down : start.pred < start := le_of_eq <| My.Nat.succ_pred start_ne_zero
+    have in_bounds : start.pred < xs.size := le_trans goes_down start_le_sz
+    go (f (xs[start.pred]'in_bounds) acc) start.pred (le_of_lt in_bounds)
+  else
+    acc
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
