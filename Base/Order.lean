@@ -28,6 +28,10 @@ theorem lt_irrefl (n : α) : ¬n < n := by
   intro ⟨_, not_refl⟩
   exact not_refl (le_refl n)
 
+theorem le_of_eq {a b : α} (hab : a = b) : a ≤ b := by
+  subst hab
+  exact le_refl a
+
 variable {β : Type v} [Preorder β]
 
 def Monotone (f : α → β) : Prop :=
