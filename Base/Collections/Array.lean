@@ -37,6 +37,9 @@ where
         go (i + 1)
     else
       none
+  termination_by xs.size - i
+  decreasing_by
+    exact My.Nat.sub_lt_sub_left (My.Nat.lt_succ i) inBounds
 
 -- COWARD map
 def map {α : Type u} {β : Type v} (f : α → β) (xs : Array α) : Array β :=
