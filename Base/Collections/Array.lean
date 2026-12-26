@@ -1,7 +1,6 @@
 module
 
 public import Base.Nat
-import Base.Bool
 
 @[expose] public section
 
@@ -30,7 +29,6 @@ def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : A
   go init xs.size (le_refl xs.size)
 where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
     if hnz : upper = 0 then acc else
-      have hnz : upper ≠ 0 := λ h => hnz h
       have goes_down : upper.pred < upper := le_of_eq <| My.Nat.succ_pred hnz
       have in_bounds : upper.pred < xs.size := le_trans goes_down upper_le_sz
       go (f (xs[upper.pred]'in_bounds) acc) upper.pred (My.Nat.le_of_lt in_bounds)
