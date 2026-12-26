@@ -7,7 +7,7 @@ public import Base.Order
 
 theorem My.lt_trans {α : Type u} [Preorder α] {a b c : α} (hab : a < b) (hbc : b < c) : a < c := by
   apply lt_iff_le_not_ge.mpr
-  obtain ⟨hab, hba⟩ := lt_iff_le_not_ge.mp hab
+  obtain ⟨hab, _⟩ := lt_iff_le_not_ge.mp hab
   obtain ⟨hbc, hcb⟩ := lt_iff_le_not_ge.mp hbc
   have hac := le_trans hab hbc
   have hca : ¬c ≤ a := by
