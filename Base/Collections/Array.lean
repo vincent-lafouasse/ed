@@ -50,7 +50,7 @@ theorem le_of_eq_or_lt {α : Type u} [Preorder α] {a b : α} (h : a = b ∨ a <
   | .inr hlt => exact le_of_lt hlt
 
 theorem lt_of_le_not_ge {α : Type u} [Preorder α] {a b : α} (hab : a ≤ b) (hba : ¬b ≤ a) : a < b :=
-  sorry
+  lt_iff_le_not_ge.mpr ⟨hab, hba⟩
 
 theorem eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} (h : a ≤ b) : a = b ∨ a < b := by
   sorry
@@ -68,6 +68,8 @@ theorem le_of_not_lt {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬
     | .inr hlt =>
       have falsity := h hlt
       contradiction
+
+#print axioms le_of_not_lt
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
