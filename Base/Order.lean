@@ -43,6 +43,16 @@ theorem le_of_eq_or_lt (h : a = b ∨ a < b) : a ≤ b := by
 theorem lt_of_le_not_ge (hab : a ≤ b) (hba : ¬b ≤ a) : a < b :=
   lt_iff_le_not_ge.mpr ⟨hab, hba⟩
 
+theorem lt_trans (hab : a < b) (hbc : b < c) : a < c := by
+  apply lt_iff_le_not_ge.mpr
+  obtain ⟨hab, _⟩ := lt_iff_le_not_ge.mp hab
+  obtain ⟨hbc, hcb⟩ := lt_iff_le_not_ge.mp hbc
+  have hac := le_trans hab hbc
+  have hca : ¬c ≤ a := by
+    intro hca
+    exact hcb (le_trans hca hab)
+  exact And.intro hac hca
+
 variable {β : Type v} [Preorder β]
 
 def Monotone (f : α → β) : Prop :=

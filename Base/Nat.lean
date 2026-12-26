@@ -245,6 +245,19 @@ theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := by
 theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
   Iff.intro zero_lt_of_ne_zero ne_zero_of_zero_lt
 
+theorem zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b := by
+  show 0 + 1 ≤ b
+  exact le_trans (zero_lt_succ a) h
+
+theorem ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
+  ne_zero_of_zero_lt (zero_lt_of_lt h)
+
+theorem pred_lt {a : Nat} (h : a ≠ 0) : a - 1 < a :=
+  le_of_eq (succ_pred h)
+
+theorem pred_lt_of_lt {a b : Nat} (h : a < b) : b - 1 < b :=
+  pred_lt (ne_zero_of_lt h)
+
 theorem lt_add_right_of_ne_zero {a b : Nat} (hnz : b ≠ 0) : a < a + b :=
   have h : 0 < b := zero_lt_of_ne_zero hnz
   have h : a + 0 < a + b := add_left_strictMono a h

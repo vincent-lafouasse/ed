@@ -5,29 +5,6 @@ public import Base.Order
 
 @[expose] public section
 
-theorem My.lt_trans {α : Type u} [Preorder α] {a b c : α} (hab : a < b) (hbc : b < c) : a < c := by
-  apply lt_iff_le_not_ge.mpr
-  obtain ⟨hab, _⟩ := lt_iff_le_not_ge.mp hab
-  obtain ⟨hbc, hcb⟩ := lt_iff_le_not_ge.mp hbc
-  have hac := le_trans hab hbc
-  have hca : ¬c ≤ a := by
-    intro hca
-    exact hcb (le_trans hca hab)
-  exact And.intro hac hca
-
-theorem My.Nat.zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b := by
-  show 0 + 1 ≤ b
-  exact le_trans (zero_lt_succ a) h
-
-theorem My.Nat.ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
-  ne_zero_of_zero_lt (zero_lt_of_lt h)
-
-theorem My.Nat.pred_lt {a : Nat} (h : a ≠ 0) : a - 1 < a :=
-  le_of_eq (succ_pred h)
-
-theorem My.Nat.pred_lt_of_lt {a b : Nat} (h : a < b) : b - 1 < b :=
-  pred_lt (ne_zero_of_lt h)
-
 namespace My.Array
 
 def foldl {α : Type u} {β : Type v} (f : β → α → β) (init : β) (xs : Array α) : β :=
