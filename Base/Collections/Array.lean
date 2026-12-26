@@ -49,10 +49,13 @@ theorem le_of_eq_or_lt {α : Type u} [Preorder α] {a b : α} (h : a = b ∨ a <
   | .inl heq => exact le_of_eq heq
   | .inr hlt => exact le_of_lt hlt
 
-theorem eq_or_lt_of_le {α : Type u} [Preorder α] {a b : α} (h : a ≤ b) : a = b ∨ a < b := by
+theorem lt_of_le_not_ge {α : Type u} [Preorder α] {a b : α} (hab : a ≤ b) (hba : ¬b ≤ a) : a < b :=
   sorry
 
-theorem le_iff_eq_or_lt {α : Type u} [Preorder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
+theorem eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} (h : a ≤ b) : a = b ∨ a < b := by
+  sorry
+
+theorem le_iff_eq_or_lt {α : Type u} [PartialOrder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
   Iff.intro eq_or_lt_of_le le_of_eq_or_lt
 
 theorem le_of_not_lt {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬a < b) : b ≤ a := by
