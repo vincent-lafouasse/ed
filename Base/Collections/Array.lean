@@ -1,6 +1,6 @@
 module
 
-import Base.Nat
+public import Base.Nat
 import Base.Bool
 
 @[expose] public section
@@ -21,9 +21,25 @@ where
     have hi : i < i + 1 := My.Nat.lt_succ i
     exact My.Nat.sub_lt_sub_left hi inBounds
 
--- COWARD foldr
+theorem le_of_eq {a b : Nat} (hab : a = b) : a ≤ b := by
+  subst hab
+  exact le_refl a
+
+-- COWARD foldr; lawful access ok
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
-  sorry
+    -- (start : Nat := xs.size) (stop : Nat := 0) : β :=
+  go init xs.size (le_refl xs.size)
+where
+  go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
+    if hnz : upper = 0 then acc else
+      have hnz : upper ≠ 0 := by intro h'; exact hnz h'
+      have inBounds : upper.pred < xs.size := by
+        have h' : upper.pred + 1 = upper := My.Nat.succ_pred hnz
+        replace h' := le_of_eq h'
+        exact le_trans h' upper_le_sz
+      go (f (xs[upper.pred]'inBounds) acc) upper.pred (My.Nat.le_of_lt inBounds)
+  termination_by upper
+  decreasing_by sorry
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
