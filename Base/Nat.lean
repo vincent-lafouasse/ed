@@ -342,7 +342,12 @@ theorem add_sub_of_le {a b : Nat} (h : a ≤ b) : a + (b - a) = b := by
 
 theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := by
   obtain ⟨b, rfl⟩ := exists_add_of_le h
-  sorry
+  show a + (c + b) - c = a + (c + b - (c + 0))
+  rw [add_sub_add_left b c 0]
+  show a + (c + b) - c = a + b
+  have : a + (c + b) - c = c + (a + b) - c := by ac_rfl
+  rw [this]
+  rw [add_sub_cancel_left c (a + b)]
 
 theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
   sorry
