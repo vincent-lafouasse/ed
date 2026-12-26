@@ -368,10 +368,9 @@ theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - 
   rw [Nat.add_comm b.succ a]
   rw [add_sub_add_right]
   rw [add_sub_assoc (le_succ b)]
-  -- ⊢ k - a < k + b.succ - b
-  suffices k - a < k + 1 from sorry -- afraid of the shuffling but should be trivial
+  rw [succ_sub_self b]
   show (k - a) + 1 ≤ k + 1
-  suffices k - a ≤ k from sorry -- monotonicity
+  suffices k - a ≤ k from add_right_mono 1 this
   exact sub_le k a
 
 theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
