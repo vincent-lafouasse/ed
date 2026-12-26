@@ -25,7 +25,6 @@ where
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
   sorry
 
--- COWARD find?
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
 where
