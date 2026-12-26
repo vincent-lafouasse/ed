@@ -5,10 +5,10 @@ module
 namespace My
 
 class Preorder (α : Type u) extends LE α, LT α where
-  le_refl : ∀ a : α, a ≤ a
-  le_trans : ∀ a b c : α, a ≤ b → b ≤ c → a ≤ c
-  lt := λ a b => a ≤ b ∧ ¬b ≤ a
-  lt_iff_le_not_ge : ∀ a b : α, a < b ↔ a ≤ b ∧ ¬b ≤ a := by intros; rfl
+  protected le_refl : ∀ a : α, a ≤ a
+  protected le_trans : ∀ a b c : α, a ≤ b → b ≤ c → a ≤ c
+  protected lt := λ a b => a ≤ b ∧ ¬b ≤ a
+  protected lt_iff_le_not_ge : ∀ a b : α, a < b ↔ a ≤ b ∧ ¬b ≤ a := by intros; rfl
 
 section Preorder
 
@@ -42,7 +42,7 @@ def Antitone (f : α → β) : Prop :=
 end Preorder
 
 class PartialOrder (α : Type u) extends Preorder α where
-  le_antisymm (a b : α) : a ≤ b → b ≤ a → a = b
+  protected le_antisymm (a b : α) : a ≤ b → b ≤ a → a = b
 
 section PartialOrder
 
@@ -54,7 +54,7 @@ theorem le_antisymm : a ≤ b → b ≤ a → a = b :=
 end PartialOrder
 
 class LinearOrder (α : Type u) extends PartialOrder α, Min α, Max α, Ord α where
-  le_total (a b : α) : a ≤ b ∨ b ≤ a
+  protected le_total (a b : α) : a ≤ b ∨ b ≤ a
   toDecidableLE : DecidableLE α
   toDecidableEq : DecidableEq α
   toDecidableLT : DecidableLT α
