@@ -69,8 +69,7 @@ theorem le_of_not_lt {α : Type u} [LinearOrder α] {a b : α} (h : ¬a < b) : b
   | .inl hab =>
     match eq_or_lt_of_le hab with
     | .inl heq => exact le_of_eq heq.symm
-    | .inr hlt =>
-      exact False.elim (h hlt)
+    | .inr hlt => exact False.elim (h hlt)
 
 #print axioms le_of_not_lt
 
