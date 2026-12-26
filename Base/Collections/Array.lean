@@ -1,6 +1,7 @@
 module
 
 import Base.Nat
+import Base.Bool
 
 @[expose] public section
 
@@ -26,7 +27,16 @@ def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : A
 
 -- COWARD find?
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
-  sorry
+  go 0
+where
+  go (i : Nat) :=
+    if inBounds : i < xs.size then
+      if pred (xs[i]'inBounds) then
+        some xs[i]
+      else
+        go (i + 1)
+    else
+      none
 
 -- COWARD map
 def map {α : Type u} {β : Type v} (f : α → β) (xs : Array α) : Array β :=
