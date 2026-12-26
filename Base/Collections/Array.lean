@@ -62,7 +62,12 @@ theorem le_of_not_lt {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬
   change a < b → False at h
   match le_total a b with
   | .inr hba => exact hba
-  | .inl hab => sorry
+  | .inl hab =>
+    match eq_or_lt_of_le hab with
+    | .inl heq => exact le_of_eq heq.symm
+    | .inr hlt =>
+      have falsity := h hlt
+      contradiction
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
