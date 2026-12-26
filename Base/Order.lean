@@ -23,6 +23,11 @@ theorem le_trans : a ≤ b → b ≤ c → a ≤ c :=
 theorem lt_iff_le_not_ge : a < b ↔ a ≤ b ∧ ¬b ≤ a :=
   Preorder.lt_iff_le_not_ge _ _
 
+theorem lt_irrefl (n : α) : ¬n < n := by
+  rw [lt_iff_le_not_ge]
+  intro ⟨_, not_refl⟩
+  exact not_refl (le_refl n)
+
 variable {β : Type v} [Preorder β]
 
 def Monotone (f : α → β) : Prop :=
