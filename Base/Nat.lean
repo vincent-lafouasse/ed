@@ -214,7 +214,7 @@ theorem pred_le_of_le {a b : Nat} (h : a ≤ b) : a - 1 ≤ b :=
   have h' : a - 1 ≤ a := pred_le a
   le_trans h' h
 
-theorem pred_lt_of_lt {a b : Nat} (h : a < b) : a - 1 < b :=
+theorem pred_lt_right_of_lt {a b : Nat} (h : a < b) : a - 1 < b :=
   have h' : (a - 1) + 1 ≤ a + 1 := succ_le_succ (pred_le a)
   le_trans h' h
 
