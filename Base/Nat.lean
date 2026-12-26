@@ -7,11 +7,13 @@ public import Base.Order
 namespace My.Nat
 
 instance : LinearOrder Nat where
-  le_refl := _root_.Nat.le_refl
-  le_trans _ _ _ := _root_.Nat.le_trans
-  lt_iff_le_not_ge _ _ := _root_.Nat.lt_iff_le_and_not_ge
-  le_antisymm _ _ := _root_.Nat.le_antisymm
-  le_total a b := _root_.Nat.le_total a b
+  le := Nat.le
+  le_refl := @Nat.le_refl
+  le_trans := @Nat.le_trans
+  le_antisymm := @Nat.le_antisymm
+  le_total := @Nat.le_total
+  lt := Nat.lt
+  lt_iff_le_not_ge := @Nat.lt_iff_le_and_not_ge
 
 -- core axioms ------------------------------------------
 
