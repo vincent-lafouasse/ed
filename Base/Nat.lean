@@ -15,9 +15,6 @@ instance : LinearOrder Nat where
 
 -- core axioms ------------------------------------------
 
-theorem lt_irrefl (n : Nat) : ¬n < n :=
-  _root_.Nat.lt_irrefl n
-
 theorem succ_le_succ {a b : Nat} (h : a ≤ b) : a + 1 ≤ b + 1 :=
   _root_.Nat.succ_le_succ h
 
