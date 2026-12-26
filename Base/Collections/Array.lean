@@ -65,8 +65,6 @@ a = b ∨ a < b :=
 theorem le_iff_eq_or_lt {α : Type u} [PartialOrder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
   Iff.intro eq_or_lt_of_le le_of_eq_or_lt
 
-#print axioms le_iff_eq_or_lt
-
 theorem le_of_not_lt {α : Type u} [LinearOrder α] {a b : α} (h : ¬a < b) : b ≤ a := by
   change a < b → False at h
   match le_total a b with
@@ -75,8 +73,6 @@ theorem le_of_not_lt {α : Type u} [LinearOrder α] {a b : α} (h : ¬a < b) : b
     match Decidable.eq_or_lt_of_le hab with
     | .inl heq => exact le_of_eq heq.symm
     | .inr hlt => exact False.elim (h hlt)
-
-#print axioms le_of_not_lt
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
