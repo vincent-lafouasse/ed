@@ -67,6 +67,8 @@ where go (acc : β) (start : Nat) (start_le_sz : start ≤ xs.size) :=
     go (f (xs[start.pred]'in_bounds) acc) start.pred (le_of_lt in_bounds)
   else
     acc
+  termination_by start
+  decreasing_by exact goes_down
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
