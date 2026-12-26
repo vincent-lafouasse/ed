@@ -349,8 +349,13 @@ theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := b
   rw [this]
   rw [add_sub_cancel_left c (a + b)]
 
-theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 :=
-  sorry
+theorem sub_self (a : Nat) : a - a = 0 := by sorry
+
+theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 := by
+  apply eq_zero_of_le_zero
+  have h : a - b ≤ b - b := sub_right_mono b h
+  rw [sub_self b] at h
+  exact h
 
 theorem sub_lt_sub_left {a b k : Nat} (hba : b < a) (hbk : b < k) : k - a < k - b := by
   obtain ⟨a, rfl⟩ := exists_add_of_le hba
