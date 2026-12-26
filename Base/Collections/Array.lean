@@ -37,7 +37,6 @@ def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : A
     if bad_stop : start ≤ stop then init else
       have good_stop : stop < start := lt_of_not_le bad_stop
       have good_start : start ≤ xs.size := le_of_not_lt bad_start
-      have stop_ge_zero := My.Nat.zero_le stop
       go init start good_start
 where go (acc : β) (start : Nat) (start_le_sz : start ≤ xs.size) :=
   if start_ge_stop : stop < start then
