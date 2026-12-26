@@ -1,3 +1,4 @@
 module
 
--- COWARD Stream
+-- COWARD take
+-- COWARD find?

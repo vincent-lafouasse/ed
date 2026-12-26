@@ -1,3 +1,6 @@
 module
 
--- COWARD RingBuffer
+-- COWARD pushBack
+-- COWARD pushFront
+-- COWARD popBack
+-- COWARD popFront

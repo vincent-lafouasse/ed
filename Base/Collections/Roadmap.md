@@ -11,8 +11,6 @@
   - [ ] size
   - [ ] take
   - [ ] drop
-  - [ ] foldl
-  - [ ] find?
   - [ ] dropWhile
   - [ ] dropEndWhile
 - [ ] ByteSlice
@@ -72,8 +70,6 @@
   - [ ] erase
 - [ ] String
   - [ ] foldl
-  - [ ] find?
-  - [ ] map
 
 ## if i'm ever bored
 
@@ -81,3 +77,9 @@
   - [ ] map
   - [ ] any
   - [ ] all
+- [ ] Subarray
+  - [ ] foldl
+  - [ ] find?
+- [ ] String
+  - [ ] find?
+  - [ ] map

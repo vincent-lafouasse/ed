@@ -1,3 +1,5 @@
 module
 
--- COWARD Heap
+-- COWARD insert
+-- COWARD min?
+-- COWARD popMin

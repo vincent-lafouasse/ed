@@ -1,3 +1,5 @@
 module
 
--- COWARD HashMap
+-- COWARD find?
+-- COWARD insert
+-- COWARD erase

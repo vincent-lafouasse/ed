@@ -1,3 +1,6 @@
 module
 
--- COWARD Zipper
+-- COWARD left
+-- COWARD right
+-- COWARD insert
+-- COWARD erase

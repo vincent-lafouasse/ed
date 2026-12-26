@@ -1,3 +1,5 @@
 module
 
--- COWARD Stack
+-- COWARD push
+-- COWARD pop
+-- COWARD peek

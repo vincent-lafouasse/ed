@@ -1,3 +1,6 @@
 module
 
--- COWARD GapBuffer
+-- COWARD left
+-- COWARD right
+-- COWARD insert
+-- COWARD erase

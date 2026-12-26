@@ -18,6 +18,6 @@ public def String.popFront :=
 
 namespace My.String
 
--- COWARD String
+-- COWARD foldl
 
 end My.String

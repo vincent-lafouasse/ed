@@ -1,3 +1,4 @@
 module
 
--- COWARD Queue
+-- COWARD enqueue
+-- COWARD dequeue

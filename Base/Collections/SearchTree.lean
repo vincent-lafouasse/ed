@@ -1,3 +1,6 @@
 module
 
--- COWARD SearchTree
+-- COWARD find?
+-- COWARD insert
+-- COWARD erase
+-- COWARD toList
