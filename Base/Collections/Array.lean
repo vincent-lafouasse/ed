@@ -40,9 +40,12 @@ theorem lt_of_not_le {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
-  if good_bounds : start ≤ stop then init else
-    have good_bounds : stop < start := lt_of_not_le good_bounds
-    sorry
+  if bad_start : stop > xs.size then init else
+    if bad_stop : start ≤ stop then init else
+      have good_stop : stop < start := lt_of_not_le bad_stop
+      have good_start : start ≤ xs.size := by sorry
+      have stop_ge_zero := My.Nat.zero_le stop
+      sorry
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
