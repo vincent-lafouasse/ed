@@ -52,8 +52,10 @@ theorem le_of_eq_or_lt {α : Type u} [Preorder α] {a b : α} (h : a = b ∨ a <
 theorem lt_of_le_not_ge {α : Type u} [Preorder α] {a b : α} (hab : a ≤ b) (hba : ¬b ≤ a) : a < b :=
   lt_iff_le_not_ge.mpr ⟨hab, hba⟩
 
-theorem eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} (h : a ≤ b) : a = b ∨ a < b := by
-  sorry
+theorem eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} (hab : a ≤ b) : a = b ∨ a < b := by
+  match Classical.em (b ≤ a) with
+  | .inl hba => exact Or.inl (le_antisymm hab hba)
+  | .inr hba => exact Or.inr (lt_of_le_not_ge hab hba)
 
 theorem le_iff_eq_or_lt {α : Type u} [PartialOrder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
   Iff.intro eq_or_lt_of_le le_of_eq_or_lt
