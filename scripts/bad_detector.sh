@@ -47,9 +47,13 @@ index_lines() {
 index=$(index_lines)
 ignored=$(grep -v -e '^#' -e '^$' "$ignore_file" 2> /dev/null)
 
-# drops the ignored lines, or prints their keys with -k
+# every alarm raised, ignored or not, as `[pattern] file declaration: text`
+raised=$(mktemp)
+trap 'rm -f "$raised"' EXIT
+
+# drops the lines ignored for this pattern, or prints their keys with -k
 filter_ignored() {
-  awk -F '\t' -v keys="$keys" '
+  pattern=$1 raised=$raised awk -F '\t' -v keys="$keys" '
     FNR == 1 { part++ }
     part == 1 { ignored[$0]; next }
     part == 2 { key[$1] = $2; next }
@@ -57,22 +61,24 @@ filter_ignored() {
       plain = $0
       gsub(/\033\[[0-9;]*[mK]/, "", plain)
       where = match(plain, /^[^:]+:[0-9]+:/) ? substr(plain, 1, RLENGTH) : ""
-      known = where in key
-      if (known && key[where] in ignored) next
-      print keys && known ? key[where] : $0
+      if (!(where in key)) { print; next }
+      alarm = "[" ENVIRON["pattern"] "] " key[where]
+      print alarm >> ENVIRON["raised"]
+      if (alarm in ignored) next
+      print keys ? alarm : $0
     }' <(printf '%s\n' "$ignored") <(printf '%s\n' "$index") -
 }
 
-# prints the ignored keys that have more copies in the code than in bad_ignore
+# prints the ignored keys that were raised more times than they are in bad_ignore
 ambiguous() {
-  awk -F '\t' '
+  awk '
     FNR == 1 { part++ }
     part == 1 { if ($0 != "") listed[$0]++; next }
-    $2 in listed { found[$2]++ }
+    $0 in listed { found[$0]++ }
     END {
       for (key in found) if (found[key] > listed[key])
-        print found[key] " in the code, " listed[key] " ignored: " key
-    }' <(printf '%s\n' "$ignored") <(printf '%s\n' "$index")
+        print found[key] " raised, " listed[key] " ignored: " key
+    }' <(printf '%s\n' "$ignored") "$raised"
 }
 
 # drops the lines containing any of the arguments, ignoring colors
@@ -99,13 +105,13 @@ search() {
   rc=$?
 
   if [ "$rc" -gt 1 ]; then status=2; fi
-  report "$severity" "$message" "$(except "$@" <<< "$res")"
+  report "$severity" "$pattern" "$message" "$(except "$@" <<< "$res")"
 }
 
 report() {
-  local severity=$1 message=$2 res color
+  local severity=$1 pattern=$2 message=$3 res color
 
-  res=$(filter_ignored <<< "$3")
+  res=$(filter_ignored "$pattern" <<< "$4")
   if [ -z "$res" ]; then return; fi
 
   case $severity in
@@ -148,18 +154,18 @@ check info  '.start'    '-- index into the underlying array, not into the slice'
 check info  ' - '       '-- Nat stops at 0, UInt8 wraps' 'Base/Nat.lean' 'theorem '
 check info  'partial def'  '-- nobody checked that this terminates'
 check info  'XXX'       '-- marked for rewrite'
-check info  'COWARD'    '-- prove this you coward'
+check info  'COWARD'    '-- prove this you coward' 'Base/Collections/'
 check info  'FIXME'     '-- not implemented'
 check info  '.error _'  '-- error thrown away'
 check_regex info ' [=!]= \.' '-- comparing with a constructor'
 check_regex info '\.drop [2-9]' '-- magic number'
-report info '-- write this you coward' 'binary search
+report info '' '-- write this you coward' 'binary search
 splitting into lines'
 
 if [ $# -eq 0 ]; then
-  report warn '-- in bad_ignore but not in the code' \
-    "$(grep -vxF -f <(cut -f 2- <<< "$index") <<< "$ignored")"
-  report warn '-- ambiguous in bad_ignore. list it once per copy if they are all fine' "$(ambiguous)"
+  report warn '' '-- in bad_ignore but never raised' \
+    "$(grep -vxF -f "$raised" <<< "$ignored")"
+  report warn '' '-- ambiguous in bad_ignore. list it once per copy if they are all fine' "$(ambiguous)"
 fi
 
 exit "$status"
