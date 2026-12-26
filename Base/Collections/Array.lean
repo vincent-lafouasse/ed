@@ -18,8 +18,7 @@ where
   decreasing_by
     show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
     have hi : i < i + 1 := My.Nat.lt_succ i
-    suffices i < i + 1 from My.Nat.sub_lt_sub_left hi inBounds
-    exact My.Nat.lt_succ i
+    exact My.Nat.sub_lt_sub_left hi inBounds
 
 -- COWARD foldr
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
