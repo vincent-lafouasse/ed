@@ -1,13 +1,24 @@
 module
 
 public import Base.Nat
+public import Base.Order
 
 @[expose] public section
+
+theorem My.lt_trans {α : Type u} [Preorder α] {a b c : α} (hab : a < b) (hbc : b < c) : a < c := by
+  apply lt_iff_le_not_ge.mpr
+  obtain ⟨hab, hba⟩ := lt_iff_le_not_ge.mp hab
+  obtain ⟨hbc, hcb⟩ := lt_iff_le_not_ge.mp hbc
+  have hac := le_trans hab hbc
+  have hca : ¬c ≤ a := by
+    intro hca
+    exact hcb (le_trans hca hab)
+  exact And.intro hac hca
 
 theorem My.Nat.zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b :=
   match a with
   | 0 => h
-  | a + 1 => zero_lt_of_lt (Nat.lt_trans (lt_succ a) h)
+  | a + 1 => zero_lt_of_lt (lt_trans (lt_succ a) h)
 
 theorem My.Nat.ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
   ne_zero_of_zero_lt (Nat.zero_lt_of_lt h)
