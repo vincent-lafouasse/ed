@@ -63,8 +63,7 @@ def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : A
     go init start good_start
 where go (acc : β) (start : Nat) (start_le_sz : start ≤ xs.size) :=
   if start_gt_stop : stop < start then
-    have start_ne_zero : start ≠ 0 := My.Nat.ne_zero_of_lt start_gt_stop
-    have goes_down : start.pred < start := My.Nat.pred_lt start_ne_zero
+    have goes_down : start.pred < start := My.Nat.pred_lt_of_lt start_gt_stop
     have in_bounds : start.pred < xs.size := le_trans goes_down start_le_sz
     go (f (xs[start.pred]'in_bounds) acc) start.pred (le_of_lt in_bounds)
   else
