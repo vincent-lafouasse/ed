@@ -31,10 +31,17 @@ where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
   termination_by upper
   decreasing_by exact goes_down
 
+theorem lt_of_not_le {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬a ≤ b) : b < a := by
+  apply lt_iff_le_not_ge.mpr
+  refine And.intro ?_ h
+  match le_total a b with
+  | .inl hab => contradiction
+  | .inr hba => exact hba
+
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
   if good_bounds : start ≤ stop then init else
-    have good_bounds : stop < start := Nat.lt_of_not_le good_bounds
+    have good_bounds : stop < start := lt_of_not_le good_bounds
     sorry
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
