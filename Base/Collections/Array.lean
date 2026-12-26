@@ -45,8 +45,9 @@ where
     exact My.Nat.sub_lt_sub_left hi inBounds
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
-   (start : Nat := xs.size) (stop : Nat := 0) : β :=
-  if bad_start : start > xs.size then init else
+    (start : Nat := xs.size) (stop : Nat := 0) : β :=
+  if bad_start : start > xs.size then init
+  else
     have good_start : start ≤ xs.size := le_of_not_lt bad_start
     go init start good_start
 where go (acc : β) (start : Nat) (start_le_sz : start ≤ xs.size) :=
@@ -71,8 +72,7 @@ where
     else
       none
   termination_by xs.size - i
-  decreasing_by
-    exact My.Nat.sub_lt_sub_left (My.Nat.lt_succ i) inBounds
+  decreasing_by exact My.Nat.sub_lt_sub_left (My.Nat.lt_succ i) inBounds
 
 -- COWARD map
 def map {α : Type u} {β : Type v} (f : α → β) (xs : Array α) : Array β :=
