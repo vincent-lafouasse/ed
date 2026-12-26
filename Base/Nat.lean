@@ -352,6 +352,9 @@ theorem add_sub_assoc {a b c : Nat} (h : c ≤ b) : a + b - c = a + (b - c) := b
 theorem sub_self (a : Nat) : a - a = 0 :=
   add_sub_cancel_left a 0
 
+theorem succ_sub_self (a : Nat) : a.succ - a = 1 :=
+  add_sub_cancel_left a 1
+
 theorem sub_eq_zero_of_le {a b : Nat} (h : a ≤ b) : a - b = 0 := by
   apply eq_zero_of_le_zero
   have h : a - b ≤ b - b := sub_right_mono b h
