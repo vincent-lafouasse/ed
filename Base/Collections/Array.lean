@@ -4,11 +4,19 @@ public import Base.Nat
 
 @[expose] public section
 
+theorem My.Nat.zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b :=
+  match a with
+  | 0 => h
+  | a + 1 => zero_lt_of_lt (Nat.lt_trans (lt_succ a) h)
 
-theorem My.Nat.ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 := sorry
+theorem My.Nat.ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
+  ne_zero_of_zero_lt (Nat.zero_lt_of_lt h)
 
 theorem My.Nat.pred_lt {a : Nat} (h : a ≠ 0) : a - 1 < a :=
   le_of_eq (succ_pred h)
+
+theorem My.Nat.pred_lt_of_lt {a b : Nat} (h : a < b) : b.pred < b :=
+  pred_lt (ne_zero_of_lt h)
 
 namespace My.Array
 
