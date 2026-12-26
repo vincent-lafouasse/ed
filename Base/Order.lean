@@ -32,6 +32,17 @@ theorem le_of_eq {a b : α} (hab : a = b) : a ≤ b := by
   subst hab
   exact le_refl a
 
+theorem le_of_lt (h : a < b) : a ≤ b :=
+  lt_iff_le_not_ge.mp h |>.left
+
+theorem le_of_eq_or_lt (h : a = b ∨ a < b) : a ≤ b := by
+  match h with
+  | .inl heq => exact le_of_eq heq
+  | .inr hlt => exact le_of_lt hlt
+
+theorem lt_of_le_not_ge (hab : a ≤ b) (hba : ¬b ≤ a) : a < b :=
+  lt_iff_le_not_ge.mpr ⟨hab, hba⟩
+
 variable {β : Type v} [Preorder β]
 
 def Monotone (f : α → β) : Prop :=
@@ -54,6 +65,21 @@ variable {α : Type u} [PartialOrder α] {a b : α}
 
 theorem le_antisymm : a ≤ b → b ≤ a → a = b :=
   PartialOrder.le_antisymm a b
+
+theorem eq_or_lt_of_le (hab : a ≤ b) : a = b ∨ a < b := by
+  match Classical.em (b ≤ a) with
+  | .inl hba => exact Or.inl (le_antisymm hab hba)
+  | .inr hba => exact Or.inr (lt_of_le_not_ge hab hba)
+
+theorem Decidable.eq_or_lt_of_le [DecidableLE α] (hab : a ≤ b) : a = b ∨ a < b :=
+  if hba : (b ≤ a) then
+    Or.inl (le_antisymm hab hba)
+  else
+    Or.inr (lt_of_le_not_ge hab hba)
+
+-- inherits AC; fine but just know it
+theorem le_iff_eq_or_lt : a ≤ b ↔ a = b ∨ a < b :=
+  Iff.intro eq_or_lt_of_le le_of_eq_or_lt
 
 end PartialOrder
 
@@ -78,6 +104,22 @@ variable {α : Type u} [LinearOrder α] {a b : α}
 
 theorem le_total : ∀ a b : α, a ≤ b ∨ b ≤ a :=
   LinearOrder.le_total
+
+theorem lt_of_not_le (h : ¬a ≤ b) : b < a := by
+  apply lt_iff_le_not_ge.mpr
+  refine And.intro ?_ h
+  match le_total a b with
+  | .inl hab => contradiction
+  | .inr hba => exact hba
+
+theorem le_of_not_lt (h : ¬a < b) : b ≤ a := by
+  change a < b → False at h
+  match le_total a b with
+  | .inr hba => exact hba
+  | .inl hab =>
+    match Decidable.eq_or_lt_of_le hab with
+    | .inl heq => exact le_of_eq heq.symm
+    | .inr hlt => exact False.elim (h hlt)
 
 theorem min_def (a b : α) : min a b = if a ≤ b then a else b :=
   LinearOrder.min_def a b

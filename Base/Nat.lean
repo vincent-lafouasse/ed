@@ -188,10 +188,6 @@ theorem lt_of_add_left_lt {a b k : Nat} (h : k + a < b) : a < b :=
 
 -- lt and le --------------------------------------------
 
-theorem le_of_lt {a b : Nat} (h : a < b) : a ≤ b :=
-  have h' : a ≤ a + 1 := le_succ a
-  le_trans h' h
-
 theorem lt_succ_of_le {a b : Nat} (h : a ≤ b) : a < b + 1 := by
   show a + 1 ≤ b + 1
   exact succ_le_succ h
