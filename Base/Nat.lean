@@ -19,7 +19,8 @@ instance : LinearOrder Nat where
   toDecidableLE := inferInstance
   toDecidableEq := inferInstance
   toDecidableLT := inferInstance
-  compare_eq_compareOfLessAndEq := sorry -- i have to think of what this means
+  -- i have to think of what this means
+  -- compare_eq_compareOfLessAndEq := sorry
 
 -- core axioms ------------------------------------------
 
