@@ -31,7 +31,6 @@ where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
   termination_by upper
   decreasing_by exact goes_down
 
--- yay more order theory
 theorem lt_of_not_le {α : Type u} [LinearOrder α] {a b : α} (h : ¬a ≤ b) : b < a := by
   apply lt_iff_le_not_ge.mpr
   refine And.intro ?_ h
@@ -39,8 +38,6 @@ theorem lt_of_not_le {α : Type u} [LinearOrder α] {a b : α} (h : ¬a ≤ b) :
   | .inl hab => contradiction
   | .inr hba => exact hba
 
--- ok i thought i needed this but what i need is le_iff_eq_or_lt; oh well
--- ok i do actually need it, it's 1/4 of le_iff_eq_or_lt
 theorem le_of_lt {α : Type u} [Preorder α] {a b : α} (h : a < b) : a ≤ b :=
   lt_iff_le_not_ge.mp h |>.left
 
