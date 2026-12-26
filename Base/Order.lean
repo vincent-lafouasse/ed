@@ -23,7 +23,7 @@ theorem le_trans : a ≤ b → b ≤ c → a ≤ c :=
 theorem lt_iff_le_not_ge : a < b ↔ a ≤ b ∧ ¬b ≤ a :=
   Preorder.lt_iff_le_not_ge _ _
 
-variable {β : Type u} [Preorder β]
+variable {β : Type v} [Preorder β]
 
 def Monotone (f : α → β) : Prop :=
   ∀ ⦃a b : α⦄, a ≤ b → f a ≤ f b
