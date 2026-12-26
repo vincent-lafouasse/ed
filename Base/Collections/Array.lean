@@ -20,7 +20,7 @@ where
     have hi : i < i + 1 := My.Nat.lt_succ i
     exact My.Nat.sub_lt_sub_left hi inBounds
 
-def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
+def foldr_baby_mode {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
   -- (start : Nat := xs.size) (stop : Nat := 0) : β :=
   go init xs.size (le_refl xs.size)
 where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
@@ -30,6 +30,12 @@ where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
       go (f (xs[upper.pred]'in_bounds) acc) upper.pred (My.Nat.le_of_lt in_bounds)
   termination_by upper
   decreasing_by exact goes_down
+
+def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
+   (start : Nat := xs.size) (stop : Nat := 0) : β :=
+  if good_bounds : start ≤ stop then init else
+    have good_bounds : stop < start := Nat.lt_of_not_le good_bounds
+    sorry
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
