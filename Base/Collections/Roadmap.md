@@ -7,18 +7,14 @@
   - [x] foldr
   - [x] find?
   - [ ] binarySearch (deferred)
-- [ ] Subarray
-  - [ ] size
-  - [ ] take
-  - [ ] drop
-  - [ ] dropWhile
-  - [ ] dropEndWhile
 - [ ] ByteSlice
   - [ ] back?
   - [ ] size_take
   - [ ] size_drop
+  - [ ] dropWhile
   - [ ] dropEndWhile
   - [ ] foldl
+  - [ ] find?
   - [ ] any
   - [ ] coTraverse
 
@@ -78,8 +74,13 @@
   - [ ] any
   - [ ] all
 - [ ] Subarray
+  - [ ] size
+  - [ ] take
+  - [ ] drop
   - [ ] foldl
   - [ ] find?
+  - [ ] dropWhile
+  - [ ] dropEndWhile
 - [ ] String
   - [ ] find?
   - [ ] map

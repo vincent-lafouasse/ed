@@ -58,6 +58,10 @@ public partial def any (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
 public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   not <| s.any (Combinator.not pred)
 
+-- COWARD find?
+
+-- COWARD dropWhile
+
 -- a BackwardPattern could replace the predicate someday
 -- COWARD dropEndWhile
 public def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
