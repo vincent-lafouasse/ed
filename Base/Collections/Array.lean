@@ -38,6 +38,14 @@ theorem lt_of_not_le {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬
   | .inl hab => contradiction
   | .inr hba => exact hba
 
+theorem le_of_not_lt {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬a < b) : b ≤ a := by
+  change a < b → False at h
+  match le_total a b with
+  | .inl hab =>
+    have hle := sorry -- need le_of_lt 
+    sorry
+  | .inr hba => exact hba
+
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
   if bad_start : stop > xs.size then init else
