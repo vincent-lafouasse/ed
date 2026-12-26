@@ -139,6 +139,14 @@ theorem lt_of_succ_lt {a b : Nat} (h : a + 1 < b) : a < b :=
   have h : a + 1 < b + 1 := lt_succ_of_lt h
   lt_of_succ_lt_succ h
 
+theorem zero_le (n : Nat) : 0 ≤ n := by
+  induction n with
+  | zero => exact le_refl 0
+  | succ n ih => exact le_trans ih (le_succ n)
+
+theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 :=
+  le_antisymm h (zero_le n)
+
 theorem le_add_right (n k : Nat) : n ≤ n + k := by
   induction k with
   | zero => exact le_refl n
@@ -306,14 +314,6 @@ theorem sub_right_mono (k : Nat) : Monotone (· - k) := by
     show a - (n + 1) ≤ b - (n + 1)
     rw [sub_succ, sub_succ]
     exact pred_le_pred h
-
-theorem zero_le (n : Nat) : 0 ≤ n := by
-  induction n with
-  | zero => exact le_refl 0
-  | succ n ih => exact le_trans ih (le_succ n)
-
-theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 :=
-  le_antisymm h (zero_le n)
 
 theorem zero_sub (n : Nat) : 0 - n = 0 :=
   eq_zero_of_le_zero (sub_le 0 n)
