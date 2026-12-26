@@ -25,7 +25,6 @@ theorem le_of_eq {a b : Nat} (hab : a = b) : a ≤ b := by
   subst hab
   exact le_refl a
 
--- COWARD foldr; lawful access ok
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α) : β :=
     -- (start : Nat := xs.size) (stop : Nat := 0) : β :=
   go init xs.size (le_refl xs.size)
@@ -33,13 +32,14 @@ where
   go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
     if hnz : upper = 0 then acc else
       have hnz : upper ≠ 0 := by intro h'; exact hnz h'
-      have inBounds : upper.pred < xs.size := by
-        have h' : upper.pred + 1 = upper := My.Nat.succ_pred hnz
-        replace h' := le_of_eq h'
-        exact le_trans h' upper_le_sz
-      go (f (xs[upper.pred]'inBounds) acc) upper.pred (My.Nat.le_of_lt inBounds)
+      have goes_down : upper.pred < upper := by
+        have h : upper.pred + 1 = upper := My.Nat.succ_pred hnz
+        exact le_of_eq h
+      have in_bounds : upper.pred < xs.size :=
+        le_trans goes_down upper_le_sz
+      go (f (xs[upper.pred]'in_bounds) acc) upper.pred (My.Nat.le_of_lt in_bounds)
   termination_by upper
-  decreasing_by sorry
+  decreasing_by exact goes_down
 
 def find? {α : Type u} (pred : α → Bool) (xs : Array α) : Option α :=
   go 0
