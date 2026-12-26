@@ -57,6 +57,13 @@ theorem eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} (hab : a ≤ b
   | .inl hba => exact Or.inl (le_antisymm hab hba)
   | .inr hba => exact Or.inr (lt_of_le_not_ge hab hba)
 
+theorem Decidable.eq_or_lt_of_le {α : Type u} [PartialOrder α] {a b : α} [DecidableLE α] (hab : a ≤ b) :
+a = b ∨ a < b :=
+  if hba : (b ≤ a) then
+    Or.inl (le_antisymm hab hba)
+  else
+    Or.inr (lt_of_le_not_ge hab hba)
+
 theorem le_iff_eq_or_lt {α : Type u} [PartialOrder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
   Iff.intro eq_or_lt_of_le le_of_eq_or_lt
 
