@@ -75,6 +75,12 @@ variable {α : Type u} [LinearOrder α] {a b : α}
 theorem le_total : ∀ a b : α, a ≤ b ∨ b ≤ a :=
   LinearOrder.le_total
 
+theorem min_def (a b : α) : min a b = if a ≤ b then a else b :=
+  LinearOrder.min_def a b
+
+theorem max_def (a b : α) : max a b = if a ≤ b then b else a :=
+  LinearOrder.max_def a b
+
 end LinearOrder
 
 end My
