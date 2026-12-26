@@ -33,7 +33,7 @@ where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
-  if bad_start : stop > xs.size then init else
+  if bad_start : start > xs.size then init else
     if bad_stop : start ≤ stop then init else
       have good_stop : stop < start := lt_of_not_le bad_stop
       have good_start : start ≤ xs.size := by sorry
