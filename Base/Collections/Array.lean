@@ -31,6 +31,7 @@ where go (acc : β) (upper : Nat) (upper_le_sz : upper ≤ xs.size) :=
   termination_by upper
   decreasing_by exact goes_down
 
+-- yay more order theory
 theorem lt_of_not_le {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬a ≤ b) : b < a := by
   apply lt_iff_le_not_ge.mpr
   refine And.intro ?_ h
@@ -38,13 +39,27 @@ theorem lt_of_not_le {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬
   | .inl hab => contradiction
   | .inr hba => exact hba
 
+-- ok i thought i needed this but what i need is le_iff_eq_or_lt; oh well
+-- ok i do need it, it's 1/4 of le_iff_eq_or_lt
+theorem le_of_lt {α : Type u} [Preorder α] {a b : α} (h : a < b) : a ≤ b :=
+  lt_iff_le_not_ge.mp h |>.left
+
+theorem le_of_eq_or_lt {α : Type u} [Preorder α] {a b : α} (h : a = b ∨ a < b) : a ≤ b := by
+  match h with
+  | .inl heq => exact le_of_eq heq
+  | .inr hlt => exact le_of_lt hlt
+
+theorem eq_or_lt_of_le {α : Type u} [Preorder α] {a b : α} (h : a ≤ b) : a = b ∨ a < b := by
+  sorry
+
+theorem le_iff_eq_or_lt {α : Type u} [Preorder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b := by
+  sorry
+
 theorem le_of_not_lt {α : Type u} [lin_ord : LinearOrder α] {a b : α} (h : ¬a < b) : b ≤ a := by
   change a < b → False at h
   match le_total a b with
-  | .inl hab =>
-    have hle := sorry -- need le_of_lt 
-    sorry
   | .inr hba => exact hba
+  | .inl hab => sorry
 
 def foldr {α : Type u} {β : Type v} (f : α → β → β) (init : β) (xs : Array α)
    (start : Nat := xs.size) (stop : Nat := 0) : β :=
