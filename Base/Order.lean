@@ -55,6 +55,18 @@ end PartialOrder
 
 class LinearOrder (α : Type u) extends PartialOrder α, Min α, Max α, Ord α where
   le_total (a b : α) : a ≤ b ∨ b ≤ a
+  toDecidableLE : DecidableLE α
+  toDecidableEq : DecidableEq α
+  toDecidableLT : DecidableLT α
+  protected min_def : ∀ a b, min a b = if a ≤ b then a else b
+  protected max_def : ∀ a b, max a b = if a ≤ b then b else a
+  compare_eq_compareOfLessAndEq : ∀ a b, compare a b = compareOfLessAndEq a b
+
+attribute [instance_reducible, instance 900] LinearOrder.toDecidableLT
+
+attribute [instance_reducible, instance 900] LinearOrder.toDecidableLE
+
+attribute [instance_reducible, instance 900] LinearOrder.toDecidableEq
 
 section LinearOrder
 

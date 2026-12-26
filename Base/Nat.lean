@@ -14,6 +14,12 @@ instance : LinearOrder Nat where
   le_total := @Nat.le_total
   lt := Nat.lt
   lt_iff_le_not_ge := @Nat.lt_iff_le_and_not_ge
+  min_def := @Nat.min_def
+  max_def := @Nat.max_def
+  toDecidableLE := inferInstance
+  toDecidableEq := inferInstance
+  toDecidableLT := inferInstance
+  compare_eq_compareOfLessAndEq := sorry -- i have to think of what this means
 
 -- core axioms ------------------------------------------
 
