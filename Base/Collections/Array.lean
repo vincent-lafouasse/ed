@@ -6,7 +6,6 @@ import Base.Nat
 
 namespace My.Array
 
--- COWARD foldl: still needs explicit termination proof or else i'm still a coward that cops out
 def foldl {α : Type u} {β : Type v} (f : β → α → β) (init : β) (xs : Array α) : β :=
   go init 0
 where
