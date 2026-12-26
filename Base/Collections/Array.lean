@@ -64,6 +64,7 @@ a = b ∨ a < b :=
   else
     Or.inr (lt_of_le_not_ge hab hba)
 
+-- inherits AC; fine but just know it
 theorem le_iff_eq_or_lt {α : Type u} [PartialOrder α] {a b : α} : a ≤ b ↔ a = b ∨ a < b :=
   Iff.intro eq_or_lt_of_le le_of_eq_or_lt
 
@@ -74,7 +75,7 @@ theorem le_of_not_lt {α : Type u} [LinearOrder α] {a b : α} (h : ¬a < b) : b
   match le_total a b with
   | .inr hba => exact hba
   | .inl hab =>
-    match eq_or_lt_of_le hab with
+    match Decidable.eq_or_lt_of_le hab with
     | .inl heq => exact le_of_eq heq.symm
     | .inr hlt => exact False.elim (h hlt)
 
