@@ -15,18 +15,17 @@ theorem My.lt_trans {α : Type u} [Preorder α] {a b c : α} (hab : a < b) (hbc 
     exact hcb (le_trans hca hab)
   exact And.intro hac hca
 
-theorem My.Nat.zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b :=
-  match a with
-  | 0 => h
-  | a + 1 => zero_lt_of_lt (lt_trans (lt_succ a) h)
+theorem My.Nat.zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b := by
+  show 0 + 1 ≤ b
+  exact le_trans (zero_lt_succ a) h
 
 theorem My.Nat.ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
-  ne_zero_of_zero_lt (Nat.zero_lt_of_lt h)
+  ne_zero_of_zero_lt (zero_lt_of_lt h)
 
 theorem My.Nat.pred_lt {a : Nat} (h : a ≠ 0) : a - 1 < a :=
   le_of_eq (succ_pred h)
 
-theorem My.Nat.pred_lt_of_lt {a b : Nat} (h : a < b) : b.pred < b :=
+theorem My.Nat.pred_lt_of_lt {a b : Nat} (h : a < b) : b - 1 < b :=
   pred_lt (ne_zero_of_lt h)
 
 namespace My.Array
