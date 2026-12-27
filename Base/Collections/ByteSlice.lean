@@ -179,8 +179,12 @@ instance [Monad m] : ForIn m ByteSlice UInt8 where
 
 -- a BackwardPattern could replace the predicate someday
 -- COWARD dropEndWhile
-partial def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
-  sorry
+def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
+  match h : s.back? with
+  | .some b => if pred b then s.pop.dropEndWhile pred else s
+  | .none => s
+  termination_by s.size
+  decreasing_by sorry
 
 -- COWARD coTraverse
 
