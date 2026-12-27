@@ -77,6 +77,12 @@ def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :
     then (.absolute i, s)
     else (.implied, s)
 
+def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
+  match s.front? <&> Char.ofUInt8 with
+  | some '+' => (s.popFront, .some 1)
+  | some '-' => (s.popFront, .some (-1))
+  | _ => (s, .none)
+
 -- COWARD Address.parse
 partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) := do
   let (base, s) ← parseBase s
