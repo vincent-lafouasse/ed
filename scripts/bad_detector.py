@@ -76,7 +76,7 @@ CHECKS = [
     Check("info", " - ", "Nat stops at 0, UInt8 wraps", ("Base/Nat.lean", "theorem ")),
     Check("info", "partial def", "nobody checked that this terminates"),
     Check("info", "XXX", "marked for rewrite"),
-    Check("info", "COWARD", "prove this you coward", ("Base/Algorithm/", "Base/Collections/", "Base/Extension/")),
+    Check("info", "COWARD", "prove this you coward"),
     Check("info", "FIXME", "not implemented"),
     Check("info", ".error _", "error thrown away"),
     Check("info", r" [=!]= \.", "comparing with a constructor", is_regex=True),
