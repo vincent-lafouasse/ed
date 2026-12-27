@@ -147,6 +147,21 @@ public structure Context where
   lastLine : Nat
   marks : List (UInt8 × Nat) := []
 
+partial def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
+  match addr with
+  | .current => some ctx.currentLine
+  | .last => some ctx.lastLine
+  | .implied => none
+  | .absolute n => some n
+  | .search _dir _re => some 0 -- dummy
+  | .offset _base _n => some 0 -- dummy
+  | .marked _mark => some 0 -- dummy
+
+def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
+  match chain with
+  | .chained _addr _sep _rest => .some #[1] -- XXX dummy
+  | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
+
 end Address
 
 public inductive Command.Kind where
