@@ -3,7 +3,6 @@
 [fromUTF8Lossy] Ed/Repl.lean Repl.run: IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
 [.read 1] Ed/Repl.lean Input.readlineBytes: let byteSingleton ← stream.read 1
 [ - ] Ed/Command.lean asciiDigitToInt: (ascii - zero).toNat
-[ - ] Base/Extension/ByteSlice.lean pop: s.take (s.size - 1)
 [ - ] Base/Algorithm/Array.lean foldl: termination_by xs.size - i
 [ - ] Base/Algorithm/Array.lean foldl: show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
 [ - ] Base/Algorithm/Array.lean find?: termination_by xs.size - i

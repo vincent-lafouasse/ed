@@ -11,7 +11,4 @@ What `ed` needs that isn't about `ed`. Nothing here imports `Ed`.
 
 A lot of `My` already exists in core or Mathlib. It is redone here to learn how to prove it.
 
-There are two `ByteSlice`s for now. `ed` uses the one in `Extension/`, which wraps core's. The one
-in `Collections/` will replace it.
-
 What's left to do is in [Roadmap.md](Roadmap.md).

@@ -5,7 +5,7 @@ module
 public import Tests.Infra.TestSuite
 public import Tests.Ansi
 public import Tests.Roadmap
-public import Base.Extension.ByteSlice
+public import Base.Collections.ByteSlice
 
 open TestSuite
 
@@ -27,7 +27,7 @@ public def parserGroups [ToString α] [ToString β] (run : α → β)
 public def showBytes (bytes : ByteArray) : String :=
   (String.fromUTF8? bytes).getD (toString bytes)
 
-public def withRest (parse : ByteSlice → Except ε (α × ByteSlice)) (input : String) :
+public def withRest (parse : My.ByteSlice → Except ε (α × My.ByteSlice)) (input : String) :
     Except ε (α × String) :=
   (parse input.toUTF8).map λ (val, rest) => (val, showBytes rest.toByteArray)
 

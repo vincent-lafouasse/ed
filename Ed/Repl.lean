@@ -4,10 +4,10 @@ import Ed.Command
 public import Ed.State
 
 inductive BytesOrEof
-  | bytes (bytes : ByteSlice)
+  | bytes (bytes : My.ByteSlice)
   | eof
 
-def BytesOrEof.get? (self : BytesOrEof) : Option ByteSlice :=
+def BytesOrEof.get? (self : BytesOrEof) : Option My.ByteSlice :=
   match self with
   | .bytes bs => bs
   | .eof => none

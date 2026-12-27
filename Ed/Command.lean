@@ -1,9 +1,10 @@
 module
 
+import Base.Extension.Ascii
 import Base.Extension.Bool
 import Base.Extension.Option
 import Base.Extension.String
-public import Base.Extension.ByteSlice
+public import Base.Collections.ByteSlice
 
 inductive SearchDirection where
   | forward
@@ -37,10 +38,10 @@ def asciiDigitToInt (ascii : UInt8) : Option Nat :=
 
 -- XXX is this really partial
 -- COWARD parseInteger
-partial def parseInteger (s : ByteSlice) : Option (Nat × ByteSlice) := do
+partial def parseInteger (s : My.ByteSlice) : Option (Nat × My.ByteSlice) := do
   let c ← s.front?
   c.isDigit.then (go s 0)
-where go (s : ByteSlice) (acc : Nat) : Nat × ByteSlice :=
+where go (s : My.ByteSlice) (acc : Nat) : Nat × My.ByteSlice :=
   match s.front? with
   | none => (acc, s)
   | some c =>
@@ -48,7 +49,7 @@ where go (s : ByteSlice) (acc : Nat) : Nat × ByteSlice :=
     then go s.popFront (10 * acc + i)
     else (acc, s)
 
-def parseBase (s : ByteSlice) : Except ParseError (Address × ByteSlice) :=
+def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
   | some '.' => pure (.current, s.popFront)
   | some '$' => pure (.last, s.popFront)
@@ -65,11 +66,11 @@ def parseBase (s : ByteSlice) : Except ParseError (Address × ByteSlice) :=
 
 -- XXX is this really partial
 -- COWARD Address.parse
-partial def parse (s : ByteSlice) : Except ParseError (Address × ByteSlice) := do
+partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) := do
   let (base, s) ← parseBase s
   go base s
-where go (base : Address) (s : ByteSlice) := do
-  let opt : Option (Int × ByteSlice) :=
+where go (base : Address) (s : My.ByteSlice) := do
+  let opt : Option (Int × My.ByteSlice) :=
     match s.front? <&> Char.ofUInt8 with
     | some '+' => some (1, s.popFront)
     | some '-' => some (-1, s.popFront)
@@ -109,7 +110,7 @@ where go chain :=
   | .chained _ _ rest => 1 + go rest
 
 -- COWARD Chain.parse
-partial def Chain.parse (s : ByteSlice) : Except ParseError (Chain × ByteSlice) := do
+partial def Chain.parse (s : My.ByteSlice) : Except ParseError (Chain × My.ByteSlice) := do
   let (addr, s) ← Address.parse s
   match s.front? >>= Separator.parse with
   | .none => pure (.address addr, s)
@@ -212,7 +213,7 @@ public inductive Command.Error
   | destinationInsideRange (line : Nat)
   | unimplemented (kind : Kind)
 
-def Command.Kind.parse (input : ByteSlice) : Except Error (Kind × ByteArray) :=
+def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   -- XXX duplication. just map after
   match input.front? <&> Char.ofUInt8 with
   | none => pure (null, input.toByteArray)
@@ -248,7 +249,7 @@ def Command.Kind.parse (input : ByteSlice) : Except Error (Kind × ByteArray) :=
   | some '!' => pure (shell, input.popFront.toByteArray)
   | _ => throw (.unknownCommand input.toByteArray)
 
-def Command.Raw.parse (input : ByteSlice) : Except Error Raw := do
+def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let (kind, rest) ← Kind.parse input
   unless rest.isEmpty do throw (.unimplemented kind)
@@ -265,5 +266,6 @@ def Command.Raw.resolve (_context : Address.Context) (raw : Raw) : Except Error 
     return .quit
   | kind => throw (.unimplemented kind)
 
-public def Command.parse (context : Address.Context) (input : ByteSlice) : Except Error Command :=
+public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
+    Except Error Command :=
   Raw.parse input >>= Raw.resolve context

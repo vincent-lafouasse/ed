@@ -11,7 +11,7 @@ namespace Tests
 def parseRaw (input : String) : Except Command.Error Command.Raw :=
   Command.Raw.parse input.toUTF8
 
-def parseKind (input : ByteSlice) : Except Command.Error (Command.Kind × ByteSlice) :=
+def parseKind (input : My.ByteSlice) : Except Command.Error (Command.Kind × My.ByteSlice) :=
   (Command.Kind.parse input).map λ (kind, rest) => (kind, rest)
 
 def commandKinds := parserGroups (withRest parseKind) [

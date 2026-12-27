@@ -154,7 +154,7 @@ theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
 -- repeats `foldl`
 -- COWARD ForIn
 instance [Monad m] : ForIn m ByteSlice UInt8 where
-  forIn := sorry
+  forIn _ _ _ := sorry
 
 -- repeats `ForIn`
 -- COWARD Iterator
@@ -204,7 +204,7 @@ instance : EmptyCollection ByteSlice where
 
 -- COWARD Ord
 instance instOrdByteSlice : Ord ByteSlice where
-  compare := sorry
+  compare _ _ := sorry
 
 instance : BEq ByteSlice := Ord.toBEq instOrdByteSlice
 
@@ -217,7 +217,7 @@ instance : EquivBEq ByteSlice where
 -- repeats the `Hashable` of `ByteArray`
 -- COWARD Hashable
 instance : Hashable ByteSlice where
-  hash := sorry
+  hash _ := sorry
 
 -- COWARD LawfulHashable
 instance : LawfulHashable ByteSlice where
@@ -238,19 +238,19 @@ instance : Preorder ByteSlice where
 
 -- COWARD Repr
 instance : Repr ByteSlice where
-  reprPrec := sorry
+  reprPrec _ _ := sorry
 
 -- COWARD s[a...b]
 instance : Std.Rco.Sliceable ByteSlice Nat ByteSlice where
-  mkSlice := sorry
+  mkSlice _ _ := sorry
 
 -- COWARD s[a...*]
 instance : Std.Rci.Sliceable ByteSlice Nat ByteSlice where
-  mkSlice := sorry
+  mkSlice _ _ := sorry
 
 -- COWARD s[*...b]
 instance : Std.Rio.Sliceable ByteSlice Nat ByteSlice where
-  mkSlice := sorry
+  mkSlice _ _ := sorry
 
 end ByteSlice
 
