@@ -138,16 +138,19 @@ theorem slice_start_def (start stop : Nat) (s : ByteSlice) :
     (s.slice start stop).start = s.start + min start (min stop s.size) :=
   rfl
 
-private theorem step (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size =
-    min stop s.size - min start (min stop s.size) := by
-  show (s.slice start stop).stop - (s.slice start stop).start = min stop s.size - min start (min stop s.size)
+private theorem step (start stop : Nat) (s : ByteSlice) :
+    (s.slice start stop).size = min stop s.size - min start (min stop s.size) := by
+  show
+    (s.slice start stop).stop - (s.slice start stop).start =
+      min stop s.size - min start (min stop s.size)
   rw [slice_stop_def start stop s]
   rw [slice_start_def start stop s]
   let a := min stop s.size
   show (s.start + a) - (s.start + min start a) = a - min start a
   rw [My.Nat.add_sub_add_left a s.start (min start a)]
 
-theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start := by
+theorem size_slice (start stop : Nat) (s : ByteSlice) :
+    (s.slice start stop).size = (min stop s.size) - start := by
   rw [step start stop s]
   let a := min stop s.size
   show a - min start a = a - start
@@ -163,8 +166,7 @@ theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).siz
 
 -- COWARD toByteArray_slice
 theorem toByteArray_slice (start stop : Nat) (s : ByteSlice) :
-    (s.slice start stop).toByteArray = s.toByteArray.extract start stop := by
-  sorry
+    (s.slice start stop).toByteArray = s.toByteArray.extract start stop := by sorry
 
 -- COWARD slice_slice
 
