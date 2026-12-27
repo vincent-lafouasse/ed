@@ -84,7 +84,7 @@ CHECKS = [
     Check("info", "partial def", "nobody checked that this terminates"),
     Check("info", "XXX", "marked for rewrite"),
     Check("info", "COWARD", "prove this you coward"),
-    Check("info", "ICKY", "it works, no need to like it", pedantic=True),
+    Check("info", r"\b(?i:icky)\b", "it works, no need to like it", is_regex=True, pedantic=True),
     Check("info", "FIXME", "not implemented"),
     Check("info", ".error _", "error thrown away"),
     Check("info", r" [=!]= \.", "comparing with a constructor", is_regex=True),
