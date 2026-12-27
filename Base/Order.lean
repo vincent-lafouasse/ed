@@ -21,6 +21,9 @@ variable {α : Type u} [Preorder α] {a b c : α}
 theorem le_refl (a : α) : a ≤ a :=
   Preorder.le_refl a
 
+theorem le_rfl {a : α} : a ≤ a :=
+  le_refl a
+
 theorem le_trans : a ≤ b → b ≤ c → a ≤ c :=
   Preorder.le_trans a b c
 
