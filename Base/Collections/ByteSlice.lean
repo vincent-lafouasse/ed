@@ -124,9 +124,11 @@ def front? (s : ByteSlice) : Option UInt8 :=
   else
     none
 
--- COWARD back?
 def back? (s : ByteSlice) : Option UInt8 :=
-  sorry
+  if non_empty : s.size ≠ 0 then
+    s[s.size.pred]'(My.Nat.pred_lt non_empty)
+  else
+    none
 
 -- COWARD size_slice
 theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start :=
@@ -177,7 +179,7 @@ instance [Monad m] : ForIn m ByteSlice UInt8 where
 
 -- a BackwardPattern could replace the predicate someday
 -- COWARD dropEndWhile
-def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
+partial def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   sorry
 
 -- COWARD coTraverse
