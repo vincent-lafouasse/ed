@@ -10,3 +10,4 @@
 [partial def] Ed/Repl.lean Input.readlineBytes: partial def Input.readlineBytes (stream : IO.FS.Stream) : IO ByteArray :=
 [partial def] Ed/Repl.lean Repl.run: public partial def Repl.run (state : State) : IO Unit := do
 [\.drop [2-9]] Ed/Command.lean parseBase: |>.thenSome (marked mark, s.drop 2)
+[ - ] Base/Collections/ByteSlice.lean size: s.stop - s.start

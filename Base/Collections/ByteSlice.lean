@@ -35,9 +35,8 @@ instance : Coe ByteArray ByteSlice where
 def toByteArray (s : ByteSlice) : ByteArray :=
   s.inner.extract s.start s.stop
 
--- COWARD size
 def size (s : ByteSlice) : Nat :=
-  sorry
+  s.stop - s.start
 
 -- COWARD take
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
