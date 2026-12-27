@@ -38,6 +38,9 @@ def toByteArray (s : ByteSlice) : ByteArray :=
 def size (s : ByteSlice) : Nat :=
   s.stop - s.start
 
+-- COWARD slice
+def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice := sorry
+
 -- COWARD take
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
   sorry
@@ -56,6 +59,10 @@ def front? (s : ByteSlice) : Option UInt8 :=
 
 -- COWARD back?
 def back? (s : ByteSlice) : Option UInt8 :=
+  sorry
+
+-- COWARD size_slice
+theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start :=
   sorry
 
 -- COWARD size_take
