@@ -30,9 +30,8 @@ public inductive ParseError where
 def asciiDigitToInt (ascii : UInt8) : Option Nat :=
   let zero := '0'.toUInt8
   let nine := '9'.toUInt8
-  if ascii ∈ (zero...=nine) then
-    (ascii - zero).toNat
-  else none
+  ascii ∈ (zero...=nine)
+    |> Bool.thenSome (ascii - zero).toNat
 
 -- XXX is this really partial
 -- COWARD parseInteger
