@@ -66,7 +66,10 @@ def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice 
   let actual_start := s.start + clamped_start
   let actual_stop := s.start + clamped_stop
   have lawful_stop : actual_stop ≤ s.inner.size :=
-    have h : actual_stop ≤ s.stop := sorry
+    have h : min stop s.size ≤ s.size := sorry
+    have h : actual_stop ≤ s.stop := by
+      rw [stop_eq_start_add_size s]
+      exact My.Nat.add_left_mono s.start h
     le_trans h s.lawful_stop
   have lawful_start : actual_start ≤ actual_stop :=
     have h : clamped_start ≤ clamped_stop := sorry
