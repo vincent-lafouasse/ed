@@ -1,6 +1,7 @@
 module
 
 public import Base.Nat
+public import Base.Combinator
 
 /-!
 A view into a `ByteArray`.
@@ -232,6 +233,10 @@ where go s acc :=
   | .some b => if pred b then .some acc else go s.popFront acc.succ
   | .none => .none
 
+def takeWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
+  let n := s.findIdx? (Combinator.not pred) |>.getD s.size
+  s.take n
+
 -- COWARD dropWhile
 
 -- a BackwardPattern could replace the predicate someday
@@ -242,14 +247,6 @@ partial def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   | .none => s
   -- termination_by s.size
   -- decreasing_by sorry
-
--- COWARD takeWhile
-partial def takeWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
-  s.take (len s 0)
-where len s len_so_far :=
-  match s.front? with
-  | .some b => if pred b then len s.popFront len_so_far.succ else len_so_far
-  | .none => len_so_far
 
 -- COWARD coTraverse
 
