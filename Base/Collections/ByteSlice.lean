@@ -47,14 +47,13 @@ theorem stop_eq_start_add_size (s : ByteSlice) : s.stop = s.start + s.size := by
   apply My.Nat.add_sub_of_le
   exact s.lawful_start
 
--- COWARD GetElem
 instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
   getElem s i h :=
     have h : s.start + i < s.stop := by
       rw [stop_eq_start_add_size]
       exact My.Nat.add_left_strictMono s.start h
-    -- COWARD prove Preorder.lt_of_lt_of_le (and lt_of_le_of_lt) yourself
-    have in_bounds : s.start + i < s.inner.size := Nat.lt_of_lt_of_le h s.lawful_stop
+    -- COWARD prove Preorder.lt_of_lt_of_le (and lt_of_le_of_lt) instead of relying on Nat's lt
+    have in_bounds : s.start + i < s.inner.size := le_trans h s.lawful_stop
     s.inner[s.start + i]'in_bounds
 
 -- repeats the instance core derives from `GetElem`
