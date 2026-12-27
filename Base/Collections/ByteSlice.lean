@@ -1,5 +1,12 @@
 module
 
+/-!
+A view into a `ByteArray`.
+
+For a good reason: core doesn't expose the definitions of `ByteSlice.size` and `ByteSlice.slice`, so
+nothing can be proved about them from another module.
+-/
+
 @[expose] public section
 
 namespace My

@@ -3,6 +3,12 @@ module
 public import Base.Nat
 public import Base.Order
 
+/-!
+Folds and searches on core's `Array`.
+
+For practice, with termination and bounds proved by hand. Core's versions are just as good.
+-/
+
 @[expose] public section
 
 namespace My.Array

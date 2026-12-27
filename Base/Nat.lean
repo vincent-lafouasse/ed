@@ -2,6 +2,12 @@ module
 
 public import Base.Order
 
+/-!
+Order and subtraction on `Nat`.
+
+For practice. Core has nearly all of it, and `omega` would do the rest.
+-/
+
 @[expose] public section
 
 namespace My.Nat

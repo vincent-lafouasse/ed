@@ -1,5 +1,11 @@
 module
 
+/-!
+Order theory: preorders, partial orders, linear orders.
+
+For practice. Mathlib has all of it, but `ed` doesn't depend on Mathlib.
+-/
+
 @[expose] public section
 
 namespace My
