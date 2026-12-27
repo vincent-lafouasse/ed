@@ -141,4 +141,13 @@ theorem min_def (a b : α) : min a b = if a ≤ b then a else b :=
 theorem max_def (a b : α) : max a b = if a ≤ b then b else a :=
   LinearOrder.max_def a b
 
+theorem min_le_of_le {c : α} (h : b ≤ c) : min a b ≤ c := by
+  rw [min_def]
+  if hab : a ≤ b then
+    rw [ite_eq_left hab]
+    exact le_trans hab h
+  else
+    rw [ite_eq_right hab]
+    exact h
+
 end LinearOrder
