@@ -8,8 +8,6 @@ For practice. Mathlib has all of it, but `ed` doesn't depend on Mathlib.
 
 @[expose] public section
 
-namespace My
-
 class Preorder (α : Type u) extends LE α, LT α where
   protected le_refl : ∀ a : α, a ≤ a
   protected le_trans : ∀ a b c : α, a ≤ b → b ≤ c → a ≤ c
@@ -144,5 +142,3 @@ theorem max_def (a b : α) : max a b = if a ≤ b then b else a :=
   LinearOrder.max_def a b
 
 end LinearOrder
-
-end My
