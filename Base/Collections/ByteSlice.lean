@@ -45,6 +45,17 @@ def size (s : ByteSlice) : Nat :=
 instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
   getElem s i h := sorry
 
+-- repeats the instance core derives from `GetElem`
+-- COWARD GetElem?
+instance : GetElem? ByteSlice Nat UInt8 (λ s i => i < s.size) where
+  getElem? s i := sorry
+
+-- repeats the instance core derives from `GetElem`
+-- COWARD LawfulGetElem
+instance : LawfulGetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
+  getElem?_def := sorry
+  getElem!_def := sorry
+
 -- COWARD isEmpty
 
 -- COWARD slice
@@ -81,6 +92,8 @@ theorem toByteArray_slice (start stop : Nat) (s : ByteSlice) :
     (s.slice start stop).toByteArray = s.toByteArray.extract start stop :=
   sorry
 
+-- COWARD slice_slice
+
 -- COWARD size_take
 theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.size :=
   sorry
@@ -92,6 +105,14 @@ theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
 -- COWARD foldl
 
 -- COWARD foldr
+
+-- repeats `foldl`
+-- COWARD ForIn
+instance [Monad m] : ForIn m ByteSlice UInt8 where
+  forIn := sorry
+
+-- repeats `ForIn`
+-- COWARD Iterator
 
 -- COWARD any
 
@@ -148,6 +169,15 @@ instance : EquivBEq ByteSlice where
   trans := sorry
   rfl := sorry
 
+-- repeats the `Hashable` of `ByteArray`
+-- COWARD Hashable
+instance : Hashable ByteSlice where
+  hash := sorry
+
+-- COWARD LawfulHashable
+instance : LawfulHashable ByteSlice where
+  hash_eq := sorry
+
 instance : LE ByteSlice := Ord.toLE instOrdByteSlice
 
 instance : LT ByteSlice := Ord.toLT instOrdByteSlice
@@ -157,6 +187,9 @@ instance : Preorder ByteSlice where
   le_refl := sorry
   le_trans := sorry
   lt_iff_le_not_ge := sorry
+
+-- repeats `ByteArray` and its `LinearOrder`
+-- COWARD Quotient by ==
 
 -- COWARD Repr
 instance : Repr ByteSlice where
