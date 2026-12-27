@@ -29,6 +29,7 @@ class Check:
     exceptions: tuple[str, ...] = ()
     is_regex: bool = False
     skips_theorems: bool = False
+    pedantic: bool = False
 
     @property
     def regex(self) -> re.Pattern[str]:
@@ -52,7 +53,6 @@ CHECKS = [
     Check("warn", "getLine", "might replace invalid characters to try and save you"),
     Check("error", "fromUTF8!", "prefer the version that returns Option"),
     Check("info", "toString", "does non trivial things. beware", ("toString e :=",)),
-    Check("info", "toByteSlice", "just use the coercion", ("coe := ",)),
     Check("warn", "fromUTF8Lossy", "for messages only, replaces invalid bytes"),
     Check("warn", "readFile", "throws on invalid utf8. readBinFile takes anything"),
     Check("warn", "readToEnd", "throws on invalid utf8. readBinToEnd takes anything"),
@@ -72,8 +72,8 @@ CHECKS = [
     Check("warn", "setIfInBounds", "does nothing when out of bounds, without telling you"),
     Check("warn", "writeFile", EMPTIES),
     Check("warn", "writeBinFile", EMPTIES),
-    Check("info", ".stop", UNDERLYING, ("Base/Collections/ByteSlice.lean", ".start == s.stop")),
-    Check("info", ".start", UNDERLYING, ("Base/Collections/ByteSlice.lean", ".start == s.stop")),
+    Check("info", ".stop", UNDERLYING, ("Base/Collections/ByteSlice.lean",)),
+    Check("info", ".start", UNDERLYING, ("Base/Collections/ByteSlice.lean",)),
     Check(
         "info",
         " - ",
@@ -84,10 +84,11 @@ CHECKS = [
     Check("info", "partial def", "nobody checked that this terminates"),
     Check("info", "XXX", "marked for rewrite"),
     Check("info", "COWARD", "prove this you coward"),
+    Check("info", "ICKY", "it works, no need to like it", pedantic=True),
     Check("info", "FIXME", "not implemented"),
     Check("info", ".error _", "error thrown away"),
     Check("info", r" [=!]= \.", "comparing with a constructor", is_regex=True),
-    Check("info", r"\.drop [2-9]", "magic number", is_regex=True),
+    Check("info", r"\.drop [2-9]", "magic number", is_regex=True, pedantic=True),
 ]
 
 UNWRITTEN = ["binary search", "splitting into lines"]
@@ -166,6 +167,7 @@ def report(severity: str, message: str, lines: list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("-k", "--keys", action="store_true", help="print keys for bad_ignore")
+    parser.add_argument("--pedant", action="store_true", help="show the pedantic ones too")
     parser.add_argument("paths", nargs="*", type=Path)
     args = parser.parse_args()
 
@@ -191,7 +193,7 @@ def main() -> int:
                 continue
             key = line.key(check)
             raised[key] += 1
-            if key in ignored:
+            if key in ignored or (check.pedantic and not args.pedant):
                 continue
             if args.keys:
                 shown.append(key)
