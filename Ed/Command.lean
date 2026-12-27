@@ -6,6 +6,7 @@ import Base.Extension.Option
 import Base.Extension.String
 public import Base.Extension.ByteArray
 public import Base.Collections.ByteSlice
+public meta import Base.Collections.ByteSlice
 
 inductive SearchDirection where
   | forward
@@ -20,9 +21,21 @@ inductive Address where
   | search (dir : SearchDirection) (re : ByteArray)
   | offset (base : Address) (n : Int)
   | marked (mark : UInt8)
-  deriving Repr
 
 namespace Address
+
+protected def repr : Address → String
+  | implied => "implied"
+  | current => "."
+  | last => "$"
+  | absolute n => s!"{n}"
+  | search .forward re => s!"/{_root_.repr re}/"
+  | search .backward re => s!"?{_root_.repr re}?"
+  | offset base n => if n < 0 then s!"{base.repr}{n}" else s!"{base.repr}+{n}"
+  | marked mark => s!"'{Char.ofUInt8 mark}"
+
+instance : Repr Address where
+  reprPrec addr _prec := addr.repr
 
 public inductive ParseError where
   | invalidMark (mark : UInt8)
@@ -97,7 +110,14 @@ def Separator.parse (c : UInt8) : Option Address.Separator :=
 inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
-  deriving Repr
+
+protected def Chain.repr : Chain → String
+  | .address addr => addr.repr
+  | .chained addr .comma rest => s!"{addr.repr}, {rest.repr}"
+  | .chained addr .semicolon rest => s!"{addr.repr}; {rest.repr}"
+
+instance : Repr Chain where
+  reprPrec chain _prec := s!"[{chain.repr}]"
 
 def Chain.length (chain : Chain) : Nat :=
   if let .address .implied := chain then 0 else go chain
