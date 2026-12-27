@@ -154,12 +154,12 @@ theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).siz
   show a - min start a = a - start
   match le_total a start with
   | Or.inl h =>
-    have h' : (min start a) = a := sorry
+    have h' : (min start a) = a := min_eq_right h
     rw [h']
     rw [My.Nat.sub_eq_zero_of_le h]
     exact My.Nat.sub_self a
   | Or.inr h =>
-    have h' : (min start a) = start := sorry
+    have h' : (min start a) = start := min_eq_left h
     rw [h']
 
 -- COWARD toByteArray_slice

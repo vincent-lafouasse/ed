@@ -153,4 +153,17 @@ theorem min_le_of_le {c : α} (h : b ≤ c) : min a b ≤ c := by
     rw [ite_eq_right hab]
     exact h
 
+theorem min_eq_left (h : a ≤ b) : min a b = a := by
+  rw [min_def]
+  exact ite_eq_left h
+
+-- COWARD duplicates min_eq_left, should follow from min_comm
+theorem min_eq_right (h : b ≤ a) : min a b = b := by
+  rw [min_def]
+  if hab : a ≤ b then
+    rw [ite_eq_left hab]
+    exact le_antisymm hab h
+  else
+    exact ite_eq_right hab
+
 end LinearOrder
