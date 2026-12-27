@@ -33,7 +33,6 @@ def asciiDigitToInt (ascii : UInt8) : Option Nat :=
   ascii ∈ (zero...=nine)
     |> Bool.thenSome (ascii - zero).toNat
 
--- XXX is this really partial
 -- COWARD parseInteger
 partial def parseInteger (s : My.ByteSlice) : Option (Nat × My.ByteSlice) := do
   let c ← s.front?
@@ -61,7 +60,6 @@ def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :
     then (.absolute i, s)
     else (.implied, s)
 
--- XXX is this really partial
 -- COWARD Address.parse
 partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) := do
   let (base, s) ← parseBase s
