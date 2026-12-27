@@ -226,8 +226,6 @@ instance [Monad m] : ForIn m ByteSlice UInt8 where
 
 -- COWARD findIdx?
 
--- COWARD takeWhile
-
 -- COWARD dropWhile
 
 -- a BackwardPattern could replace the predicate someday
