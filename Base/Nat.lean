@@ -146,11 +146,13 @@ theorem lt_of_succ_lt {a b : Nat} (h : a + 1 < b) : a < b :=
   have h : a + 1 < b + 1 := lt_succ_of_lt h
   lt_of_succ_lt_succ h
 
+-- COWARD OrderBot
 theorem zero_le (n : Nat) : 0 ≤ n := by
   induction n with
   | zero => exact le_refl 0
   | succ n ih => exact le_trans ih (le_succ n)
 
+-- COWARD OrderBot
 theorem eq_zero_of_le_zero {n : Nat} (h : n ≤ 0) : n = 0 :=
   le_antisymm h (zero_le n)
 
@@ -239,22 +241,27 @@ theorem zero_lt_succ (a : Nat) : 0 < a + 1 := by
   show 1 ≤ a + 1
   exact le_add_left 1 a
 
+-- COWARD OrderBot
 theorem zero_lt_of_ne_zero {a : Nat} (h : a ≠ 0) : 0 < a :=
   match a with
   | 0 => by contradiction
   | n + 1 => zero_lt_succ n
 
+-- COWARD OrderBot
 theorem ne_zero_of_zero_lt {a : Nat} (h : 0 < a) : a ≠ 0 := by
   intro hz
   cases a <;> contradiction
 
+-- COWARD OrderBot
 theorem ne_zero_iff_zero_lt {a : Nat} : a ≠ 0 ↔ 0 < a :=
   Iff.intro zero_lt_of_ne_zero ne_zero_of_zero_lt
 
+-- COWARD OrderBot
 theorem zero_lt_of_lt {a b : Nat} (h : a < b) : 0 < b := by
   show 0 + 1 ≤ b
   exact le_trans (zero_lt_succ a) h
 
+-- COWARD OrderBot
 theorem ne_zero_of_lt {a b : Nat} (h : a < b) : b ≠ 0 :=
   ne_zero_of_zero_lt (zero_lt_of_lt h)
 
@@ -412,12 +419,15 @@ theorem lt_sub_iff_add_lt {a b k : Nat} : a < b - k ↔ k + a < b :=
 
 -- min and max ------------------------------------------
 
+-- COWARD LinearOrder
 theorem le_min_iff {a b c : Nat} : c ≤ min a b ↔ c ≤ a ∧ c ≤ b :=
   sorry
 
+-- COWARD LinearOrder
 theorem max_le_iff {a b c : Nat} : max a b ≤ c ↔ a ≤ c ∧ b ≤ c :=
   sorry
 
+-- COWARD LinearOrder
 theorem min_lt_of_lt {a b : Nat} (h : a < b) : min a b < b := by
   show ite (a ≤ b) a b < b -- alternatively, rw [Nat.min_def] but showing's more explicit
   rw [ite_eq_left (le_of_lt h)]
