@@ -239,6 +239,14 @@ partial def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   -- termination_by s.size
   -- decreasing_by sorry
 
+-- COWARD takeWhile
+partial def takeWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
+  s.take (len s 0)
+where len s len_so_far :=
+  match s.front? with
+  | .some b => if pred b then len s.popFront len_so_far.succ else len_so_far
+  | .none => len_so_far
+
 -- COWARD coTraverse
 
 -- COWARD startsWith
