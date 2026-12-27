@@ -7,6 +7,10 @@ public import Base.Order
 def ByteArray.ofStringIfAscii? (str : String) : Option ByteArray :=
   if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
 
+-- icky allocation but i really can't be bothered
+instance : Repr ByteArray where
+  reprPrec b _prec := repr b.toList
+
 -- COWARD LinearOrder
 /--
 Adapts core's lexicographic order on `ByteArray` to `LinearOrder`, so that the theorems of
