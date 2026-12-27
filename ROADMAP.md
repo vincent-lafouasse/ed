@@ -165,6 +165,8 @@ Outside the standard, in no particular order.
 - a startup file for interactive sessions
 - line editing and history
 - output limited to 100 baud
+- a guard that stops the build if `main` depends on `sorry`; `#print axioms` misses the bodies of
+  `partial` functions, and `import Main` finds the one from `lean-fmt`
 
 And maybe, below everything else:
 
