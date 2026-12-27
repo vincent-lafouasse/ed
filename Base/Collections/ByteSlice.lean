@@ -237,6 +237,10 @@ def takeWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   let n := s.findIdx? (Combinator.not pred) |>.getD s.size
   s.take n
 
+#guard (digits.takeWhile (· ≤ 10)).toByteArray == ⟨#[0, 1, 2, 3, 4, 5]⟩
+#guard (digits.takeWhile (· == 0)).toByteArray == ⟨#[0]⟩
+#guard (digits.takeWhile (· == 67)).toByteArray == ⟨#[]⟩
+
 -- COWARD dropWhile
 
 -- a BackwardPattern could replace the predicate someday
