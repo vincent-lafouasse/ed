@@ -82,6 +82,31 @@ def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice 
     lawful_stop,
   }
 
+private def digits : ByteSlice :=
+  ofByteArray ⟨#[0, 1, 2, 3, 4, 5]⟩
+
+#guard digits.slice.toByteArray == ⟨#[0, 1, 2, 3, 4, 5]⟩
+#guard (digits.slice (start := 2)).toByteArray == ⟨#[2, 3, 4, 5]⟩
+#guard (digits.slice (stop := 2)).toByteArray == ⟨#[0, 1]⟩
+#guard (digits.slice 2 5).toByteArray == ⟨#[2, 3, 4]⟩
+#guard (digits.slice 2 3).toByteArray == ⟨#[2]⟩
+#guard (digits.slice 2 2).toByteArray == ⟨#[]⟩
+#guard (digits.slice 2 100).toByteArray == ⟨#[2, 3, 4, 5]⟩
+#guard (digits.slice 6 100).toByteArray == ⟨#[]⟩
+#guard (digits.slice 50 100).toByteArray == ⟨#[]⟩
+#guard (digits.slice 4 2).toByteArray == ⟨#[]⟩
+#guard (empty.slice 1 2).toByteArray == ⟨#[]⟩
+
+#guard ((digits.slice 1 5).slice 1 3).toByteArray == ⟨#[2, 3]⟩
+#guard ((digits.slice 1 5).slice (start := 1)).toByteArray == ⟨#[2, 3, 4]⟩
+#guard ((digits.slice 1 5).slice 0 100).toByteArray == ⟨#[1, 2, 3, 4]⟩
+#guard ((digits.slice 1 5).slice 4 100).toByteArray == ⟨#[]⟩
+#guard ((digits.slice 1 5).slice 3 1).toByteArray == ⟨#[]⟩
+
+#guard (digits.slice 2 5).size == 3
+#guard (digits.slice 2 100).size == 4
+#guard (digits.slice 4 2).size == 0
+
 -- COWARD take
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
   sorry
