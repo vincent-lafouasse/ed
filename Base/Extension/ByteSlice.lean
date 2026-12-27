@@ -62,6 +62,3 @@ public instance : Coe ByteArray ByteSlice where
   coe := ByteArray.toByteSlice
 
 end ByteSlice
-
-public def ByteArray.ofStringIfAscii? (str : String) : Option ByteArray :=
-  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none

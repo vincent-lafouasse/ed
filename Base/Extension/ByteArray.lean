@@ -2,14 +2,16 @@ module
 
 public import Base.Order
 
-/-!
+@[expose] public section
+
+def ByteArray.ofStringIfAscii? (str : String) : Option ByteArray :=
+  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
+
+-- COWARD LinearOrder
+/--
 Adapts core's lexicographic order on `ByteArray` to `LinearOrder`, so that the theorems of
 `Base.Order` apply to it.
 -/
-
-@[expose] public section
-
--- COWARD LinearOrder
 instance : LinearOrder ByteArray where
   le_refl := sorry
   le_trans := sorry
