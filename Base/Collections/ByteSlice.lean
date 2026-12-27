@@ -49,7 +49,9 @@ theorem stop_eq_start_add_size (s : ByteSlice) : s.stop = s.start + s.size := by
 
 -- COWARD GetElem
 instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
-  getElem s i h := sorry
+  getElem s i h :=
+    have in_bounds : s.start + i < s.inner.size := sorry
+    s.inner[s.start + i]'in_bounds
 
 -- repeats the instance core derives from `GetElem`
 -- COWARD GetElem?
