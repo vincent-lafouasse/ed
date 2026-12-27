@@ -4,6 +4,7 @@ import Base.Extension.Ascii
 import Base.Extension.Bool
 import Base.Extension.Option
 import Base.Extension.String
+import Base.Combinator
 public import Base.Extension.ByteArray
 public import Base.Collections.ByteSlice
 public meta import Base.Collections.ByteSlice
@@ -277,8 +278,9 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, on_command) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let (kind, on_suffix) ← Kind.parse on_command
-  unless on_suffix.isEmpty do throw (.unimplemented kind)
+  let command_str := on_command.takeWhile (Combinator.not UInt8.isWhitespace)
+  let (kind, command_rest) ← Kind.parse command_str
+  unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
   pure { kind, addrs }
 
 def Command.Raw.resolve (_context : Address.Context) (raw : Raw) : Except Error Command := do
