@@ -11,8 +11,12 @@ nothing can be proved about them from another module.
 
 namespace My
 
--- COWARD ByteSlice
 structure ByteSlice where
+  inner : ByteArray
+  start : Nat
+  stop : Nat
+  lawful_stop : stop ≤ inner.size
+  lawful_start : start ≤ stop
 
 namespace ByteSlice
 
