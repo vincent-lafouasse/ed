@@ -153,9 +153,9 @@ partial def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   | .last => some ctx.lastLine
   | .implied => none
   | .absolute n => some n
-  | .search _dir _re => some 0 -- dummy
-  | .offset _base _n => some 0 -- dummy
-  | .marked _mark => some 0 -- dummy
+  | .search _dir _re => some 0 -- XXX dummy
+  | .offset _base _n => some 0 -- XXX dummy
+  | .marked _mark => some 0 -- XXX dummy
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
