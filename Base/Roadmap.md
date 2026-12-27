@@ -75,6 +75,7 @@
   - [ ] min?
   - [ ] popMin
   - [ ] theorem: insert and popMin keep the heap ordered
+  - [ ] theorem: insert and popMin neither lose nor invent elements
   - [ ] theorem: min? is below every element
 - [ ] HashMap
   - [ ] find?
@@ -85,6 +86,10 @@
 - [ ] String
   - [ ] foldl
   - theorems: none needed
+- [ ] UnionFind
+  - [ ] find
+  - [ ] union
+  - [ ] theorem: find gives the same answer for two elements exactly when they were joined
 
 ## if i'm ever bored
 
