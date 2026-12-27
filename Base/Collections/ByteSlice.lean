@@ -59,7 +59,6 @@ instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
 def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
--- COWARD slice
 def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice :=
   let clamped_stop := min stop s.size
   let clamped_start := min start clamped_stop
