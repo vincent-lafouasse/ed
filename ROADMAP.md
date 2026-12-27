@@ -167,6 +167,9 @@ Outside the standard, in no particular order.
 - output limited to 100 baud
 - a guard that stops the build if `main` depends on `sorry`; `#print axioms` misses the bodies of
   `partial` functions, and `import Main` finds the one from `lean-fmt`
+- tests that track allocations: a count that doesn't grow with the input (`IO.getNumHeartbeats`,
+  small allocations only), and buffers that are reused (`ptrAddrUnsafe`); compiled code only, on
+  input Lean can't compute in advance
 
 And maybe, below everything else:
 
