@@ -225,6 +225,12 @@ instance [Monad m] : ForIn m ByteSlice UInt8 where
 -- COWARD find?
 
 -- COWARD findIdx?
+partial def findIdx? (pred : UInt8 → Bool) (s : ByteSlice) : Option Nat :=
+  go s 0
+where go s acc :=
+  match s.front? with
+  | .some b => if pred b then .some acc else go s.popFront acc.succ
+  | .none => .none
 
 -- COWARD dropWhile
 
