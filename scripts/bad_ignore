@@ -1,7 +1,7 @@
 [toUInt8] Base/Extension/Ascii.lean UInt8.toUpper: Char.toUInt8 ∘ Char.toUpper ∘ Char.ofUInt8
 [fromUTF8Lossy] Ed/Repl.lean Repl.run: IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
 [.read 1] Ed/Repl.lean Input.readlineBytes: let byteSingleton ← stream.read 1
-[ - ] Ed/Command.lean asciiDigitToInt: |> Bool.thenSome (ascii - zero).toNat
+[ - ] Ed/Command.lean asciiDigitToNat: |> Bool.thenSome (ascii - zero).toNat
 [ - ] Base/Algorithm/Array.lean foldl: termination_by xs.size - i
 [ - ] Base/Algorithm/Array.lean foldl: show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
 [ - ] Base/Algorithm/Array.lean find?: termination_by xs.size - i

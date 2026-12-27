@@ -44,7 +44,7 @@ public inductive ParseError where
   | unimplementedSearch
   deriving Inhabited, Repr
 
-def asciiDigitToInt (c : UInt8) : Option Nat :=
+def asciiDigitToNat (c : UInt8) : Option Nat :=
   c.isDigit.thenSome (c - '0'.toUInt8).toNat
 
 -- COWARD parseInteger
@@ -57,7 +57,7 @@ where go (s : My.ByteSlice) (acc : Nat) :=
   match s.front? with
   | none => (s, .some acc)
   | some c =>
-    if let some i := asciiDigitToInt c
+    if let some i := asciiDigitToNat c
     then go s.popFront (10 * acc + i)
     else (s, .some acc)
 
