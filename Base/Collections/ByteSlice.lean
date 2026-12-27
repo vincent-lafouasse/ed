@@ -138,6 +138,16 @@ theorem slice_start_def (start stop : Nat) (s : ByteSlice) :
     (s.slice start stop).start = s.start + min start (min stop s.size) :=
   rfl
 
+theorem step (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size =
+    min start (min stop s.size) - min stop s.size := by
+  show (s.slice start stop).stop - (s.slice start stop).start = min start (min stop s.size) - min stop s.size
+  rw [slice_stop_def start stop s]
+  rw [slice_start_def start stop s]
+  let a := min stop s.size
+  show (s.start + a) - (s.start + min start a) = min start a - a
+  rw [My.Nat.add_sub_add_left a s.start (min start a)]
+  sorry
+
 -- COWARD size_slice
 theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start :=
   sorry
