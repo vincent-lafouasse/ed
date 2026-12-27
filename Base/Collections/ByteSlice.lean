@@ -152,12 +152,13 @@ theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).siz
   rw [step start stop s]
   let a := min stop s.size
   show a - min start a = a - start
-  if h : a ≤ start then
+  match le_total a start with
+  | Or.inl h =>
     have h' : (min start a) = a := sorry
     rw [h']
     rw [My.Nat.sub_eq_zero_of_le h]
     exact My.Nat.sub_self a
-  else
+  | Or.inr h =>
     have h' : (min start a) = start := sorry
     rw [h']
 
