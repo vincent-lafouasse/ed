@@ -41,8 +41,11 @@ def toByteArray (s : ByteSlice) : ByteArray :=
 def size (s : ByteSlice) : Nat :=
   s.stop - s.start
 
-theorem stop_eq_start_add_size (s : ByteSlice) : s.stop = s.start + s.size :=
-  sorry
+theorem stop_eq_start_add_size (s : ByteSlice) : s.stop = s.start + s.size := by
+  rw [size]
+  apply Eq.symm
+  apply My.Nat.add_sub_of_le
+  exact s.lawful_start
 
 -- COWARD GetElem
 instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
