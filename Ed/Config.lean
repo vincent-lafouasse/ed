@@ -18,25 +18,17 @@ public instance : ToString Config.ParseError where
 def Config.parsePositional (args : List String) (cfg : Config) : Config :=
   args.foldl (λ cfg (str : String) => { cfg with file := str }) cfg
 
-def List.uncons? (l : List α) : Option (α × List α) :=
-  match l with
-  | val :: tail => pure (val, tail)
-  | [] => none
-
--- XXX leverage pattern matching to elide uncons and prove termination
--- COWARD Config.parse
-public partial def Config.parse (args : List String) : Except ParseError Config :=
+public def Config.parse (args : List String) : Except ParseError Config :=
   go args {}
 where go (args : List String) (cfg : Config) : Except ParseError Config := do
-  let some (arg, args) := args.uncons? | return cfg
-  match arg with
-  | "-s" => go args { cfg with silent := true }
-  | "-p" =>
-    if let some (prompt, rest) := args.uncons? then
-      go rest { cfg with prompt }
+  match args with
+  | "-s" :: rest => go rest { cfg with silent := true }
+  | "-p" :: prompt :: rest => go rest { cfg with prompt }
+  | "-p" :: [] => throw .expectedPrompt
+  | "--" :: rest => return parsePositional rest cfg
+  | arg :: rest =>
+    if let some '-' := arg.front? then
+      throw (.unrecognisedOption arg)
     else
-      throw .expectedPrompt
-  | "--" => pure <| parsePositional args cfg
-  | _ =>
-    if let some '-' := arg.front? then throw (.unrecognisedOption arg)
-    go args { cfg with file := arg }
+      go rest { cfg with file := arg }
+  | [] => return cfg
