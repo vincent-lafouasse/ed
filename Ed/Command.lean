@@ -276,9 +276,9 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
     |>.okOr (.unknownCommand input.toByteArray)
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
-  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let (kind, rest) ← Kind.parse input
-  unless rest.isEmpty do throw (.unimplemented kind)
+  let (addrs, on_command) ← Address.Chain.parse input |>.mapError .ofAddrError
+  let (kind, on_suffix) ← Kind.parse on_command
+  unless on_suffix.isEmpty do throw (.unimplemented kind)
   pure { kind, addrs }
 
 def Command.Raw.resolve (_context : Address.Context) (raw : Raw) : Except Error Command := do
