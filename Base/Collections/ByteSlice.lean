@@ -130,6 +130,22 @@ def back? (s : ByteSlice) : Option UInt8 :=
   else
     none
 
+-- COWARD front?_eq_getElem?
+theorem front?_eq_getElem? (s : ByteSlice) : s.front? = s[0]? :=
+  sorry
+
+-- COWARD front?_isSome
+theorem front?_isSome (s : ByteSlice) : s.front?.isSome ↔ s.size ≠ 0 :=
+  sorry
+
+-- COWARD back?_eq_getElem?
+theorem back?_eq_getElem? (s : ByteSlice) : s.back? = s[s.size - 1]? :=
+  sorry
+
+-- COWARD back?_isSome
+theorem back?_isSome (s : ByteSlice) : s.back?.isSome ↔ s.size ≠ 0 :=
+  sorry
+
 theorem slice_stop_def (start stop : Nat) (s : ByteSlice) :
     (s.slice start stop).stop = s.start + min stop s.size :=
   rfl
@@ -176,6 +192,10 @@ theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.size :=
 
 -- COWARD size_drop
 theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
+  sorry
+
+-- COWARD size_pop_lt
+theorem size_pop_lt (s : ByteSlice) (h : s.size ≠ 0) : s.pop.size < s.size :=
   sorry
 
 -- COWARD foldl
