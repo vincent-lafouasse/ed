@@ -44,11 +44,8 @@ public inductive ParseError where
   | unimplementedSearch
   deriving Inhabited, Repr
 
-def asciiDigitToInt (ascii : UInt8) : Option Nat :=
-  let zero := '0'.toUInt8
-  let nine := '9'.toUInt8
-  ascii ∈ (zero...=nine)
-    |> Bool.thenSome (ascii - zero).toNat
+def asciiDigitToInt (c : UInt8) : Option Nat :=
+  c.isDigit.thenSome (c - '0'.toUInt8).toNat
 
 -- COWARD parseInteger
 partial def parseInteger (s : My.ByteSlice) : Option (Nat × My.ByteSlice) := do
