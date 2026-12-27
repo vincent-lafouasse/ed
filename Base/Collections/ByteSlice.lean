@@ -38,6 +38,10 @@ def toByteArray (s : ByteSlice) : ByteArray :=
 def size (s : ByteSlice) : Nat :=
   s.stop - s.start
 
+-- COWARD GetElem
+instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
+  getElem s i h := sorry
+
 -- COWARD slice
 def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice := sorry
 
@@ -107,9 +111,31 @@ instance instOrdByteSlice : Ord ByteSlice where
 
 instance : BEq ByteSlice := Ord.toBEq instOrdByteSlice
 
+-- COWARD EquivBEq
+instance : EquivBEq ByteSlice where
+  symm := sorry
+  trans := sorry
+  rfl := sorry
+
 instance : LE ByteSlice := Ord.toLE instOrdByteSlice
 
 instance : LT ByteSlice := Ord.toLT instOrdByteSlice
+
+-- COWARD Repr
+instance : Repr ByteSlice where
+  reprPrec := sorry
+
+-- COWARD s[a...b]
+instance : Std.Rco.Sliceable ByteSlice Nat ByteSlice where
+  mkSlice := sorry
+
+-- COWARD s[a...*]
+instance : Std.Rci.Sliceable ByteSlice Nat ByteSlice where
+  mkSlice := sorry
+
+-- COWARD s[*...b]
+instance : Std.Rio.Sliceable ByteSlice Nat ByteSlice where
+  mkSlice := sorry
 
 end ByteSlice
 
