@@ -93,6 +93,29 @@ def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
 
 -- COWARD coTraverse
 
+-- COWARD Inhabited
+instance : Inhabited ByteSlice where
+  default := sorry
+
+-- COWARD EmptyCollection
+instance : EmptyCollection ByteSlice where
+  emptyCollection := sorry
+
+-- COWARD Ord
+instance instOrdByteSlice : Ord ByteSlice where
+  compare := sorry
+
+instance : BEq ByteSlice := Ord.toBEq instOrdByteSlice
+
+-- COWARD LawfulBEq
+instance : LawfulBEq ByteSlice where
+  rfl := sorry
+  eq_of_beq := sorry
+
+instance : LE ByteSlice := Ord.toLE instOrdByteSlice
+
+instance : LT ByteSlice := Ord.toLT instOrdByteSlice
+
 end ByteSlice
 
 end My
