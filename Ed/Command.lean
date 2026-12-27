@@ -4,6 +4,7 @@ import Base.Extension.Ascii
 import Base.Extension.Bool
 import Base.Extension.Option
 import Base.Extension.String
+public import Base.Extension.ByteArray
 public import Base.Collections.ByteSlice
 
 inductive SearchDirection where
@@ -19,6 +20,7 @@ inductive Address where
   | search (dir : SearchDirection) (re : ByteArray)
   | offset (base : Address) (n : Int)
   | marked (mark : UInt8)
+  deriving Repr
 
 namespace Address
 
@@ -95,6 +97,7 @@ def Separator.parse (c : UInt8) : Option Address.Separator :=
 inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
+  deriving Repr
 
 def Chain.length (chain : Chain) : Nat :=
   if let .address .implied := chain then 0 else go chain
@@ -164,6 +167,7 @@ structure Command.Raw where
   addrs : Address.Chain
   argument : ByteArray := ByteArray.empty
   suffix : Option Suffix := none
+  deriving Repr
 
 public inductive Command where
   | append (line : Nat) (suffix : Option Command.Suffix)
@@ -208,6 +212,7 @@ public inductive Command.Error
   | invalidArgument (argument : ByteArray)
   | destinationInsideRange (line : Nat)
   | unimplemented (kind : Kind)
+  deriving Repr
 
 def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   match c <&> Char.ofUInt8 with

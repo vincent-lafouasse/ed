@@ -9,7 +9,10 @@ def ByteArray.ofStringIfAscii? (str : String) : Option ByteArray :=
 
 -- icky allocation but i really can't be bothered
 instance : Repr ByteArray where
-  reprPrec b _prec := repr b.toList
+  reprPrec b _prec :=
+    match String.fromUTF8? b with
+    | some text => repr text
+    | none => repr b.toList
 
 -- COWARD LinearOrder
 /--
