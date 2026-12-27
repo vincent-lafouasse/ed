@@ -29,6 +29,9 @@ def ofByteArray (bytes : ByteArray) : ByteSlice where
   lawful_stop := le_refl bytes.size
   lawful_start := My.Nat.zero_le bytes.size
 
+def empty : ByteSlice :=
+  ofByteArray ByteArray.empty
+
 instance : Coe ByteArray ByteSlice where
   coe := ofByteArray
 
@@ -127,13 +130,11 @@ def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
 
 -- COWARD toList
 
--- COWARD Inhabited
 instance : Inhabited ByteSlice where
-  default := sorry
+  default := empty
 
--- COWARD EmptyCollection
 instance : EmptyCollection ByteSlice where
-  emptyCollection := sorry
+  emptyCollection := empty
 
 -- COWARD Ord
 instance instOrdByteSlice : Ord ByteSlice where
