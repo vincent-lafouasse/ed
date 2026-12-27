@@ -65,6 +65,11 @@ def back? (s : ByteSlice) : Option UInt8 :=
 theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start :=
   sorry
 
+-- COWARD toByteArray_slice
+theorem toByteArray_slice (start stop : Nat) (s : ByteSlice) :
+    (s.slice start stop).toByteArray = s.toByteArray.extract start stop :=
+  sorry
+
 -- COWARD size_take
 theorem size_take (n : Nat) (s : ByteSlice) : (s.take n).size = min n s.size :=
   sorry
