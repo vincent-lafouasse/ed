@@ -398,6 +398,9 @@ theorem sub_left_anti (k : Nat) : Antitone (k - ·) :=
 theorem lt_sub_of_add_lt {a b k : Nat} (h : k + a < b) : a < b - k :=
   sorry
 
+theorem sub_eq_iff_eq_add {a b c : Nat} (h : b ≤ a) : a - b = c ↔ a = c + b :=
+  sorry
+
 theorem sub_le_iff_le_add {a b k : Nat} : a - k ≤ b ↔ a ≤ b + k :=
   sorry
 
