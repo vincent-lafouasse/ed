@@ -3,6 +3,10 @@ version = "0.1.0"
 defaultTargets = ["ed", "ed-core", "base"]
 testDriver = "tests"
 
+[leanOptions]
+linter.missingDocs = false
+warn.sorry = false
+
 [[lean_exe]]
 name = "ed"
 root = "Main"
