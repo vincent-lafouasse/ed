@@ -130,17 +130,13 @@ def back? (s : ByteSlice) : Option UInt8 :=
   else
     none
 
-def slice_stop (stop : Nat) (s : ByteSlice) : Nat :=
-  min stop s.size
+theorem slice_stop_def (start stop : Nat) (s : ByteSlice) :
+    (s.slice start stop).stop = s.start + min stop s.size :=
+  rfl
 
-theorem slice_stop_def (start stop : Nat) (s : ByteSlice) : (s.slice start stop).stop = s.slice_stop stop :=
-  sorry
-
-def slice_start (start stop : Nat) (s : ByteSlice) : Nat :=
-  min start (s.slice_stop stop)
-
-theorem slice_start_def (start stop : Nat) (s : ByteSlice) : (s.slice start stop).stop = s.slice_start start stop :=
-  sorry
+theorem slice_start_def (start stop : Nat) (s : ByteSlice) :
+    (s.slice start stop).start = s.start + min start (min stop s.size) :=
+  rfl
 
 -- COWARD size_slice
 theorem size_slice (start stop : Nat) (s : ByteSlice) : (s.slice start stop).size = (min stop s.size) - start :=
