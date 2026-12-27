@@ -60,7 +60,12 @@ def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
 -- COWARD slice
-def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice := sorry
+def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice where
+  inner := s.inner
+  start := sorry
+  stop := sorry
+  lawful_start := sorry
+  lawful_stop := sorry
 
 -- COWARD take
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
