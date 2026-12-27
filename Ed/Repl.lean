@@ -12,13 +12,14 @@ def BytesOrEof.get? (self : BytesOrEof) : Option My.ByteSlice :=
   | .bytes bs => bs
   | .eof => none
 
-partial def Input.readlineBytes (stream : IO.FS.Stream) : IO ByteArray :=
+partial def Input.readlineBytes (stream : IO.FS.Stream) : IO BytesOrEof :=
   go ∅ stream
-where go (acc : ByteArray) (stream : IO.FS.Stream) : IO ByteArray := do
+where go (acc : ByteArray) (stream : IO.FS.Stream) : IO BytesOrEof := do
   let byteSingleton ← stream.read 1
   let acc := acc.append byteSingleton
   match byteSingleton[0]?.map Char.ofUInt8 with
-  | some '\n' | none => pure acc
+  | some '\n' => pure (.bytes acc)
+  | none => pure .eof
   | some _ => go acc stream
 
 def Repl.readline : IO BytesOrEof := do
