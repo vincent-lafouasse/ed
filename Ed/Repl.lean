@@ -12,6 +12,11 @@ def BytesOrEof.get? (self : BytesOrEof) : Option My.ByteSlice :=
   | .bytes bs => bs
   | .eof => none
 
+def BytesOrEof.map (self : BytesOrEof) (f : My.ByteSlice → My.ByteSlice) : BytesOrEof  :=
+  match self with
+  | .bytes bs => .bytes (f bs)
+  | .eof => .eof
+
 partial def Input.readlineBytes (stream : IO.FS.Stream) : IO BytesOrEof :=
   go ∅ stream
 where go (acc : ByteArray) (stream : IO.FS.Stream) : IO BytesOrEof := do
