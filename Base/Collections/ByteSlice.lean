@@ -1,5 +1,7 @@
 module
 
+public import Base.Nat
+
 /-!
 A view into a `ByteArray`.
 
@@ -20,9 +22,12 @@ structure ByteSlice where
 
 namespace ByteSlice
 
--- COWARD ofByteArray
-def ofByteArray (bytes : ByteArray) : ByteSlice :=
-  sorry
+def ofByteArray (bytes : ByteArray) : ByteSlice where
+  inner := bytes
+  start := 0
+  stop := bytes.size
+  lawful_stop := le_refl bytes.size
+  lawful_start := My.Nat.zero_le bytes.size
 
 instance : Coe ByteArray ByteSlice where
   coe := ofByteArray
