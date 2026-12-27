@@ -42,6 +42,8 @@ def size (s : ByteSlice) : Nat :=
 instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
   getElem s i h := sorry
 
+-- COWARD isEmpty
+
 -- COWARD slice
 def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice := sorry
 
@@ -56,6 +58,8 @@ def drop (n : Nat) (s : ByteSlice) : ByteSlice :=
 -- COWARD popFront
 def popFront (s : ByteSlice) : ByteSlice :=
   sorry
+
+-- COWARD pop
 
 -- COWARD front?
 def front? (s : ByteSlice) : Option UInt8 :=
@@ -84,9 +88,21 @@ theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
 
 -- COWARD foldl
 
+-- COWARD foldr
+
 -- COWARD any
 
+-- COWARD all
+
+-- COWARD contains
+
+-- COWARD count
+
 -- COWARD find?
+
+-- COWARD findIdx?
+
+-- COWARD takeWhile
 
 -- COWARD dropWhile
 
@@ -96,6 +112,20 @@ def dropEndWhile (pred : UInt8 → Bool) (s : ByteSlice) : ByteSlice :=
   sorry
 
 -- COWARD coTraverse
+
+-- COWARD startsWith
+
+-- COWARD endsWith
+
+-- COWARD split
+
+-- COWARD map
+
+-- COWARD filter
+
+-- COWARD reverse
+
+-- COWARD toList
 
 -- COWARD Inhabited
 instance : Inhabited ByteSlice where
@@ -120,6 +150,12 @@ instance : EquivBEq ByteSlice where
 instance : LE ByteSlice := Ord.toLE instOrdByteSlice
 
 instance : LT ByteSlice := Ord.toLT instOrdByteSlice
+
+-- COWARD Preorder
+instance : Preorder ByteSlice where
+  le_refl := sorry
+  le_trans := sorry
+  lt_iff_le_not_ge := sorry
 
 -- COWARD Repr
 instance : Repr ByteSlice where
