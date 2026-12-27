@@ -28,6 +28,7 @@ class Check:
     # lines containing any of these are fine. file paths work too
     exceptions: tuple[str, ...] = ()
     is_regex: bool = False
+    skips_theorems: bool = False
 
     @property
     def regex(self) -> re.Pattern[str]:
@@ -73,7 +74,13 @@ CHECKS = [
     Check("warn", "writeBinFile", EMPTIES),
     Check("info", ".stop", UNDERLYING, ("Base/Collections/ByteSlice.lean", ".start == s.stop")),
     Check("info", ".start", UNDERLYING, ("Base/Collections/ByteSlice.lean", ".start == s.stop")),
-    Check("info", " - ", "Nat stops at 0, UInt8 wraps", ("Base/Nat.lean", "theorem ")),
+    Check(
+        "info",
+        " - ",
+        "Nat stops at 0, UInt8 wraps",
+        ("Base/Nat.lean",),
+        skips_theorems=True,
+    ),
     Check("info", "partial def", "nobody checked that this terminates"),
     Check("info", "XXX", "marked for rewrite"),
     Check("info", "COWARD", "prove this you coward"),
@@ -91,6 +98,7 @@ class Line:
     file: Path
     number: int
     text: str
+    kind: str
     declaration: str
 
     def __str__(self) -> str:
@@ -109,28 +117,28 @@ DECLARATION = re.compile(
 CONTINUATION = re.compile(r"where|termination_by|decreasing_by|[|)]")
 
 
-def declared(text: str) -> str | None:
+def declared(text: str) -> tuple[str, str] | None:
     found = DECLARATION.match(ATTRIBUTE.sub("", text))
-    return found and (found[2] or found[1])
+    return found and (found[1], found[2] or found[1])
 
 
 def read_lines(file: Path) -> list[Line]:
     lines = []
-    declaration = "-"
+    kind = declaration = "-"
     # unindented lines that are not declarations belong to the next one
     pending: list[Line] = []
     for number, text in enumerate(file.read_text(encoding="utf-8").split("\n"), start=1):
         if not text.strip():
             continue
-        line = Line(file, number, text, declaration)
+        line = Line(file, number, text, kind, declaration)
         lines.append(line)
-        if name := declared(text):
-            declaration = line.declaration = name
+        if found := declared(text):
+            kind, declaration = line.kind, line.declaration = found
             for waiting in pending:
-                waiting.declaration = name
+                waiting.kind, waiting.declaration = found
             pending = []
         elif pending or not (text.startswith(" ") or CONTINUATION.match(text)):
-            line.declaration = "-"
+            line.kind = line.declaration = "-"
             pending.append(line)
     return lines
 
@@ -178,6 +186,8 @@ def main() -> int:
             if not check.regex.search(line.text):
                 continue
             if any(exception in str(line) for exception in check.exceptions):
+                continue
+            if check.skips_theorems and line.kind == "theorem":
                 continue
             key = line.key(check)
             raised[key] += 1
