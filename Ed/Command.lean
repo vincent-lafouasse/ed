@@ -209,6 +209,41 @@ public inductive Command.Error
   | destinationInsideRange (line : Nat)
   | unimplemented (kind : Kind)
 
+def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
+  match c <&> Char.ofUInt8 with
+  | none => .some null
+  | some 'a' => .some .append
+  | some 'c' => .some .change
+  | some 'd' => .some .delete
+  | some 'e' => .some .edit
+  | some 'E' => .some .forceEdit
+  | some 'f' => .some .filename
+  | some 'g' => .some .global
+  | some 'G' => .some .interactiveGlobal
+  | some 'h' => .some .help
+  | some 'H' => .some .helpMode
+  | some 'i' => .some .insert
+  | some 'j' => .some .join
+  | some 'k' => .some .mark
+  | some 'l' => .some .list
+  | some 'm' => .some .move
+  | some 'n' => .some .number
+  | some 'p' => .some .print
+  | some 'P' => .some .promptMode
+  | some 'q' => .some .quit
+  | some 'Q' => .some .forceQuit
+  | some 'r' => .some .read
+  | some 's' => .some .substitute
+  | some 't' => .some .copy
+  | some 'u' => .some .undo
+  | some 'v' => .some .globalNonMatched
+  | some 'V' => .some .interactiveGlobalNonMatched
+  | some 'w' => .some .write
+  | some 'z' => .some .scroll
+  | some '=' => .some .lineNumber
+  | some '!' => .some .shell
+  | _ => none
+
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   -- XXX duplication. just map after
   match input.front? <&> Char.ofUInt8 with
