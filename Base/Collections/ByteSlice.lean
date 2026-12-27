@@ -71,16 +71,19 @@ def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice 
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
   sorry
 
+-- needed by `ed`
 -- COWARD drop
 def drop (n : Nat) (s : ByteSlice) : ByteSlice :=
   sorry
 
+-- needed by `ed`
 -- COWARD popFront
 def popFront (s : ByteSlice) : ByteSlice :=
   sorry
 
 -- COWARD pop
 
+-- needed by `ed`
 -- COWARD front?
 def front? (s : ByteSlice) : Option UInt8 :=
   sorry
