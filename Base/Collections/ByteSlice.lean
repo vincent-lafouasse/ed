@@ -53,7 +53,7 @@ instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
     have h : s.start + i < s.stop := by
       rw [stop_eq_start_add_size]
       exact My.Nat.add_left_strictMono s.start h
-    -- COWARD prove lt_of_lt_of_le (and lt_of_le_of_lt) yourself
+    -- COWARD prove Preorder.lt_of_lt_of_le (and lt_of_le_of_lt) yourself
     have in_bounds : s.start + i < s.inner.size := Nat.lt_of_lt_of_le h s.lawful_stop
     s.inner[s.start + i]'in_bounds
 
