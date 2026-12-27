@@ -198,6 +198,10 @@ theorem size_drop (n : Nat) (s : ByteSlice) : (s.drop n).size = s.size - n :=
 theorem size_pop_lt (s : ByteSlice) (h : s.size ≠ 0) : s.pop.size < s.size :=
   sorry
 
+-- COWARD size_pop_lt
+theorem size_pop_front_lt (s : ByteSlice) (h : s.size ≠ 0) : s.popFront.size < s.size :=
+  sorry
+
 -- COWARD foldl
 
 -- COWARD foldr
