@@ -82,11 +82,14 @@ def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
   | some '-' => (s.popFront, .some (-1))
   | _ => (s, .none)
 
+def skipWhitespace (s : My.ByteSlice) := s.dropWhile UInt8.isWhitespace
+
 -- COWARD Address.parse
 partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) := do
-  let (base, s) ← parseBase s
+  let (base, s) ← parseBase (skipWhitespace s)
   go base s
 where go (base : Address) (s : My.ByteSlice) := do
+  let s := skipWhitespace s
   let (s, sign) := parseSign s
   let (s, i) := parseInteger s
   let off : Option Int := match sign, i with
