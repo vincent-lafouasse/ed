@@ -13,7 +13,7 @@ def BytesOrEof.get? (self : BytesOrEof) : Option My.ByteSlice :=
   | .eof => none
 
 partial def Input.readlineBytes (stream : IO.FS.Stream) : IO ByteArray :=
-  go ByteArray.empty stream
+  go ∅ stream
 where go (acc : ByteArray) (stream : IO.FS.Stream) : IO ByteArray := do
   let byteSingleton ← stream.read 1
   let acc := acc.append byteSingleton
