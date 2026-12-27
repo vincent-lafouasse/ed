@@ -48,16 +48,18 @@ def asciiDigitToInt (c : UInt8) : Option Nat :=
   c.isDigit.thenSome (c - '0'.toUInt8).toNat
 
 -- COWARD parseInteger
-partial def parseInteger (s : My.ByteSlice) : Option (Nat × My.ByteSlice) := do
-  let c ← s.front?
-  c.isDigit.then (go s 0)
-where go (s : My.ByteSlice) (acc : Nat) : Nat × My.ByteSlice :=
+partial def parseInteger (s : My.ByteSlice) : My.ByteSlice × Option Nat :=
+  if s.front?.filter UInt8.isDigit |>.isSome then
+    go s 0
+  else
+    (s, .none)
+where go (s : My.ByteSlice) (acc : Nat) :=
   match s.front? with
-  | none => (acc, s)
+  | none => (s, .some acc)
   | some c =>
     if let some i := asciiDigitToInt c
     then go s.popFront (10 * acc + i)
-    else (acc, s)
+    else (s, .some acc)
 
 def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
@@ -70,7 +72,7 @@ def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :
       |>.okOr (.invalidMark mark)
   | some '/' | some '?' => throw .unimplementedSearch
   | _ =>
-    return if let some (i, s) := parseInteger s
+    return if let (s, .some i) := parseInteger s
     then (.absolute i, s)
     else (.implied, s)
 
@@ -91,7 +93,7 @@ where go (base : Address) (s : My.ByteSlice) := do
     | some '-' => some (-1, s.popFront)
     | _ => none
   let opt := opt.map λ (sign, s) =>
-    if let some (i, s) := parseInteger s
+    if let (s, .some i) := parseInteger s
     then (sign * i, s)
     else (sign, s)
   match opt with
