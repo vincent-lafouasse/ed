@@ -56,17 +56,6 @@ instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
     have in_bounds : s.start + i < s.inner.size := le_trans h s.lawful_stop
     s.inner[s.start + i]'in_bounds
 
--- repeats the instance core derives from `GetElem`
--- COWARD GetElem?
-instance : GetElem? ByteSlice Nat UInt8 (λ s i => i < s.size) where
-  getElem? s i := sorry
-
--- repeats the instance core derives from `GetElem`
--- COWARD LawfulGetElem
-instance : LawfulGetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
-  getElem?_def := sorry
-  getElem!_def := sorry
-
 -- COWARD isEmpty
 
 -- COWARD slice
