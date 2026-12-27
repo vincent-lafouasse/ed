@@ -119,7 +119,10 @@ def pop (s : ByteSlice) : ByteSlice :=
   s.take (s.size - 1)
 
 def front? (s : ByteSlice) : Option UInt8 :=
-  sorry
+  if ok : 0 < s.size then
+    s[0]'ok
+  else
+    none
 
 -- COWARD back?
 def back? (s : ByteSlice) : Option UInt8 :=
