@@ -3,6 +3,8 @@ module
 import Ed.Command
 public import Ed.State
 
+import Base.Extension.Ascii
+
 inductive BytesOrEof
   | bytes (bytes : My.ByteSlice)
   | eof
@@ -29,11 +31,9 @@ where go (acc : ByteArray) (stream : IO.FS.Stream) : IO BytesOrEof := do
 
 def Repl.readline : IO BytesOrEof := do
   let stdin ← IO.getStdin
-  let raw ← IO.FS.Stream.getLine stdin
-  if raw.isEmpty then return .eof
-  let trimmed := raw.dropEndWhile Char.isWhitespace
-  let bytes := trimmed.toString.toUTF8
-  pure (.bytes bytes)
+  let line ← Input.readlineBytes stdin
+  let trim := My.ByteSlice.dropEndWhile UInt8.isWhitespace
+  return line.map trim
 
 public partial def Repl.run (state : State) : IO Unit := do
   IO.print state.prompt
