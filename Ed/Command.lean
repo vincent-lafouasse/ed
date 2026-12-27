@@ -58,9 +58,9 @@ def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :
       |>.okOr (.invalidMark mark)
   | some '/' | some '?' => throw .unimplementedSearch
   | _ =>
-    if let some (i, s) := parseInteger s
-    then pure (.absolute i, s)
-    else pure (.implied, s)
+    return if let some (i, s) := parseInteger s
+    then (.absolute i, s)
+    else (.implied, s)
 
 -- XXX is this really partial
 -- COWARD Address.parse
