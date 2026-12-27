@@ -9,6 +9,7 @@ public import Base.Collections.ByteSlice
 inductive SearchDirection where
   | forward
   | backward
+  deriving Repr
 
 inductive Address where
   | implied
@@ -25,7 +26,7 @@ public inductive ParseError where
   | invalidMark (mark : UInt8)
   | absentMark
   | unimplementedSearch
-  deriving Inhabited
+  deriving Inhabited, Repr
 
 def asciiDigitToInt (ascii : UInt8) : Option Nat :=
   let zero := '0'.toUInt8
@@ -83,6 +84,7 @@ where go (base : Address) (s : My.ByteSlice) := do
 inductive Separator
   | comma
   | semicolon
+  deriving Repr
 
 def Separator.parse (c : UInt8) : Option Address.Separator :=
   match Char.ofUInt8 c with
@@ -149,11 +151,13 @@ public inductive Command.Kind where
   | lineNumber
   | shell
   | null
+  deriving Repr
 
 public inductive Command.Suffix where
   | print
   | list
   | number
+  deriving Repr
 
 structure Command.Raw where
   kind : Kind
