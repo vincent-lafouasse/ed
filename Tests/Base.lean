@@ -2,10 +2,10 @@
 
 module
 
-import Base.Bool
+import Base.Extension.Bool
 import Base.Combinator
-import Base.Option
-import Base.Collections.String
+import Base.Extension.Option
+import Base.Extension.String
 import Tests.Infra.Instances
 import Tests.Parser
 

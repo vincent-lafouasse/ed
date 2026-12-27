@@ -15,9 +15,3 @@ public def String.pop :=
 @[inline]
 public def String.popFront :=
   flip String.drop 1
-
-namespace My.String
-
--- COWARD foldl
-
-end My.String

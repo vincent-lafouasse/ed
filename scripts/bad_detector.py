@@ -40,7 +40,7 @@ EMPTIES_ON_OPEN = ".write mode empties the file as soon as it is opened"
 UNDERLYING = "index into the underlying array, not into the slice"
 
 CHECKS = [
-    Check("warn", "ofUInt8", "careful with non ascii bytes", ("Base/Ascii.lean", "match ")),
+    Check("warn", "ofUInt8", "careful with non ascii bytes", ("Base/Extension/Ascii.lean", "match ")),
     Check(
         "warn",
         "toUInt8",
@@ -76,7 +76,7 @@ CHECKS = [
     Check("info", " - ", "Nat stops at 0, UInt8 wraps", ("Base/Nat.lean", "theorem ")),
     Check("info", "partial def", "nobody checked that this terminates"),
     Check("info", "XXX", "marked for rewrite"),
-    Check("info", "COWARD", "prove this you coward", ("Base/Collections/",)),
+    Check("info", "COWARD", "prove this you coward", ("Base/Algorithm/", "Base/Collections/", "Base/Extension/")),
     Check("info", "FIXME", "not implemented"),
     Check("info", ".error _", "error thrown away"),
     Check("info", r" [=!]= \.", "comparing with a constructor", is_regex=True),

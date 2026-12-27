@@ -1,6 +1,6 @@
 module
 
-public import Base.Thunk
+public import Base.Extension.Thunk
 
 @[inline]
 public def Option.okOr (err : ε) (opt : Option α) : Except ε α :=

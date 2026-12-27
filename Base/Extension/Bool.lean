@@ -1,6 +1,6 @@
 module
 
-public import Base.Thunk
+public import Base.Extension.Thunk
 
 @[inline]
 public def Bool.thenSome (val : α) (cond : Bool) : Option α :=

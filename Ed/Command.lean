@@ -1,9 +1,9 @@
 module
 
-import Base.Bool
-import Base.Option
-import Base.Collections.String
-public import Base.Collections.ByteSlice
+import Base.Extension.Bool
+import Base.Extension.Option
+import Base.Extension.String
+public import Base.Extension.ByteSlice
 
 inductive SearchDirection where
   | forward
