@@ -14,11 +14,11 @@ nothing can be proved about them from another module.
 namespace My
 
 structure ByteSlice where
-  inner : ByteArray
-  start : Nat
-  stop : Nat
-  lawful_stop : stop ≤ inner.size
-  lawful_start : start ≤ stop
+  protected inner : ByteArray
+  protected start : Nat
+  protected stop : Nat
+  protected lawful_stop : stop ≤ inner.size
+  protected lawful_start : start ≤ stop
 
 namespace ByteSlice
 
