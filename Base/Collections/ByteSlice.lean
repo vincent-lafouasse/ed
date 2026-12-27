@@ -107,11 +107,6 @@ instance instOrdByteSlice : Ord ByteSlice where
 
 instance : BEq ByteSlice := Ord.toBEq instOrdByteSlice
 
--- COWARD LawfulBEq
-instance : LawfulBEq ByteSlice where
-  rfl := sorry
-  eq_of_beq := sorry
-
 instance : LE ByteSlice := Ord.toLE instOrdByteSlice
 
 instance : LT ByteSlice := Ord.toLT instOrdByteSlice
