@@ -245,40 +245,10 @@ def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   | _ => none
 
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
-  -- XXX duplication. just map after
-  match input.front? <&> Char.ofUInt8 with
-  | none => pure (null, input.toByteArray)
-  | some 'a' => pure (append, input.popFront.toByteArray)
-  | some 'c' => pure (change, input.popFront.toByteArray)
-  | some 'd' => pure (delete, input.popFront.toByteArray)
-  | some 'e' => pure (edit, input.popFront.toByteArray)
-  | some 'E' => pure (forceEdit, input.popFront.toByteArray)
-  | some 'f' => pure (filename, input.popFront.toByteArray)
-  | some 'g' => pure (global, input.popFront.toByteArray)
-  | some 'G' => pure (interactiveGlobal, input.popFront.toByteArray)
-  | some 'h' => pure (help, input.popFront.toByteArray)
-  | some 'H' => pure (helpMode, input.popFront.toByteArray)
-  | some 'i' => pure (insert, input.popFront.toByteArray)
-  | some 'j' => pure (join, input.popFront.toByteArray)
-  | some 'k' => pure (mark, input.popFront.toByteArray)
-  | some 'l' => pure (list, input.popFront.toByteArray)
-  | some 'm' => pure (move, input.popFront.toByteArray)
-  | some 'n' => pure (number, input.popFront.toByteArray)
-  | some 'p' => pure (print, input.popFront.toByteArray)
-  | some 'P' => pure (promptMode, input.popFront.toByteArray)
-  | some 'q' => pure (quit, input.popFront.toByteArray)
-  | some 'Q' => pure (forceQuit, input.popFront.toByteArray)
-  | some 'r' => pure (read, input.popFront.toByteArray)
-  | some 's' => pure (substitute, input.popFront.toByteArray)
-  | some 't' => pure (copy, input.popFront.toByteArray)
-  | some 'u' => pure (undo, input.popFront.toByteArray)
-  | some 'v' => pure (globalNonMatched, input.popFront.toByteArray)
-  | some 'V' => pure (interactiveGlobalNonMatched, input.popFront.toByteArray)
-  | some 'w' => pure (write, input.popFront.toByteArray)
-  | some 'z' => pure (scroll, input.popFront.toByteArray)
-  | some '=' => pure (lineNumber, input.popFront.toByteArray)
-  | some '!' => pure (shell, input.popFront.toByteArray)
-  | _ => throw (.unknownCommand input.toByteArray)
+  input.front?
+    |> Command.Kind.recognise
+    |>.map (λ kind => (kind, input.popFront.toByteArray))
+    |>.okOr (.unknownCommand input.toByteArray)
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
