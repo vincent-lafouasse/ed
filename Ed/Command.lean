@@ -85,7 +85,6 @@ where go (base : Address) (s : My.ByteSlice) := do
 inductive Separator
   | comma
   | semicolon
-  deriving BEq
 
 def Separator.parse (c : UInt8) : Option Address.Separator :=
   match Char.ofUInt8 c with
