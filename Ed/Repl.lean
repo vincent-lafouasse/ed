@@ -25,8 +25,8 @@ where go (acc : ByteArray) (stream : IO.FS.Stream) : IO BytesOrEof := do
   let byteSingleton ← stream.read 1
   let acc := acc.append byteSingleton
   match byteSingleton[0]?.map Char.ofUInt8 with
-  | some '\n' => pure (.bytes acc)
-  | none => pure .eof
+  | some '\n' => return .bytes acc
+  | none => return if acc.isEmpty then .eof else .bytes acc
   | some _ => go acc stream
 
 def Repl.readline : IO BytesOrEof := do
