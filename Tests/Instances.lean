@@ -15,6 +15,9 @@ instance : Coe Char UInt8 where
 deriving instance BEq for Address.ParseError
 deriving instance BEq for Command.Kind
 deriving instance BEq for Command.Suffix
+deriving instance BEq for SearchDirection
+deriving instance BEq for Address
+deriving instance BEq for Address.Chain
 deriving instance BEq for Command.Raw
 deriving instance BEq for Command
 deriving instance BEq for Command.Error

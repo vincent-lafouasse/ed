@@ -9,7 +9,6 @@ public import Base.Collections.ByteSlice
 inductive SearchDirection where
   | forward
   | backward
-  deriving BEq
 
 inductive Address where
   | implied
@@ -19,7 +18,6 @@ inductive Address where
   | search (dir : SearchDirection) (re : ByteArray)
   | offset (base : Address) (n : Int)
   | marked (mark : UInt8)
-  deriving BEq
 
 namespace Address
 
@@ -99,11 +97,9 @@ def Separator.parse (c : UInt8) : Option Address.Separator :=
 inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
   | address (addr : Address)
-  deriving BEq
 
 def Chain.length (chain : Chain) : Nat :=
-  -- XXX pattern match and then no need for BEq
-  if chain == .address .implied then 0 else go chain
+  if let .address .implied := chain then 0 else go chain
 where go chain :=
   match chain with
   | .address _ => 1
