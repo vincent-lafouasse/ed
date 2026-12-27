@@ -87,20 +87,18 @@ partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlic
   let (base, s) ← parseBase s
   go base s
 where go (base : Address) (s : My.ByteSlice) := do
-  let opt : Option (Int × My.ByteSlice) :=
-    match s.front? <&> Char.ofUInt8 with
-    | some '+' => some (1, s.popFront)
-    | some '-' => some (-1, s.popFront)
-    | _ => none
-  let opt := opt.map λ (sign, s) =>
-    if let (s, .some i) := parseInteger s
-    then (sign * i, s)
-    else (sign, s)
-  match opt with
-  | some (i, s) =>
+  let (s, sign) := parseSign s
+  let (s, i) := parseInteger s
+  let off : Option Int := match sign, i with
+  | .some sign, .some i => sign * (i : Int)
+  | .none, .some i => (i : Int)
+  | .some sign, .none => sign
+  | .none, .none => .none
+  match off with
+  | .some i =>
     let base := if let .implied := base then current else base
     go (.offset base i) s
-  | none => pure (base, s)
+  | .none => pure (base, s)
 
 inductive Separator
   | comma
