@@ -56,7 +56,8 @@ instance : GetElem ByteSlice Nat UInt8 (λ s i => i < s.size) where
     have in_bounds : s.start + i < s.inner.size := le_trans h s.lawful_stop
     s.inner[s.start + i]'in_bounds
 
--- COWARD isEmpty
+def isEmpty (s : ByteSlice) : Bool :=
+  s.start == s.stop
 
 -- COWARD slice
 def slice (s : ByteSlice) (start : Nat := 0) (stop : Nat := s.size) : ByteSlice := sorry
