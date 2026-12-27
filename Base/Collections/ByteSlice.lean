@@ -106,24 +106,18 @@ private def digits : ByteSlice :=
 #guard (digits.slice 2 100).size == 4
 #guard (digits.slice 4 2).size == 0
 
--- COWARD take
 def take (n : Nat) (s : ByteSlice) : ByteSlice :=
-  sorry
+  s.slice 0 n
 
--- needed by `ed`
--- COWARD drop
 def drop (n : Nat) (s : ByteSlice) : ByteSlice :=
-  sorry
+  s.slice n
 
--- needed by `ed`
--- COWARD popFront
 def popFront (s : ByteSlice) : ByteSlice :=
-  sorry
+  s.drop 1
 
--- COWARD pop
+def pop (s : ByteSlice) : ByteSlice :=
+  s.take (s.size - 1)
 
--- needed by `ed`
--- COWARD front?
 def front? (s : ByteSlice) : Option UInt8 :=
   sorry
 
