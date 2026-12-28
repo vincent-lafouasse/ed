@@ -394,15 +394,24 @@ def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
   else
     return ctor
 
-def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) : Except Error Unit :=
-  if (rejectZero && addr == 0) || addr > ctx.lastLine then
+inductive ZeroPolicy
+  | allowZero
+  | rejectZero
+
+def ZeroPolicy.firstLine (self : ZeroPolicy) : Nat :=
+  match self with
+  | .allowZero => 0
+  | .rejectZero => 1
+
+def Command.checkAddr (ctx : Address.Context) (addr : Nat) (zero : ZeroPolicy) : Except Error Unit :=
+  if addr < zero.firstLine || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
   else
     pure ()
 
-def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool) : Except Error Unit := do
-  let () ← checkAddr ctx first rejectZero
-  let () ← checkAddr ctx last rejectZero
+def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (zero : ZeroPolicy) : Except Error Unit := do
+  let () ← checkAddr ctx first zero
+  let () ← checkAddr ctx last zero
   if first > last then
     throw (.backwardsRange first last)
   else
@@ -432,13 +441,13 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat 
   | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
   | .all => (1, ctx.lastLine)
 
-def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
+def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
-  checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
+  checkAddr ctx addr zero |>.map λ () => (ctor addr)
 
-def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
+def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
-  checkRange ctx first last rejectZero
+  checkRange ctx first last zero
     |>.map λ () => ctor first last
 
 def Command.markName (argument : ByteArray) : Except Error UInt8 :=
@@ -454,19 +463,19 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   let suffix := raw.suffix
   let len := raw.addrs.length
   match raw.kind with
-  | .print => make2 ctx addrs .currCurr (.print suffix) true
-  | .null => make1 ctx addrs .currSucc .null true
+  | .print => make2 ctx addrs .currCurr (.print suffix) .rejectZero
+  | .null => make1 ctx addrs .currSucc .null .rejectZero
   | .quit => make0 len .quit
   | .forceQuit => make0 len .forceQuit
-  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
-  | .append => make1 ctx addrs .curr (.append suffix) false
-  | .insert => make1 ctx addrs .curr (.insert suffix) false
-  | .change => make2 ctx addrs .currCurr (.change suffix) true
-  | .delete => make2 ctx addrs .currCurr (.delete suffix) true
-  | .list => make2 ctx addrs .currCurr (.list suffix) true
-  | .number => make2 ctx addrs .currCurr (.number suffix) true
-  | .join => make2 ctx addrs .currSucc (.join suffix) true
-  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount raw.argument) suffix) true
+  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) .allowZero
+  | .append => make1 ctx addrs .curr (.append suffix) .allowZero
+  | .insert => make1 ctx addrs .curr (.insert suffix) .allowZero
+  | .change => make2 ctx addrs .currCurr (.change suffix) .rejectZero
+  | .delete => make2 ctx addrs .currCurr (.delete suffix) .rejectZero
+  | .list => make2 ctx addrs .currCurr (.list suffix) .rejectZero
+  | .number => make2 ctx addrs .currCurr (.number suffix) .rejectZero
+  | .join => make2 ctx addrs .currSucc (.join suffix) .rejectZero
+  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount raw.argument) suffix) .rejectZero
   | .help => make0 len (.help suffix)
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
@@ -476,7 +485,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .filename => throw (.unimplemented .filename)
   | .global => throw (.unimplemented .global)
   | .interactiveGlobal => throw (.unimplemented .interactiveGlobal)
-  | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) true
+  | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) .rejectZero
   | .move => throw (.unimplemented .move)
   | .read => throw (.unimplemented .read)
   | .substitute => throw (.unimplemented .substitute)
