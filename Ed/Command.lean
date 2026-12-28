@@ -9,6 +9,8 @@ public import Base.Extension.ByteArray
 public import Base.Collections.ByteSlice
 public meta import Base.Collections.ByteSlice
 
+-- address ----------------------------------------------
+
 inductive SearchDirection where
   | forward
   | backward
@@ -37,6 +39,8 @@ protected def repr : Address → String
 
 instance : Repr Address where
   reprPrec addr _prec := addr.repr
+
+-- address parsing --------------------------------------
 
 public inductive ParseError where
   | invalidMark (mark : UInt8)
@@ -103,6 +107,8 @@ where go (base : Address) (s : My.ByteSlice) := do
     go (.offset base i) s
   | .none => pure (base, s)
 
+-- address chain ----------------------------------------
+
 inductive Separator
   | comma
   | semicolon
@@ -141,6 +147,8 @@ partial def Chain.parse (s : My.ByteSlice) : Except ParseError (Chain × My.Byte
   | .some sep =>
     let (chainRest, s) ← Chain.parse s.popFront
     pure (.chained addr sep chainRest, s)
+
+-- address resolution -----------------------------------
 
 public structure Context where
   currentLine : Nat
@@ -193,6 +201,8 @@ def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
     | 0 => none
 
 end Address
+
+-- command ----------------------------------------------
 
 public inductive Command.Kind where
   | append
@@ -286,6 +296,8 @@ public inductive Command.Error
   | unimplemented (kind : Kind)
   deriving Repr
 
+-- command parsing --------------------------------------
+
 def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   match c <&> Char.ofUInt8 with
   | none => .some null
@@ -333,6 +345,8 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (kind, command_rest) ← Kind.parse command_str
   unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
   pure { kind, addrs }
+
+-- command resolution -----------------------------------
 
 def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
   if len ≠ 0 then
