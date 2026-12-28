@@ -232,14 +232,12 @@ inductive DefaultAddr1
   | curr
   | currSucc
   | last
-  | lastSucc
 
 def DefaultAddr1.get (self : DefaultAddr1) (ctx : Address.Context) : Nat :=
   match self with
   | .curr => ctx.currentLine
   | .currSucc => ctx.currentLine + 1
   | .last => ctx.lastLine
-  | .lastSucc => ctx.lastLine + 1
 
 inductive DefaultAddr2
   | currCurr
