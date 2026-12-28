@@ -304,15 +304,18 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
   pure { kind, addrs }
 
+def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except Error Command :=
+  if raw.addrs.length ≠ 0 then
+    throw (.unexpectedNumAddresses raw.addrs.length)
+  else
+    return if_ok
+
 def Command.Raw.resolve (_context : Address.Context) (raw : Raw) : Except Error Command := do
-  let nAddrs := raw.addrs.length
   match raw.kind with
   -- XXX: dummy
   | .print => return .print 0 0 raw.suffix
   | .null => return .null 0
-  | .quit =>
-    if nAddrs != 0 then throw (.unexpectedNumAddresses nAddrs)
-    return .quit
+  | .quit => expect_zeroZeroAddresses raw .quit
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
