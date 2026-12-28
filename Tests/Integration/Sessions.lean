@@ -744,6 +744,21 @@ public def files : List (Group (List Session)) := [
     { commands := ["w other", "f"], prints := ["file"] },
     { commands := ["r nofile"], prints := ["?"], diagnoses := true, succeeds := false },
     { commands := ["e nofile"], prints := ["?"], diagnoses := true, succeeds := false },
+    {
+      setup := "exec 2> /dev/null"
+      onTerminal := true
+      commands := ["2", "r nofile", ".=", ",p"]
+      prints := ["two", "?", "2", "one", "two", "three"]
+      checksExit := false
+    },
+    {
+      setup := "exec 2> /dev/null"
+      onTerminal := true
+      commands := ["e nofile", "="]
+      prints := ["?", "0"]
+      checksExit := false
+    },
+    { commands := ["1r /dev/null", ".="], prints := ["1"] },
     { options := [], commands := ["1w other", "r other", "Q"], prints := ["14", "4", "4"] },
     { options := [], commands := ["e file"], prints := ["14", "14"] },
     { commands := ["e file", "1p"], prints := ["one"] },
