@@ -207,7 +207,12 @@ public def errors : List (Group (List Session)) := [
     { file := [], commands := ["p"], prints := ["?"], succeeds := false },
     { file := [], commands := [""], prints := ["?"], succeeds := false },
     { commands := ["3", ""], prints := ["three", "?"], succeeds := false },
-    { commands := ["1", "9p", ".="], prints := ["one", "?", "1"], succeeds := false },
+    {
+      onTerminal := true
+      commands := ["1", "9p", ".="]
+      prints := ["one", "?", "1"]
+      succeeds := false
+    },
     { commands := ["1-2p"], prints := ["?"], succeeds := false },
     { commands := ["-9p"], prints := ["?"], succeeds := false },
     { commands := ["+p"], prints := ["?"], succeeds := false },
@@ -215,7 +220,7 @@ public def errors : List (Group (List Session)) := [
     { commands := ["1,9p"], prints := ["?"], succeeds := false },
     { commands := ["1Q"], prints := ["?"], succeeds := false },
     { commands := ["9p"], prints := ["?"], succeeds := false },
-    { commands := ["9p", "1p"], prints := ["?", "one"], succeeds := false }],
+    { onTerminal := true, commands := ["9p", "1p"], prints := ["?", "one"], succeeds := false }],
   .basic [.change] [
     { file := [], commands := ["c"], prints := ["?"], succeeds := false },
     { file := [], commands := ["1i"], prints := ["?"], succeeds := false }],
@@ -271,46 +276,73 @@ public def errors : List (Group (List Session)) := [
 
 public def explanations : List (Group (List Session)) := [
   .basic [.help] [
-    { commands := ["D", "h"], prints := ["?", "Unknown command"], succeeds := false },
     {
+      onTerminal := true
+      commands := ["D", "h"]
+      prints := ["?", "Unknown command"]
+      succeeds := false
+    },
+    {
+      onTerminal := true
       commands := ["D", "h", "h"]
       prints := ["?", "Unknown command", "Unknown command"]
       succeeds := false
     },
     {
+      onTerminal := true
       commands := ["D", "1p", "h"]
       prints := ["?", "one", "Unknown command"]
       succeeds := false
     },
-    { commands := ["4p", "D", "h"], prints := ["?", "?", "Unknown command"], succeeds := false },
-    { commands := ["D", "H"], prints := ["?", "Unknown command"], succeeds := false },
     {
+      onTerminal := true
+      commands := ["4p", "D", "h"]
+      prints := ["?", "?", "Unknown command"]
+      succeeds := false
+    },
+    {
+      onTerminal := true
+      commands := ["D", "H"]
+      prints := ["?", "Unknown command"]
+      succeeds := false
+    },
+    {
+      onTerminal := true
       commands := ["D", "H", "4p"]
       prints := ["?", "Unknown command", "?", "Invalid address"]
       succeeds := false
     },
     {
+      onTerminal := true
       commands := ["D", "H", "H", "4p"]
       prints := ["?", "Unknown command", "?"]
       succeeds := false
     },
     {
+      onTerminal := true
       commands := ["H", "D", "4p"]
       prints := ["?", "Unknown command", "?", "Invalid address"]
       succeeds := false
     },
     {
+      onTerminal := true
       commands := ["H", "D", "h"]
       prints := ["?", "Unknown command", "Unknown command"]
       succeeds := false
     },
     {
+      onTerminal := true
       commands := ["1d", "q", "h", "q"]
       prints := ["?", "Warning: buffer modified"]
       succeeds := false
     }],
   .basic [.display, .help] [
-    { commands := ["D", "hp"], prints := ["?", "Unknown command", "three"], succeeds := false }]]
+    {
+      onTerminal := true
+      commands := ["D", "hp"]
+      prints := ["?", "Unknown command", "three"]
+      succeeds := false
+    }]]
 
 public def errorMessages : List (Group (List Session)) := [
   .basic [.help] [
@@ -505,7 +537,12 @@ public def currentLines : List (Group (List Session)) := [
 
 public def afterwards : List (Group (List Session)) := [
   .basic [.look] [
-    { commands := ["1", "D", ".="], prints := ["one", "?", "1"], succeeds := false },
+    {
+      onTerminal := true
+      commands := ["1", "D", ".="]
+      prints := ["one", "?", "1"]
+      succeeds := false
+    },
     { commands := ["1", "", ".="], prints := ["one", "two", "2"] }],
   .basic [.change] [
     { commands := ["1a", ".", ".="], prints := ["1"] },
@@ -526,6 +563,7 @@ public def afterwards : List (Group (List Session)) := [
     { commands := ["0r file", ".=", "Q"], prints := ["3"] }],
   .basic [.substitute] [
     {
+      onTerminal := true
       commands := ["3s/t/x/", "1", "2s/zzz/x/", ".=", "Q"]
       prints := ["one", "?", "1"]
       succeeds := false
@@ -609,12 +647,22 @@ public def unsavedChanges : List (Group (List Session)) := [
   .basic [.save] [
     { commands := ["1d", "q", "q"], prints := ["?"], succeeds := false },
     { commands := ["1d"], prints := ["?"], succeeds := false },
-    { commands := ["1d", "q", "1d", "q", "q"], prints := ["?", "?"], succeeds := false },
+    {
+      onTerminal := true
+      commands := ["1d", "q", "1d", "q", "q"]
+      prints := ["?", "?"]
+      succeeds := false
+    },
     { commands := ["1d", "w", "q"], leaves := ["two", "three"] },
     { commands := ["1d", "w other", "q"] },
     { commands := ["1d", "1w other", "q", "q"], prints := ["?"], succeeds := false },
     { commands := ["a", ".", "q"] },
-    { commands := ["1d", "q", "p", "q"], prints := ["?", "two"], succeeds := false },
+    {
+      onTerminal := true
+      commands := ["1d", "q", "p", "q"]
+      prints := ["?", "two"]
+      succeeds := false
+    },
     { commands := ["i", ".", "q"] }],
   .basic [.move] [
     { commands := ["1m0", "1m$", "q", "q"], prints := ["?"], succeeds := false },
@@ -714,9 +762,10 @@ public def files : List (Group (List Session)) := [
       leaves := ["two", "three"]
     },
     {
+      setup := "exec 2> /dev/null"
+      onTerminal := true
       commands := ["E other", "f"]
       prints := ["?", "other"]
-      diagnoses := true
       succeeds := false
     },
     {
@@ -899,6 +948,7 @@ public def signals : List (Group (List Session)) := [
     { commands := ["1d", .signal "HUP", "1p"], leaves := ["two", "three"], leavesIn := "ed.hup" },
     { commands := ["1d", .signal "HUP"] },
     {
+      onTerminal := true
       commands := ["1d", "q", .signal "HUP"]
       prints := ["?"]
       leaves := ["two", "three"]
@@ -1160,7 +1210,7 @@ public def globally : List (Group (List Session)) := [
     { commands := ["g/two/a\\", "x\\", ".\\", "p", "Q"], prints := ["x"] },
     { commands := ["g/o/="], prints := ["3", "3"] },
     { commands := ["v/o/g/t/p"], prints := ["?"], succeeds := false },
-    { commands := ["g/o/D", ".="], prints := ["?", "1"], succeeds := false },
+    { onTerminal := true, commands := ["g/o/D", ".="], prints := ["?", "1"], succeeds := false },
     { commands := ["v,o,p"], prints := ["three"] }],
   .compliance [.move, .global] [
     { commands := ["g/^/m0", ",p", "Q"], prints := ["three", "two", "one"] }],
@@ -1534,7 +1584,10 @@ public def regexErrorMessages : List (Group (List Session)) := [
     }]]
 
 public def strictly : List (Group (List Session)) := [
+  .beyondGnu [.save] [
+    { commands := ["1d", "D", "w"], prints := ["?"], succeeds := false }],
   .beyondGnu [.look] [
+    { commands := ["D", "1p"], prints := ["?"], succeeds := false },
     { options := ["-s", "-p", ""], commands := ["p"], prints := ["three"] },
     {
       setup := "chmod 000 file"

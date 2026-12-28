@@ -54,6 +54,7 @@ The last integration suite follows the standard, so GNU ed is expected to fail a
 
 | Session | Standard | GNU ed |
 |---|---|---|
+| error when input is not a terminal | allows stopping, as this ed does | runs the rest, also allowed |
 | error on a terminal with more input typed ahead | discards that input | runs it |
 | SIGINT, by signal and by Ctrl-C | prints `?` | prints an empty line, then `?` |
 | `-p ''` | an empty prompt | refuses to start |

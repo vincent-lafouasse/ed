@@ -51,7 +51,8 @@ Open a file and read it.
 - [ ] `q`, and end of input doing the same; `Q` for now does no more than that
 - [ ] `=` prints the number of the last line, `.=` of the current one, without moving
 - [ ] `-p` sets the prompt
-- [ ] an error prints `?`, changes nothing, and the next command still runs
+- [ ] an error prints `?` and changes nothing; at a terminal the next command still runs, otherwise
+      `ed` stops there
 - [ ] the exit status is not zero if anything went wrong
 
 Done when `ed` can page through a file.
