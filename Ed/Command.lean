@@ -339,12 +339,20 @@ def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
   | .read | .write | .shell | .null => false
   | _ => true
 
-def Command.Suffix.parse (c : Char) : Option Suffix :=
-  match c with
+def Command.Suffix.parse (c : UInt8) : Option Suffix :=
+  match Char.ofUInt8 c with
   | 'p' => pure .print
   | 'l' => pure .list
   | 'n' => pure .number
   | _ => none
+
+def Command.Kind.expectsArgument (kind : Kind) (rest : My.ByteSlice) : Bool :=
+  match kind with
+  | .edit | .forceEdit | .filename | .read | .write => rest.front?.any UInt8.isWhitespace
+  | .move | .copy | .scroll => (rest.front? >>= Suffix.parse).isNone
+  | .mark | .shell | .substitute => true
+  | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => true
+  | _ => false
 
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
