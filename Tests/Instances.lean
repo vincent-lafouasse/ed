@@ -175,5 +175,4 @@ instance : ToString Command.Error where
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
     | .invalidArgument argument => s!"invalid argument `{showBytes argument}`"
     | .destinationInsideRange line => s!"destination {line} is inside the range"
-    | .unimplemented kind => s!"`{kind}` is not implemented"
     | .unknownCommand input => s!"unknown command `{showBytes input}`"

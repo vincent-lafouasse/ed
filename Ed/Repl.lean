@@ -41,7 +41,7 @@ public partial def Repl.run (state : State) : IO Unit := do
   let some line := (← Repl.readline).get? | return
   match Command.parse state.context line with
   | .ok .quit => pure ()
-  | .ok _ | .error (.unimplemented _) | .error (.ofAddrError .unimplementedSearch) =>
+  | .ok _ | .error (.ofAddrError .unimplementedSearch) =>
     IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
     run state
   | .error _err =>

@@ -293,7 +293,6 @@ public inductive Command.Error
   | backwardsRange (first : Nat) (last : Nat)
   | invalidArgument (argument : ByteArray)
   | destinationInsideRange (line : Nat)
-  | unimplemented (kind : Kind)
   deriving Repr
 
 -- command parsing --------------------------------------
