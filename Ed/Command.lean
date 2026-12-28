@@ -86,6 +86,7 @@ public inductive Command where
   | lineNumber (suffix : Option Command.Suffix) (line : Nat)
   | shell (command : String)
   | null (line : Nat)
+  deriving Repr
 
 namespace Command
 

@@ -1,6 +1,7 @@
 module
 
 import Ed.Command
+import Ed.Execution
 public import Ed.State
 
 import Base.Extension.Ascii
@@ -41,7 +42,8 @@ public partial def Repl.run (state : State) : IO Unit := do
   let some line := (← Repl.readline).get? | return
   match Command.parse state.context line with
   | .ok .quit => pure ()
-  | .ok _ | .error (.ofAddrError .unimplementedSearch) =>
+  | .ok command => run (← command.execute state)
+  | .error (.ofAddrError .unimplementedSearch) =>
     IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
     run state
   | .error _err =>
