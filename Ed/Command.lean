@@ -354,8 +354,28 @@ def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejec
   else
     pure ()
 
-def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : Nat) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
-  let addr := addrs.resolve1 ctx |>.getD default
+inductive DefaultAddr1
+  | curr
+  | last
+  | lastSucc
+
+def DefaultAddr1.get (self : DefaultAddr1) (ctx : Address.Context) : Nat :=
+  match self with
+  | .curr => ctx.currentLine
+  | .last => ctx.lastLine
+  | .lastSucc => ctx.lastLine + 1
+
+inductive DefaultAddr2
+  | currCurr
+  | all
+
+def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat :=
+  match self with
+  | .currCurr => (ctx.currentLine, ctx.currentLine)
+  | .all => (1, ctx.lastLine)
+
+def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
+  let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
   checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
 
 def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
@@ -366,10 +386,10 @@ def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffi
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
   | .print => makePrint ctx raw.addrs raw.suffix
-  | .null => make1 ctx raw.addrs (ctx.lastLine + 1) .null true
+  | .null => make1 ctx raw.addrs .lastSucc .null true
   | .quit => expect_zeroZeroAddresses raw .quit
   | .forceQuit => expect_zeroZeroAddresses raw .forceQuit
-  | .lineNumber => make1 ctx raw.addrs ctx.lastLine (λ addr => .lineNumber addr raw.suffix) false
+  | .lineNumber => make1 ctx raw.addrs .last (λ addr => .lineNumber addr raw.suffix) false
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
