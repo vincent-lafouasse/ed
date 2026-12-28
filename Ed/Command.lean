@@ -4,8 +4,8 @@ import Base.Extension.Ascii
 import Base.Extension.Option
 public import Base.Extension.ByteArray
 public import Base.Collections.ByteSlice
-public import Ed.Address
 public meta import Base.Collections.ByteSlice
+public import Ed.Address
 public meta import Ed.Address
 
 -- command ----------------------------------------------

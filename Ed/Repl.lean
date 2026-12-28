@@ -1,11 +1,11 @@
 module
 
+import Base.Extension.Ascii
+
 import Ed.Command
 import Ed.Execution
 import Ed.IO
 public import Ed.State
-
-import Base.Extension.Ascii
 
 public partial def Repl.run (state : State) : IO UInt32 := do
   IO.print state.prompt

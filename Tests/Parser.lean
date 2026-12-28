@@ -2,10 +2,10 @@
 
 module
 
+public import Base.Collections.ByteSlice
 public import Tests.Infra.TestSuite
 public import Tests.Ansi
 public import Tests.Roadmap
-public import Base.Collections.ByteSlice
 
 open TestSuite
 
