@@ -170,7 +170,7 @@ instance : ToString Command.Error where
     match err with
     | .ofAddrError err => s!"{err}"
     | .unexpectedNumAddresses nAddr => s!"unexpected number of addresses: {nAddr}"
-    | .unsetMark mark => s!"mark `{showMark mark}` is not set"
+    | .unknownMark mark => s!"mark `{showMark mark}` is not set"
     | .lineOutOfRange line => s!"line {line} is out of range"
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
     | .invalidArgument argument => s!"invalid argument `{showBytes argument}`"

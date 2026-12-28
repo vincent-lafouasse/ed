@@ -168,7 +168,7 @@ def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   | .absolute n => some n
   | .search _dir _re => some 670002 -- dummy
   | .offset base n => resolve base ctx |>.map (addOffset n)
-  | .marked mark => some (ctx.marks.lookup mark |>.getD 670004) -- dummy when unset
+  | .marked mark => some (ctx.marks.lookup mark |>.getD 670004) -- dummy if unknown
 
 def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Nat) : Context :=
   match sep with
@@ -288,7 +288,7 @@ public inductive Command.Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : ByteArray)
-  | unsetMark (mark : UInt8)
+  | unknownMark (mark : UInt8)
   | lineOutOfRange (line : Int)
   | backwardsRange (first : Nat) (last : Nat)
   | invalidArgument (argument : ByteArray)

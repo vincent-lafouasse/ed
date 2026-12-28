@@ -241,7 +241,7 @@ def invalidLines := resolves onLineFourOfFive [
     ("3,1p", .error (.backwardsRange 3 1)),
     (";1p", .error (.backwardsRange 4 1))],
   .basic [.marks] [
-    ("'zp", .error (.unsetMark 'z'))],
+    ("'zp", .error (.unknownMark 'z'))],
   .compliance [.look] [
     ("1-2p", .error (.lineOutOfRange (-1))),
     ("$+1-1p", .ok (.print none 5 5)),
@@ -442,15 +442,15 @@ def invalidSingleLines := resolves onLineFourOfFive [
     ("0z", .error (.lineOutOfRange 0)),
     ("6z", .error (.lineOutOfRange 6))],
   .basic [.marks] [
-    ("'za", .error (.unsetMark 'z')),
-    ("'z=", .error (.unsetMark 'z')),
-    ("'zi", .error (.unsetMark 'z'))],
+    ("'za", .error (.unknownMark 'z')),
+    ("'z=", .error (.unknownMark 'z')),
+    ("'zi", .error (.unknownMark 'z'))],
   .basic [.display, .marks] [
-    ("'zz", .error (.unsetMark 'z'))],
+    ("'zz", .error (.unknownMark 'z'))],
   .basic [.files] [
     ("9r", .error (.lineOutOfRange 9))],
   .basic [.marks, .files] [
-    ("'zr", .error (.unsetMark 'z'))],
+    ("'zr", .error (.unknownMark 'z'))],
   .compliance [.look] [
     ("0,9=", .error (.lineOutOfRange 9))],
   .compliance [.change] [
@@ -488,15 +488,15 @@ def invalidRanges := resolves onLineFourOfFive [
     ("3,2j", .error (.backwardsRange 3 2))],
   .basic [.marks] [
     ("'b,'ad", .error (.backwardsRange 3 2)),
-    ("'z,$d", .error (.unsetMark 'z')),
-    ("1,'zd", .error (.unsetMark 'z')),
-    ("'zc", .error (.unsetMark 'z')),
-    ("'zw", .error (.unsetMark 'z'))],
+    ("'z,$d", .error (.unknownMark 'z')),
+    ("1,'zd", .error (.unknownMark 'z')),
+    ("'zc", .error (.unknownMark 'z')),
+    ("'zw", .error (.unknownMark 'z'))],
   .basic [.move, .marks] [
-    ("1,'zj", .error (.unsetMark 'z'))],
+    ("1,'zj", .error (.unknownMark 'z'))],
   .basic [.display, .marks] [
-    ("'zl", .error (.unsetMark 'z')),
-    ("'zn", .error (.unsetMark 'z'))],
+    ("'zl", .error (.unknownMark 'z')),
+    ("'zn", .error (.unknownMark 'z'))],
   .compliance [.change] [
     ("$,.d", .error (.backwardsRange 5 4)),
     ("1,2,9d", .error (.lineOutOfRange 9)),
@@ -612,20 +612,20 @@ def linesBeforeArguments := resolves onLineFourOfFive [
   .basic [.marks] [
     ("0kx", .error (.lineOutOfRange 0)),
     ("9kx", .error (.lineOutOfRange 9)),
-    ("'zkx", .error (.unsetMark 'z')),
-    ("'zw file", .error (.unsetMark 'z'))],
+    ("'zkx", .error (.unknownMark 'z')),
+    ("'zw file", .error (.unknownMark 'z'))],
   .basic [.move, .marks] [
-    ("'zm1", .error (.unsetMark 'z')),
-    ("'zt1", .error (.unsetMark 'z'))],
+    ("'zm1", .error (.unknownMark 'z')),
+    ("'zt1", .error (.unknownMark 'z'))],
   .basic [.display, .marks] [
-    ("'zz5", .error (.unsetMark 'z'))],
+    ("'zz5", .error (.unknownMark 'z'))],
   .basic [.files] [
     ("1e file", .error (.unexpectedNumAddresses 1)),
     ("1E file", .error (.unexpectedNumAddresses 1)),
     ("1f file", .error (.unexpectedNumAddresses 1)),
     ("9r file", .error (.lineOutOfRange 9))],
   .basic [.marks, .files] [
-    ("'zr file", .error (.unsetMark 'z'))],
+    ("'zr file", .error (.unknownMark 'z'))],
   .basic [.shell] [
     ("1!ls", .error (.unexpectedNumAddresses 1)),
     ("1,2!ls", .error (.unexpectedNumAddresses 2))],
@@ -634,7 +634,7 @@ def linesBeforeArguments := resolves onLineFourOfFive [
     ("3,1s/a/b/", .error (.backwardsRange 3 1)),
     ("0s/a/b/", .error (.lineOutOfRange 0))],
   .basic [.marks, .substitute] [
-    ("'zs/a/b/", .error (.unsetMark 'z'))],
+    ("'zs/a/b/", .error (.unknownMark 'z'))],
   .basic [.global] [
     ("6g/a/p", .error (.lineOutOfRange 6)),
     ("3,1v/a/p", .error (.backwardsRange 3 1)),
@@ -643,8 +643,8 @@ def linesBeforeArguments := resolves onLineFourOfFive [
     ("0v/a/p", .error (.lineOutOfRange 0)),
     ("6v/a/p", .error (.lineOutOfRange 6))],
   .basic [.marks, .global] [
-    ("'zg/a/p", .error (.unsetMark 'z')),
-    ("'zv/a/p", .error (.unsetMark 'z'))],
+    ("'zg/a/p", .error (.unknownMark 'z')),
+    ("'zv/a/p", .error (.unknownMark 'z'))],
   .basic [.interactive] [
     ("0G/a/", .error (.lineOutOfRange 0)),
     ("6G/a/", .error (.lineOutOfRange 6)),
@@ -653,8 +653,8 @@ def linesBeforeArguments := resolves onLineFourOfFive [
     ("6V/a/", .error (.lineOutOfRange 6)),
     ("3,1V/a/", .error (.backwardsRange 3 1))],
   .basic [.marks, .interactive] [
-    ("'zG/a/", .error (.unsetMark 'z')),
-    ("'zV/a/", .error (.unsetMark 'z'))]]
+    ("'zG/a/", .error (.unknownMark 'z')),
+    ("'zV/a/", .error (.unknownMark 'z'))]]
 
 def argumentsOnEmptyBuffer := resolves emptyBuffer [
   .basic [.display] [
@@ -681,8 +681,8 @@ def invalidDestinations := resolves onLineFourOfFive [
     ("2,4m2", .error (.destinationInsideRange 2)),
     (",m.", .error (.destinationInsideRange 4))],
   .basic [.move, .marks] [
-    ("1m'z", .error (.unsetMark 'z')),
-    ("1t'z", .error (.unsetMark 'z'))]]
+    ("1m'z", .error (.unknownMark 'z')),
+    ("1t'z", .error (.unknownMark 'z'))]]
 
 def invalidArguments := resolves onLineFourOfFive [
   .basic [.display] [
