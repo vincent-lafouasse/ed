@@ -441,6 +441,9 @@ def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
   checkRange ctx first last rejectZero
     |>.map λ () => ctor first last
 
+def Command.markName (argument : ByteArray) : Except Error UInt8 :=
+  My.ByteSlice.front? argument |>.filter UInt8.isLower |>.okOr (.invalidArgument argument)
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
@@ -468,7 +471,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .filename => throw (.unimplemented .filename)
   | .global => throw (.unimplemented .global)
   | .interactiveGlobal => throw (.unimplemented .interactiveGlobal)
-  | .mark => throw (.unimplemented .mark)
+  | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) true
   | .move => throw (.unimplemented .move)
   | .read => throw (.unimplemented .read)
   | .substitute => throw (.unimplemented .substitute)
