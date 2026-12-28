@@ -671,11 +671,21 @@ public def unsavedChanges : List (Group (List Session)) := [
   .basic [.marks] [
     { commands := ["1ka", "q"] }],
   .basic [.files] [
-    { commands := ["1d", "e file", "e file"], prints := ["?"], succeeds := false },
+    {
+      onTerminal := true
+      commands := ["1d", "e file", "e file"]
+      prints := ["?"]
+      checksExit := false
+    },
     { commands := ["r file", "q", "q"], prints := ["?"], succeeds := false },
     { commands := ["1d", "E file", "1d", "q", "q"], prints := ["?"], succeeds := false },
     { commands := ["1d", "E file", "q"] },
-    { commands := ["1d", "e", "q"], prints := ["?"], succeeds := false }],
+    {
+      onTerminal := true
+      commands := ["1d", "e", "q"]
+      prints := ["?"]
+      checksExit := false
+    }],
   .basic [.shell] [
     { commands := ["1d", "w !true", "q", "q"], prints := ["?"], succeeds := false }],
   .basic [.substitute] [
