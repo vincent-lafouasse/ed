@@ -445,10 +445,14 @@ def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
   let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
   checkAddr ctx addr zero |>.map λ () => (ctor addr)
 
-def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
+def Command.resolveRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2)
+    (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
   let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
-  checkRange ctx first last zero
-    |>.map λ () => ctor first last
+  let () ← checkRange ctx first last zero
+  return (first, last)
+
+def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
+  resolveRange ctx addrs default zero |>.map λ (first, last) => ctor first last
 
 def Command.markName (argument : ByteArray) : Except Error UInt8 :=
   My.ByteSlice.front? argument |>.filter UInt8.isLower |>.okOr (.invalidArgument argument)
@@ -501,7 +505,11 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .interactiveGlobal =>
     make2 ctx addrs .all (.interactiveGlobal (← nonEmpty raw.argument)) .rejectZero
   | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) .rejectZero
-  | .move => throw (.unimplemented .move)
+  | .move =>
+    let dest ← destination ctx raw.argument
+    let (first, last) ← resolveRange ctx addrs .currCurr .rejectZero
+    if first ≤ dest && dest < last then throw (.destinationInsideRange dest)
+    return .move dest suffix first last
   | .read => make1 ctx addrs .last (.read (← fileName raw.argument)) .allowZero
   | .substitute => make2 ctx addrs .currCurr (.substitute (← nonEmpty raw.argument)) .rejectZero
   | .copy =>
