@@ -48,4 +48,4 @@ public partial def Repl.run (state : State) : IO Unit := do
     run state
   | .error _err =>
     IO.println "?"
-    run state
+    run { state with exitStatus := 1 }

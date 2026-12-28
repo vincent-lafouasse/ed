@@ -9,6 +9,8 @@ public structure State where
   prompt : String
   context : Address.Context
   silent : Bool
+  isTerminal : Bool
+  exitStatus : UInt32
 
 public def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
@@ -24,4 +26,6 @@ public def State.fromConfig (cfg : Config) : IO State := do
       lastLine := buffer.size
     }
     silent := cfg.silent
+    isTerminal := ← (← IO.getStdin).isTty
+    exitStatus := 0
   }
