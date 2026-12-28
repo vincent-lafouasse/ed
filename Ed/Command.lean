@@ -439,7 +439,7 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat 
   match self with
   | .currCurr => (ctx.currentLine, ctx.currentLine)
   | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
-  | .all => (1, ctx.lastLine)
+  | .all => (min 1 ctx.lastLine, ctx.lastLine)
 
 def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
@@ -497,7 +497,9 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .copy => throw (.unimplemented .copy)
   | .globalNonMatched => throw (.unimplemented .globalNonMatched)
   | .interactiveGlobalNonMatched => throw (.unimplemented .interactiveGlobalNonMatched)
-  | .write => throw (.unimplemented .write)
+  | .write =>
+    let zero := if len = 0 then .allowZero else .rejectZero
+    make2 ctx addrs .all (.write (← fileName raw.argument)) zero
   | .shell => throw (.unimplemented .shell)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
