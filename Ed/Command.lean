@@ -356,22 +356,26 @@ def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejec
 
 inductive DefaultAddr1
   | curr
+  | currSucc
   | last
   | lastSucc
 
 def DefaultAddr1.get (self : DefaultAddr1) (ctx : Address.Context) : Nat :=
   match self with
   | .curr => ctx.currentLine
+  | .currSucc => ctx.currentLine + 1
   | .last => ctx.lastLine
   | .lastSucc => ctx.lastLine + 1
 
 inductive DefaultAddr2
   | currCurr
+  | currSucc
   | all
 
 def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat :=
   match self with
   | .currCurr => (ctx.currentLine, ctx.currentLine)
+  | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
   | .all => (1, ctx.lastLine)
 
 def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
@@ -398,6 +402,8 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .delete => make2 ctx addrs .currCurr (.delete suffix) true
   | .list => make2 ctx addrs .currCurr (.list suffix) true
   | .number => make2 ctx addrs .currCurr (.number suffix) true
+  | .join => make2 ctx addrs .currSucc (.join suffix) true
+  | .scroll => make1 ctx addrs .currSucc (.scroll none suffix) true
   | .help => make0 raw (.help suffix)
   | .helpMode => make0 raw (.helpMode suffix)
   | .promptMode => make0 raw (.promptMode suffix)
