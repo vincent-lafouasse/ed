@@ -409,7 +409,20 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
   | .undo => make0 len (.undo suffix)
-  | kind => throw (.unimplemented kind)
+  | .edit => throw (.unimplemented .edit)
+  | .forceEdit => throw (.unimplemented .forceEdit)
+  | .filename => throw (.unimplemented .filename)
+  | .global => throw (.unimplemented .global)
+  | .interactiveGlobal => throw (.unimplemented .interactiveGlobal)
+  | .mark => throw (.unimplemented .mark)
+  | .move => throw (.unimplemented .move)
+  | .read => throw (.unimplemented .read)
+  | .substitute => throw (.unimplemented .substitute)
+  | .copy => throw (.unimplemented .copy)
+  | .globalNonMatched => throw (.unimplemented .globalNonMatched)
+  | .interactiveGlobalNonMatched => throw (.unimplemented .interactiveGlobalNonMatched)
+  | .write => throw (.unimplemented .write)
+  | .shell => throw (.unimplemented .shell)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
     Except Error Command :=
