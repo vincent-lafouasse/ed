@@ -106,7 +106,12 @@ def suffixedCommands := parserGroups parseRaw [
     ("in", .ok { kind := .insert, addrs := .address .implied, suffix := some .number }),
     ("ln", .ok { kind := .list, addrs := .address .implied, suffix := some .number }),
     ("nl", .ok { kind := .number, addrs := .address .implied, suffix := some .list }),
-    ("zn", .ok { kind := .scroll, addrs := .address .implied, suffix := some .number }),
+    ("zn", .ok {
+      kind := .scroll
+      addrs := .address .implied
+      argument := none
+      suffix := some .number
+    }),
     ("=p", .ok { kind := .lineNumber, addrs := .address .implied, suffix := some .print })],
   .basic [.display, .help] [
     ("hp", .ok { kind := .help, addrs := .address .implied, suffix := some .print }),
@@ -542,22 +547,27 @@ def commandArguments := parserGroups parseRaw [
       suffix := some .number
     })],
   .basic [.move] [
-    ("m3", .ok { kind := .move, addrs := .address .implied, argument := "3" }),
-    ("m$", .ok { kind := .move, addrs := .address .implied, argument := "$" })],
+    ("m3", .ok { kind := .move, addrs := .address .implied, argument := .absolute 3 }),
+    ("m$", .ok { kind := .move, addrs := .address .implied, argument := .last })],
   .basic [.display, .move] [
     ("m3p", .ok {
       kind := .move
       addrs := .address .implied
-      argument := "3"
+      argument := .absolute 3
       suffix := some .print
     }),
     ("t+1n", .ok {
       kind := .copy
       addrs := .address .implied
-      argument := "+1"
+      argument := .offset .current 1
       suffix := some .number
     }),
-    ("tl", .ok { kind := .copy, addrs := .address .implied, suffix := some .list })],
+    ("tl", .ok {
+      kind := .copy
+      addrs := .address .implied
+      argument := .implied
+      suffix := some .list
+    })],
   .basic [.marks] [
     ("kx", .ok { kind := .mark, addrs := .address .implied, argument := 'x' }),
     ("kp", .ok { kind := .mark, addrs := .address .implied, argument := 'p' }),
@@ -576,7 +586,7 @@ def commandArguments := parserGroups parseRaw [
       suffix := some .print
     })],
   .basic [.move, .marks] [
-    ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := "'a" })],
+    ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := .marked 'a' })],
   .basic [.files] [
     ("e file", .ok { kind := .edit, addrs := .address .implied, argument := "file" }),
     ("E file", .ok { kind := .forceEdit, addrs := .address .implied, argument := "file" }),
