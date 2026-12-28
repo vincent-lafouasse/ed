@@ -334,9 +334,9 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
   pure { kind, addrs }
 
-def Command.make0 (raw : Raw) (ctor : Command) : Except Error Command :=
-  if raw.addrs.length ≠ 0 then
-    throw (.unexpectedNumAddresses raw.addrs.length)
+def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
+  if len ≠ 0 then
+    throw (.unexpectedNumAddresses len)
   else
     return ctor
 
@@ -390,11 +390,12 @@ def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
+  let len := raw.addrs.length
   match raw.kind with
   | .print => make2 ctx addrs .currCurr (.print suffix) true
   | .null => make1 ctx addrs .lastSucc .null true
-  | .quit => make0 raw .quit
-  | .forceQuit => make0 raw .forceQuit
+  | .quit => make0 len .quit
+  | .forceQuit => make0 len .forceQuit
   | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
   | .append => make1 ctx addrs .curr (.append suffix) false
   | .insert => make1 ctx addrs .curr (.insert suffix) false
@@ -404,10 +405,10 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .number => make2 ctx addrs .currCurr (.number suffix) true
   | .join => make2 ctx addrs .currSucc (.join suffix) true
   | .scroll => make1 ctx addrs .currSucc (.scroll none suffix) true
-  | .help => make0 raw (.help suffix)
-  | .helpMode => make0 raw (.helpMode suffix)
-  | .promptMode => make0 raw (.promptMode suffix)
-  | .undo => make0 raw (.undo suffix)
+  | .help => make0 len (.help suffix)
+  | .helpMode => make0 len (.helpMode suffix)
+  | .promptMode => make0 len (.promptMode suffix)
+  | .undo => make0 len (.undo suffix)
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
