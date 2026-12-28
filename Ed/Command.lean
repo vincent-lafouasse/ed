@@ -346,7 +346,7 @@ def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) :
   else
     pure ()
 
-def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool := false) : Except Error Unit := do
+def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool) : Except Error Unit := do
   let () ← checkAddr ctx first rejectZero
   let () ← checkAddr ctx last rejectZero
   if first > last then
@@ -354,28 +354,22 @@ def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejec
   else
     pure ()
 
+def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : Nat) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
+  let addr := addrs.resolve1 ctx |>.getD default
+  checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
+
 def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
   let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
   checkRange ctx first last (rejectZero := true)
     |>.map λ () => .print first last suffix
 
-def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Except Error Command :=
-  let addr := addrs.resolve1 ctx |>.getD (ctx.currentLine + 1)
-  checkAddr ctx addr (rejectZero := true)
-    |>.map λ () => .null addr
-
-def Command.Raw.makeLineNumber (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
-  let addr := addrs.resolve1 ctx |>.getD (ctx.lastLine)
-  checkAddr ctx addr (rejectZero := false)
-    |>.map λ () => .lineNumber addr suffix
-
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
   | .print => makePrint ctx raw.addrs raw.suffix
-  | .null => makeNull ctx raw.addrs
+  | .null => make1 ctx raw.addrs (ctx.lastLine + 1) .null true
   | .quit => expect_zeroZeroAddresses raw .quit
   | .forceQuit => expect_zeroZeroAddresses raw .forceQuit
-  | .lineNumber => makeLineNumber ctx raw.addrs raw.suffix
+  | .lineNumber => make1 ctx raw.addrs ctx.lastLine (λ addr => .lineNumber addr raw.suffix) false
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
