@@ -244,6 +244,8 @@ def invalidLines := resolves onLineFourOfFive [
     ("'zp", .error (.unknownMark 'z'))],
   .compliance [.look] [
     ("1-2p", .error (.lineOutOfRange (-1))),
+    ("9;1=", .error (.lineOutOfRange 9)),
+    ("-9;+1=", .error (.lineOutOfRange (-5))),
     ("$+1-1p", .ok (.print none 5 5)),
     ("-6+3p", .ok (.print none 1 1))]]
 

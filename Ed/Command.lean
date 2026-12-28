@@ -157,6 +157,7 @@ public structure Context where
 
 inductive ResolveError
   | unknownMark (mark : UInt8)
+  | lineOutOfRange (line : Int)
 
 def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) := do
   match addr with
@@ -168,10 +169,13 @@ def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) 
   | .offset base n => return (← resolve base ctx).map (· + n)
   | .marked mark => return some (← ctx.marks.lookup mark |>.okOr (.unknownMark mark))
 
-def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Int) : Context :=
+def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Int) :
+    Except ResolveError Context := do
   match sep with
-  | .comma => ctx
-  | .semicolon => { ctx with currentLine := line.toNat }
+  | .comma => return ctx
+  | .semicolon =>
+    if line < 0 || line > ctx.lastLine then throw (.lineOutOfRange line)
+    return { ctx with currentLine := line.toNat }
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option (Array Int)) := do
   match chain with
@@ -180,13 +184,13 @@ def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option 
     let given ← addr.resolve ctx
     let first := given.getD (if let .comma := sep then 1 else ctx.currentLine)
     let next_if_implied := given.getD ctx.lastLine
-    resolveRest rest (ctx.moveIfSemicolon sep first) #[first] next_if_implied
+    resolveRest rest (← ctx.moveIfSemicolon sep first) #[first] next_if_implied
 where resolveRest (chain : Chain) (ctx : Context) (acc : Array Int) (if_implied : Int) := do
   match chain with
   | .address addr => return acc.push ((← addr.resolve ctx).getD if_implied)
   | .chained addr sep rest =>
     let line := (← addr.resolve ctx).getD if_implied
-    resolveRest rest (ctx.moveIfSemicolon sep line) (acc.push line) line
+    resolveRest rest (← ctx.moveIfSemicolon sep line) (acc.push line) line
 
 def Chain.resolve1 (chain : Chain) (ctx : Context) : Except ResolveError (Option Int) := do
   return (← chain.resolve ctx) >>= Array.back?
@@ -403,6 +407,7 @@ def ZeroPolicy.firstLine (self : ZeroPolicy) : Nat :=
 def Command.Error.ofResolveError (err : Address.ResolveError) : Error :=
   match err with
   | .unknownMark name => .unknownMark name
+  | .lineOutOfRange line => .lineOutOfRange line
 
 def Command.checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
   if addr < zero.firstLine || addr > ctx.lastLine then
