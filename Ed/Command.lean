@@ -162,18 +162,25 @@ def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   | .offset base n => resolve base ctx |>.map (addOffset n)
   | .marked _mark => some 670004 -- dummy
 
+def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Nat) : Context :=
+  match sep with
+  | .comma => ctx
+  | .semicolon => { ctx with currentLine := line }
+
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
   | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
   | .chained addr sep rest =>
-    let first := Address.resolve addr ctx |>.getD (if let .comma := sep then 1 else ctx.currentLine)
-    resolveRest rest ctx #[first] sep first
-where resolveRest chain ctx acc prev_sep prev_addr :=
+    let given := Address.resolve addr ctx
+    let first := given.getD (if let .comma := sep then 1 else ctx.currentLine)
+    let next_if_implied := given.getD ctx.lastLine
+    some (resolveRest rest (ctx.moveIfSemicolon sep first) #[first] next_if_implied)
+where resolveRest (chain : Chain) (ctx : Context) (acc : Array Nat) (if_implied : Nat) :=
   match chain with
-  | .address addr =>
-    let this_addr := Address.resolve addr ctx |>.getD (if let .comma := prev_sep then sorry else sorry)
-    sorry
-  | .chained addr sep rest => sorry
+  | .address addr => acc.push (Address.resolve addr ctx |>.getD if_implied)
+  | .chained addr sep rest =>
+    let line := Address.resolve addr ctx |>.getD if_implied
+    resolveRest rest (ctx.moveIfSemicolon sep line) (acc.push line) line
 
 def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
   chain.resolve ctx >>= Array.back?
