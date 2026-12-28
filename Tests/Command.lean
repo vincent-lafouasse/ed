@@ -383,6 +383,11 @@ def commandsOnEmptyBuffer := resolves emptyBuffer [
     ("$a", .ok (.append none 0)),
     ("i", .ok (.insert none 0)),
     ("0i", .ok (.insert none 0))],
+  .basic [.save] [
+    ("w", .ok (.write none 0 0)),
+    ("0w", .error (.lineOutOfRange 0))],
+  .basic [.global] [
+    ("g/re/p", .error (.lineOutOfRange 0))],
   .basic [.files] [
     ("r", .ok (.read none 0)),
     ("0r", .ok (.read none 0))]]
