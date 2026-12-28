@@ -334,11 +334,11 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
   pure { kind, addrs }
 
-def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except Error Command :=
+def Command.make0 (raw : Raw) (ctor : Command) : Except Error Command :=
   if raw.addrs.length ≠ 0 then
     throw (.unexpectedNumAddresses raw.addrs.length)
   else
-    return if_ok
+    return ctor
 
 def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) : Except Error Unit :=
   if (rejectZero && addr == 0) || addr > ctx.lastLine then
@@ -387,8 +387,8 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   match raw.kind with
   | .print => makePrint ctx raw.addrs raw.suffix
   | .null => make1 ctx raw.addrs .lastSucc .null true
-  | .quit => expect_zeroZeroAddresses raw .quit
-  | .forceQuit => expect_zeroZeroAddresses raw .forceQuit
+  | .quit => make0 raw .quit
+  | .forceQuit => make0 raw .forceQuit
   | .lineNumber => make1 ctx raw.addrs .last (λ addr => .lineNumber addr raw.suffix) false
   | kind => throw (.unimplemented kind)
 
