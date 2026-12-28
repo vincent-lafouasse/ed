@@ -323,7 +323,7 @@ def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except 
     return if_ok
 
 def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Command :=
-  let (first, last) := addrs.resolve2 ctx |>.getD (ctx.lastLine, ctx.lastLine)
+  let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
   .print first last suffix
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
