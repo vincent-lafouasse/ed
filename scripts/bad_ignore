@@ -1,12 +1,12 @@
 [toUInt8] Base/Extension/Ascii.lean UInt8.toUpper: Char.toUInt8 ∘ Char.toUpper ∘ Char.ofUInt8
 [fromUTF8Lossy] Ed/Repl.lean Repl.run: IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
-[.read 1] Ed/Repl.lean Input.readlineBytes: let byteSingleton ← stream.read 1
+[.read 1] Ed/IO.lean Input.readlineBytes: let byteSingleton ← stream.read 1
 [ - ] Ed/Address.lean asciiDigitToNat: |> Bool.thenSome (ascii - zero).toNat
 [ - ] Base/Algorithm/Array.lean foldl: termination_by xs.size - i
 [ - ] Base/Algorithm/Array.lean foldl: show xs.size - (i + 1) < xs.size - i -- the game, mrs hudson, is on
 [ - ] Base/Algorithm/Array.lean find?: termination_by xs.size - i
-[partial def] Ed/Repl.lean Input.readlineBytes: partial def Input.readlineBytes (stream : IO.FS.Stream) : IO BytesOrEof :=
-[partial def] Ed/Repl.lean Repl.run: public partial def Repl.run (state : State) : IO Unit := do
+[partial def] Ed/IO.lean Input.readlineBytes: public partial def Input.readlineBytes (stream : IO.FS.Stream) : IO BytesOrEof :=
+[partial def] Ed/Repl.lean Repl.run: public partial def Repl.run (state : State) : IO UInt32 := do
 [\.drop [2-9]] Ed/Address.lean parseBase: |>.thenSome (marked mark, s.drop 2)
 [ - ] Base/Collections/ByteSlice.lean size: s.stop - s.start
 [ - ] Base/Collections/ByteSlice.lean pop: s.take (s.size - 1)
