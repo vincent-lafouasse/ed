@@ -168,7 +168,7 @@ def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   | .absolute n => some n
   | .search _dir _re => some 670002 -- dummy
   | .offset base n => resolve base ctx |>.map (addOffset n)
-  | .marked _mark => some 670004 -- dummy
+  | .marked mark => some (ctx.marks.lookup mark |>.getD 670004) -- dummy when unset
 
 def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Nat) : Context :=
   match sep with
