@@ -392,10 +392,10 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   let suffix := raw.suffix
   match raw.kind with
   | .print => make2 ctx addrs .currCurr (.print suffix) true
-  | .null => make1 ctx raw.addrs .lastSucc .null true
+  | .null => make1 ctx addrs .lastSucc .null true
   | .quit => make0 raw .quit
   | .forceQuit => make0 raw .forceQuit
-  | .lineNumber => make1 ctx raw.addrs .last (.lineNumber suffix) false
+  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
   | .append => make1 ctx addrs .curr (.append suffix) false
   | .insert => make1 ctx addrs .curr (.insert suffix) false
   | .change => make2 ctx addrs .currCurr (.change suffix) true
