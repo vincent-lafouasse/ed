@@ -125,43 +125,43 @@ def describeFile (file : Option System.FilePath) : String :=
 instance : ToString Command where
   toString cmd :=
     match cmd with
-    | .append line suffix => withSuffix s!"append after line {line}" suffix
-    | .change first last suffix => withSuffix s!"change lines {first} to {last}" suffix
-    | .delete first last suffix => withSuffix s!"delete lines {first} to {last}" suffix
+    | .append suffix line => withSuffix s!"append after line {line}" suffix
+    | .change suffix first last => withSuffix s!"change lines {first} to {last}" suffix
+    | .delete suffix first last => withSuffix s!"delete lines {first} to {last}" suffix
     | .edit file => s!"edit {describeFile file}"
     | .forceEdit file => s!"force edit {describeFile file}"
     | .filename file => s!"filename {describeFile file}"
-    | .global first last argument => s!"global `{showBytes argument}` on lines {first} to {last}"
-    | .interactiveGlobal first last argument =>
+    | .global argument first last => s!"global `{showBytes argument}` on lines {first} to {last}"
+    | .interactiveGlobal argument first last =>
       s!"interactive global `{showBytes argument}` on lines {first} to {last}"
     | .help suffix => withSuffix "help" suffix
     | .helpMode suffix => withSuffix "toggle help mode" suffix
-    | .insert line suffix => withSuffix s!"insert before line {line}" suffix
-    | .join first last suffix => withSuffix s!"join lines {first} to {last}" suffix
-    | .mark line name suffix => withSuffix s!"mark line {line} as `{showMark name}`" suffix
-    | .list first last suffix => withSuffix s!"list lines {first} to {last}" suffix
-    | .move first last destination suffix =>
+    | .insert suffix line => withSuffix s!"insert before line {line}" suffix
+    | .join suffix first last => withSuffix s!"join lines {first} to {last}" suffix
+    | .mark name suffix line => withSuffix s!"mark line {line} as `{showMark name}`" suffix
+    | .list suffix first last => withSuffix s!"list lines {first} to {last}" suffix
+    | .move destination suffix first last =>
       withSuffix s!"move lines {first} to {last} after line {destination}" suffix
-    | .number first last suffix => withSuffix s!"number lines {first} to {last}" suffix
-    | .print first last suffix => withSuffix s!"print lines {first} to {last}" suffix
+    | .number suffix first last => withSuffix s!"number lines {first} to {last}" suffix
+    | .print suffix first last => withSuffix s!"print lines {first} to {last}" suffix
     | .promptMode suffix => withSuffix "toggle prompt" suffix
     | .quit => "quit"
     | .forceQuit => "force quit"
-    | .read line file => s!"read {describeFile file} after line {line}"
-    | .substitute first last argument =>
+    | .read file line => s!"read {describeFile file} after line {line}"
+    | .substitute argument first last =>
       s!"substitute `{showBytes argument}` on lines {first} to {last}"
-    | .copy first last destination suffix =>
+    | .copy destination suffix first last =>
       withSuffix s!"copy lines {first} to {last} after line {destination}" suffix
     | .undo suffix => withSuffix "undo" suffix
-    | .globalNonMatched first last argument =>
+    | .globalNonMatched argument first last =>
       s!"global non matched `{showBytes argument}` on lines {first} to {last}"
-    | .interactiveGlobalNonMatched first last argument =>
+    | .interactiveGlobalNonMatched argument first last =>
       s!"interactive global non matched `{showBytes argument}` on lines {first} to {last}"
-    | .write first last file => s!"write lines {first} to {last} to {describeFile file}"
-    | .scroll line none suffix => withSuffix s!"scroll a screenful from line {line}" suffix
-    | .scroll line (some count) suffix =>
+    | .write file first last => s!"write lines {first} to {last} to {describeFile file}"
+    | .scroll none suffix line => withSuffix s!"scroll a screenful from line {line}" suffix
+    | .scroll (some count) suffix line =>
       withSuffix s!"scroll {count} lines from line {line}" suffix
-    | .lineNumber line suffix => withSuffix s!"print the number of line {line}" suffix
+    | .lineNumber suffix line => withSuffix s!"print the number of line {line}" suffix
     | .shell command => s!"run `{command}`"
     | .null line => s!"print line {line} and move there"
 

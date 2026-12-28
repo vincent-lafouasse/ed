@@ -183,53 +183,53 @@ def quitAddresses := resolves onLineFourOfFive [
 
 def singleAddresses := resolves onLineFourOfFive [
   .basic [.look] [
-    ("1p", .ok (.print 1 1 none)),
-    (".p", .ok (.print 4 4 none)),
-    ("$p", .ok (.print 5 5 none)),
-    ("+p", .ok (.print 5 5 none)),
-    ("-3p", .ok (.print 1 1 none)),
-    ("$-2p", .ok (.print 3 3 none)),
-    ("1 2p", .ok (.print 3 3 none))],
+    ("1p", .ok (.print none 1 1)),
+    (".p", .ok (.print none 4 4)),
+    ("$p", .ok (.print none 5 5)),
+    ("+p", .ok (.print none 5 5)),
+    ("-3p", .ok (.print none 1 1)),
+    ("$-2p", .ok (.print none 3 3)),
+    ("1 2p", .ok (.print none 3 3))],
   .basic [.display] [
-    ("2pn", .ok (.print 2 2 (some .number)))],
+    ("2pn", .ok (.print (some .number) 2 2))],
   .basic [.marks] [
-    ("'ap", .ok (.print 2 2 none)),
-    ("'a+2p", .ok (.print 4 4 none))]]
+    ("'ap", .ok (.print none 2 2)),
+    ("'a+2p", .ok (.print none 4 4))]]
 
 def commandDefaults := resolves onLineFourOfFive [
   .basic [.look] [
-    ("p", .ok (.print 4 4 none)),
+    ("p", .ok (.print none 4 4)),
     ("", .ok (.null 5)),
     (".", .ok (.null 4)),
     ("2", .ok (.null 2))],
   .basic [.display] [
-    ("pl", .ok (.print 4 4 (some .list)))]]
+    ("pl", .ok (.print (some .list) 4 4))]]
 
 def ranges := resolves onLineFourOfFive [
   .basic [.look] [
-    ("1,3p", .ok (.print 1 3 none)),
-    ("2,2p", .ok (.print 2 2 none)),
-    ("-2,.p", .ok (.print 2 4 none))],
+    ("1,3p", .ok (.print none 1 3)),
+    ("2,2p", .ok (.print none 2 2)),
+    ("-2,.p", .ok (.print none 2 4))],
   .basic [.display] [
-    ("1,$pn", .ok (.print 1 5 (some .number)))],
+    ("1,$pn", .ok (.print (some .number) 1 5))],
   .basic [.marks] [
-    ("'a,'bp", .ok (.print 2 3 none))]]
+    ("'a,'bp", .ok (.print none 2 3))]]
 
 def omittedRangeSides := resolves onLineFourOfFive [
   .basic [.look] [
-    (",p", .ok (.print 1 5 none)),
-    (";p", .ok (.print 4 5 none)),
-    (",3p", .ok (.print 1 3 none)),
-    (";5p", .ok (.print 4 5 none)),
-    ("3,p", .ok (.print 3 3 none)),
-    ("3;p", .ok (.print 3 3 none))]]
+    (",p", .ok (.print none 1 5)),
+    (";p", .ok (.print none 4 5)),
+    (",3p", .ok (.print none 1 3)),
+    (";5p", .ok (.print none 4 5)),
+    ("3,p", .ok (.print none 3 3)),
+    ("3;p", .ok (.print none 3 3))]]
 
 def semicolonMovesCurrentLine := resolves onLineFourOfFive [
   .basic [.look] [
-    ("2,+1p", .ok (.print 2 5 none)),
-    ("2;+1p", .ok (.print 2 3 none)),
-    ("1;.p", .ok (.print 1 1 none)),
-    ("1,.p", .ok (.print 1 4 none))]]
+    ("2,+1p", .ok (.print none 2 5)),
+    ("2;+1p", .ok (.print none 2 3)),
+    ("1;.p", .ok (.print none 1 1)),
+    ("1,.p", .ok (.print none 1 4))]]
 
 def invalidLines := resolves onLineFourOfFive [
   .basic [.look] [
@@ -244,8 +244,8 @@ def invalidLines := resolves onLineFourOfFive [
     ("'zp", .error (.unsetMark 'z'))],
   .compliance [.look] [
     ("1-2p", .error (.lineOutOfRange (-1))),
-    ("$+1-1p", .ok (.print 5 5 none)),
-    ("-6+3p", .ok (.print 1 1 none))]]
+    ("$+1-1p", .ok (.print none 5 5)),
+    ("-6+3p", .ok (.print none 1 1))]]
 
 def nullPastLastLine := resolves { currentLine := 5, lastLine := 5 } [
   .basic [.look] [
@@ -262,13 +262,13 @@ def discardedAddresses := resolves onLineFourOfFive [
   .basic [.look] [
     ("1,3", .ok (.null 3)),
     (",", .ok (.null 5)),
-    ("1,2,3p", .ok (.print 2 3 none)),
-    ("1;2;+1p", .ok (.print 2 3 none)),
-    (",,p", .ok (.print 5 5 none))],
+    ("1,2,3p", .ok (.print none 2 3)),
+    ("1;2;+1p", .ok (.print none 2 3)),
+    (",,p", .ok (.print none 5 5))],
   .compliance [.look] [
-    ("1,2,3,4p", .ok (.print 3 4 none)),
-    ("1,2;+1p", .ok (.print 2 3 none)),
-    ("3,,p", .ok (.print 3 3 none))]]
+    ("1,2,3,4p", .ok (.print none 3 4)),
+    ("1,2;+1p", .ok (.print none 2 3)),
+    ("3,,p", .ok (.print none 3 3))]]
 
 def commandsWithoutAddresses := resolves onLineFourOfFive [
   .basic [.look] [
@@ -290,117 +290,117 @@ def commandsWithoutAddresses := resolves onLineFourOfFive [
 
 def defaultAddresses := resolves onLineFourOfFive [
   .basic [.look] [
-    ("=", .ok (.lineNumber 5 none))],
+    ("=", .ok (.lineNumber none 5))],
   .basic [.change] [
-    ("a", .ok (.append 4 none)),
-    ("i", .ok (.insert 4 none)),
-    ("c", .ok (.change 4 4 none)),
-    ("d", .ok (.delete 4 4 none))],
+    ("a", .ok (.append none 4)),
+    ("i", .ok (.insert none 4)),
+    ("c", .ok (.change none 4 4)),
+    ("d", .ok (.delete none 4 4))],
   .basic [.save] [
-    ("w", .ok (.write 1 5 none))],
+    ("w", .ok (.write none 1 5))],
   .basic [.display] [
-    ("l", .ok (.list 4 4 none)),
-    ("n", .ok (.number 4 4 none)),
-    ("z", .ok (.scroll 5 none none)),
-    ("dp", .ok (.delete 4 4 (some .print))),
-    ("=l", .ok (.lineNumber 5 (some .list)))],
+    ("l", .ok (.list none 4 4)),
+    ("n", .ok (.number none 4 4)),
+    ("z", .ok (.scroll none none 5)),
+    ("dp", .ok (.delete (some .print) 4 4)),
+    ("=l", .ok (.lineNumber (some .list) 5))],
   .basic [.move] [
-    ("j", .ok (.join 4 5 none))],
+    ("j", .ok (.join none 4 5))],
   .basic [.files] [
-    ("r", .ok (.read 5 none))]]
+    ("r", .ok (.read none 5))]]
 
 def givenAddresses := resolves onLineFourOfFive [
   .basic [.look] [
-    (".=", .ok (.lineNumber 4 none)),
-    ("0=", .ok (.lineNumber 0 none))],
+    (".=", .ok (.lineNumber none 4)),
+    ("0=", .ok (.lineNumber none 0))],
   .basic [.change] [
-    ("0a", .ok (.append 0 none)),
-    ("2a", .ok (.append 2 none)),
-    ("$a", .ok (.append 5 none)),
-    ("1i", .ok (.insert 1 none)),
-    ("2,3c", .ok (.change 2 3 none)),
-    ("1d", .ok (.delete 1 1 none)),
-    ("2,3d", .ok (.delete 2 3 none)),
-    (",d", .ok (.delete 1 5 none)),
-    (";d", .ok (.delete 4 5 none)),
-    ("1;+1d", .ok (.delete 1 2 none)),
-    ("0i", .ok (.insert 0 none)),
-    ("2c", .ok (.change 2 2 none))],
+    ("0a", .ok (.append none 0)),
+    ("2a", .ok (.append none 2)),
+    ("$a", .ok (.append none 5)),
+    ("1i", .ok (.insert none 1)),
+    ("2,3c", .ok (.change none 2 3)),
+    ("1d", .ok (.delete none 1 1)),
+    ("2,3d", .ok (.delete none 2 3)),
+    (",d", .ok (.delete none 1 5)),
+    (";d", .ok (.delete none 4 5)),
+    ("1;+1d", .ok (.delete none 1 2)),
+    ("0i", .ok (.insert none 0)),
+    ("2c", .ok (.change none 2 2))],
   .basic [.save] [
-    ("2w", .ok (.write 2 2 none)),
-    ("2,3w", .ok (.write 2 3 none))],
+    ("2w", .ok (.write none 2 2)),
+    ("2,3w", .ok (.write none 2 3))],
   .basic [.display] [
-    ("2,3dn", .ok (.delete 2 3 (some .number))),
-    ("-,.l", .ok (.list 3 4 none)),
-    ("2n", .ok (.number 2 2 none)),
-    ("3l", .ok (.list 3 3 none)),
-    ("1,2n", .ok (.number 1 2 none)),
-    ("1z", .ok (.scroll 1 none none))],
+    ("2,3dn", .ok (.delete (some .number) 2 3)),
+    ("-,.l", .ok (.list none 3 4)),
+    ("2n", .ok (.number none 2 2)),
+    ("3l", .ok (.list none 3 3)),
+    ("1,2n", .ok (.number none 1 2)),
+    ("1z", .ok (.scroll none none 1))],
   .basic [.move] [
-    ("1,3j", .ok (.join 1 3 none)),
-    ("3j", .ok (.join 3 3 none))],
+    ("1,3j", .ok (.join none 1 3)),
+    ("3j", .ok (.join none 3 3))],
   .basic [.marks] [
-    ("'ai", .ok (.insert 2 none)),
-    ("'a,'bd", .ok (.delete 2 3 none)),
-    ("'b=", .ok (.lineNumber 3 none))],
+    ("'ai", .ok (.insert none 2)),
+    ("'a,'bd", .ok (.delete none 2 3)),
+    ("'b=", .ok (.lineNumber none 3))],
   .basic [.display, .marks] [
-    ("'az", .ok (.scroll 2 none none))],
+    ("'az", .ok (.scroll none none 2))],
   .basic [.files] [
-    ("0r", .ok (.read 0 none)),
-    (".r", .ok (.read 4 none))]]
+    ("0r", .ok (.read none 0)),
+    (".r", .ok (.read none 4))]]
 
 def extraAddresses := resolves onLineFourOfFive [
   .basic [.look] [
-    ("1,3=", .ok (.lineNumber 3 none))],
+    ("1,3=", .ok (.lineNumber none 3))],
   .basic [.change] [
-    ("1,2a", .ok (.append 2 none)),
-    ("1;+1i", .ok (.insert 2 none)),
-    ("1,2,3d", .ok (.delete 2 3 none)),
-    ("1,3i", .ok (.insert 3 none)),
-    ("1,2,3c", .ok (.change 2 3 none))],
+    ("1,2a", .ok (.append none 2)),
+    ("1;+1i", .ok (.insert none 2)),
+    ("1,2,3d", .ok (.delete none 2 3)),
+    ("1,3i", .ok (.insert none 3)),
+    ("1,2,3c", .ok (.change none 2 3))],
   .basic [.display] [
-    ("1,2z", .ok (.scroll 2 none none)),
-    ("1,2,3n", .ok (.number 2 3 none))],
+    ("1,2z", .ok (.scroll none none 2)),
+    ("1,2,3n", .ok (.number none 2 3))],
   .basic [.move] [
-    ("1,2,4j", .ok (.join 2 4 none))],
+    ("1,2,4j", .ok (.join none 2 4))],
   .basic [.files] [
-    ("1,2r", .ok (.read 2 none))],
+    ("1,2r", .ok (.read none 2))],
   .compliance [.change] [
-    ("9,1a", .ok (.append 1 none))],
+    ("9,1a", .ok (.append none 1))],
   .compliance [.save] [
-    ("9,1,2w", .ok (.write 1 2 none))],
+    ("9,1,2w", .ok (.write none 1 2))],
   .compliance [.display] [
-    ("9,1,2l", .ok (.list 1 2 none))]]
+    ("9,1,2l", .ok (.list none 1 2))]]
 
 def commandsOnEmptyBuffer := resolves emptyBuffer [
   .basic [.look] [
-    ("=", .ok (.lineNumber 0 none)),
-    (".=", .ok (.lineNumber 0 none)),
-    ("0=", .ok (.lineNumber 0 none))],
+    ("=", .ok (.lineNumber none 0)),
+    (".=", .ok (.lineNumber none 0)),
+    ("0=", .ok (.lineNumber none 0))],
   .basic [.change] [
-    ("a", .ok (.append 0 none)),
-    ("0a", .ok (.append 0 none)),
-    ("$a", .ok (.append 0 none)),
-    ("i", .ok (.insert 0 none)),
-    ("0i", .ok (.insert 0 none))],
+    ("a", .ok (.append none 0)),
+    ("0a", .ok (.append none 0)),
+    ("$a", .ok (.append none 0)),
+    ("i", .ok (.insert none 0)),
+    ("0i", .ok (.insert none 0))],
   .basic [.files] [
-    ("r", .ok (.read 0 none)),
-    ("0r", .ok (.read 0 none))]]
+    ("r", .ok (.read none 0)),
+    ("0r", .ok (.read none 0))]]
 
 def suffixes := resolves onLineFourOfFive [
   .basic [.display] [
-    ("ap", .ok (.append 4 (some .print))),
-    ("in", .ok (.insert 4 (some .number))),
-    ("cl", .ok (.change 4 4 (some .list))),
-    ("lp", .ok (.list 4 4 (some .print))),
-    ("nl", .ok (.number 4 4 (some .list))),
-    ("zn", .ok (.scroll 5 none (some .number)))],
+    ("ap", .ok (.append (some .print) 4)),
+    ("in", .ok (.insert (some .number) 4)),
+    ("cl", .ok (.change (some .list) 4 4)),
+    ("lp", .ok (.list (some .print) 4 4)),
+    ("nl", .ok (.number (some .list) 4 4)),
+    ("zn", .ok (.scroll none (some .number) 5))],
   .basic [.display, .help] [
     ("hl", .ok (.help (some .list))),
     ("Hp", .ok (.helpMode (some .print))),
     ("Pn", .ok (.promptMode (some .number)))],
   .basic [.display, .move] [
-    ("jn", .ok (.join 4 5 (some .number)))],
+    ("jn", .ok (.join (some .number) 4 5))],
   .basic [.display, .undo] [
     ("un", .ok (.undo (some .number)))]]
 
@@ -660,7 +660,7 @@ def argumentsOnEmptyBuffer := resolves emptyBuffer [
   .basic [.marks] [
     ("kx", .error (.lineOutOfRange 0))],
   .basic [.files] [
-    ("r file", .ok (.read 0 (some "file"))),
+    ("r file", .ok (.read (some "file") 0)),
     ("e file", .ok (.edit (some "file")))],
   .basic [.substitute] [
     ("s/a/b/", .error (.lineOutOfRange 0))]]
@@ -701,75 +701,75 @@ def invalidArguments := resolves onLineFourOfFive [
 
 def fileArguments := resolves onLineFourOfFive [
   .basic [.save] [
-    ("w file", .ok (.write 1 5 (some "file"))),
-    ("2,3w file", .ok (.write 2 3 (some "file")))],
+    ("w file", .ok (.write (some "file") 1 5)),
+    ("2,3w file", .ok (.write (some "file") 2 3))],
   .basic [.files] [
     ("e file", .ok (.edit (some "file"))),
     ("E file", .ok (.forceEdit (some "file"))),
     ("f file", .ok (.filename (some "file"))),
-    ("r file", .ok (.read 5 (some "file"))),
-    ("0r file", .ok (.read 0 (some "file")))],
+    ("r file", .ok (.read (some "file") 5)),
+    ("0r file", .ok (.read (some "file") 0))],
   .basic [.shell] [
-    ("r !ls", .ok (.read 5 (some "!ls"))),
-    (".w !wc -l", .ok (.write 4 4 (some "!wc -l"))),
+    ("r !ls", .ok (.read (some "!ls") 5)),
+    (".w !wc -l", .ok (.write (some "!wc -l") 4 4)),
     ("!ls -l", .ok (.shell "ls -l"))]]
 
 def markArguments := resolves onLineFourOfFive [
   .basic [.marks] [
-    ("kx", .ok (.mark 4 'x' none)),
-    ("1kx", .ok (.mark 1 'x' none)),
-    ("$kp", .ok (.mark 5 'p' none)),
-    ("'akb", .ok (.mark 2 'b' none)),
-    ("1,3kx", .ok (.mark 3 'x' none))],
+    ("kx", .ok (.mark 'x' none 4)),
+    ("1kx", .ok (.mark 'x' none 1)),
+    ("$kp", .ok (.mark 'p' none 5)),
+    ("'akb", .ok (.mark 'b' none 2)),
+    ("1,3kx", .ok (.mark 'x' none 3))],
   .basic [.display, .marks] [
-    ("kxn", .ok (.mark 4 'x' (some .number)))]]
+    ("kxn", .ok (.mark 'x' (some .number) 4))]]
 
 def scrollCounts := resolves onLineFourOfFive [
   .basic [.display] [
-    ("z5", .ok (.scroll 5 (some 5) none)),
-    ("1z2", .ok (.scroll 1 (some 2) none)),
-    (".z12", .ok (.scroll 4 (some 12) none)),
-    ("1,3z2", .ok (.scroll 3 (some 2) none)),
-    ("2z3n", .ok (.scroll 2 (some 3) (some .number)))]]
+    ("z5", .ok (.scroll (some 5) none 5)),
+    ("1z2", .ok (.scroll (some 2) none 1)),
+    (".z12", .ok (.scroll (some 12) none 4)),
+    ("1,3z2", .ok (.scroll (some 2) none 3)),
+    ("2z3n", .ok (.scroll (some 3) (some .number) 2))]]
 
 def destinations := resolves onLineFourOfFive [
   .basic [.move] [
-    ("m0", .ok (.move 4 4 0 none)),
-    ("m$", .ok (.move 4 4 5 none)),
-    ("1,2m3", .ok (.move 1 2 3 none)),
-    ("1m.", .ok (.move 1 1 4 none)),
-    ("1m+1", .ok (.move 1 1 5 none)),
-    ("t0", .ok (.copy 4 4 0 none)),
-    ("t.", .ok (.copy 4 4 4 none)),
-    ("1,3t2", .ok (.copy 1 3 2 none)),
-    (",t$", .ok (.copy 1 5 5 none)),
-    ("1,3m0", .ok (.move 1 3 0 none)),
-    ("1,3m3", .ok (.move 1 3 3 none)),
-    ("2,4m1", .ok (.move 2 4 1 none))],
+    ("m0", .ok (.move 0 none 4 4)),
+    ("m$", .ok (.move 5 none 4 4)),
+    ("1,2m3", .ok (.move 3 none 1 2)),
+    ("1m.", .ok (.move 4 none 1 1)),
+    ("1m+1", .ok (.move 5 none 1 1)),
+    ("t0", .ok (.copy 0 none 4 4)),
+    ("t.", .ok (.copy 4 none 4 4)),
+    ("1,3t2", .ok (.copy 2 none 1 3)),
+    (",t$", .ok (.copy 5 none 1 5)),
+    ("1,3m0", .ok (.move 0 none 1 3)),
+    ("1,3m3", .ok (.move 3 none 1 3)),
+    ("2,4m1", .ok (.move 1 none 2 4))],
   .basic [.display, .move] [
-    ("1,2m$-1p", .ok (.move 1 2 4 (some .print)))],
+    ("1,2m$-1p", .ok (.move 4 (some .print) 1 2))],
   .basic [.move, .marks] [
-    ("1m'b", .ok (.move 1 1 3 none))],
+    ("1m'b", .ok (.move 3 none 1 1))],
   .basic [.display, .move, .marks] [
-    ("1t'an", .ok (.copy 1 1 2 (some .number)))]]
+    ("1t'an", .ok (.copy 2 (some .number) 1 1))]]
 
 def regexArguments := resolves onLineFourOfFive [
   .basic [.substitute] [
-    ("s/a/b/", .ok (.substitute 4 4 "/a/b/")),
-    (",s/a/b/g", .ok (.substitute 1 5 "/a/b/g")),
-    ("1s/a/b/", .ok (.substitute 1 1 "/a/b/"))],
+    ("s/a/b/", .ok (.substitute "/a/b/" 4 4)),
+    (",s/a/b/g", .ok (.substitute "/a/b/g" 1 5)),
+    ("1s/a/b/", .ok (.substitute "/a/b/" 1 1))],
   .basic [.marks, .substitute] [
-    ("'a,'bs/a/b/", .ok (.substitute 2 3 "/a/b/"))],
+    ("'a,'bs/a/b/", .ok (.substitute "/a/b/" 2 3))],
   .basic [.global] [
-    ("g/re/p", .ok (.global 1 5 "/re/p")),
-    ("2,3g/re/d", .ok (.global 2 3 "/re/d")),
-    ("v/re/p", .ok (.globalNonMatched 1 5 "/re/p")),
-    ("3g/re/p", .ok (.global 3 3 "/re/p")),
-    ("2,3v/re/p", .ok (.globalNonMatched 2 3 "/re/p"))],
+    ("g/re/p", .ok (.global "/re/p" 1 5)),
+    ("2,3g/re/d", .ok (.global "/re/d" 2 3)),
+    ("v/re/p", .ok (.globalNonMatched "/re/p" 1 5)),
+    ("3g/re/p", .ok (.global "/re/p" 3 3)),
+    ("2,3v/re/p", .ok (.globalNonMatched "/re/p" 2 3))],
   .basic [.interactive] [
-    ("G/re/", .ok (.interactiveGlobal 1 5 "/re/")),
-    ("2V/re/", .ok (.interactiveGlobalNonMatched 2 2 "/re/")),
-    ("2,3G/re/", .ok (.interactiveGlobal 2 3 "/re/")),
-    ("V/re/", .ok (.interactiveGlobalNonMatched 1 5 "/re/"))]]
+    ("G/re/", .ok (.interactiveGlobal "/re/" 1 5)),
+    ("2V/re/", .ok (.interactiveGlobalNonMatched "/re/" 2 2)),
+    ("2,3G/re/", .ok (.interactiveGlobal "/re/" 2 3)),
+    ("V/re/", .ok (.interactiveGlobalNonMatched "/re/" 1 5))]]
 
 end Tests

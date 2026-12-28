@@ -242,35 +242,35 @@ structure Command.Raw where
   deriving Repr
 
 public inductive Command where
-  | append (line : Nat) (suffix : Option Command.Suffix)
-  | change (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
-  | delete (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | append (suffix : Option Command.Suffix) (line : Nat)
+  | change (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
+  | delete (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
   | edit (file : Option System.FilePath)
   | forceEdit (file : Option System.FilePath)
   | filename (file : Option System.FilePath)
-  | global (first : Nat) (last : Nat) (argument : ByteArray)
-  | interactiveGlobal (first : Nat) (last : Nat) (argument : ByteArray)
+  | global (argument : ByteArray) (first : Nat) (last : Nat)
+  | interactiveGlobal (argument : ByteArray) (first : Nat) (last : Nat)
   | help (suffix : Option Command.Suffix)
   | helpMode (suffix : Option Command.Suffix)
-  | insert (line : Nat) (suffix : Option Command.Suffix)
-  | join (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
-  | mark (line : Nat) (name : UInt8) (suffix : Option Command.Suffix)
-  | list (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
-  | move (first : Nat) (last : Nat) (destination : Nat) (suffix : Option Command.Suffix)
-  | number (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
-  | print (first : Nat) (last : Nat) (suffix : Option Command.Suffix)
+  | insert (suffix : Option Command.Suffix) (line : Nat)
+  | join (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
+  | mark (name : UInt8) (suffix : Option Command.Suffix) (line : Nat)
+  | list (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
+  | move (destination : Nat) (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
+  | number (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
+  | print (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
   | promptMode (suffix : Option Command.Suffix)
   | quit
   | forceQuit
-  | read (line : Nat) (file : Option System.FilePath)
-  | substitute (first : Nat) (last : Nat) (argument : ByteArray)
-  | copy (first : Nat) (last : Nat) (destination : Nat) (suffix : Option Command.Suffix)
+  | read (file : Option System.FilePath) (line : Nat)
+  | substitute (argument : ByteArray) (first : Nat) (last : Nat)
+  | copy (destination : Nat) (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
   | undo (suffix : Option Command.Suffix)
-  | globalNonMatched (first : Nat) (last : Nat) (argument : ByteArray)
-  | interactiveGlobalNonMatched (first : Nat) (last : Nat) (argument : ByteArray)
-  | write (first : Nat) (last : Nat) (file : Option System.FilePath)
-  | scroll (line : Nat) (count : Option Nat) (suffix : Option Command.Suffix)
-  | lineNumber (line : Nat) (suffix : Option Command.Suffix)
+  | globalNonMatched (argument : ByteArray) (first : Nat) (last : Nat)
+  | interactiveGlobalNonMatched (argument : ByteArray) (first : Nat) (last : Nat)
+  | write (file : Option System.FilePath) (first : Nat) (last : Nat)
+  | scroll (count : Option Nat) (suffix : Option Command.Suffix) (line : Nat)
+  | lineNumber (suffix : Option Command.Suffix) (line : Nat)
   | shell (command : String)
   | null (line : Nat)
 
@@ -387,11 +387,11 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   let addrs := raw.addrs
   let suffix := raw.suffix
   match raw.kind with
-  | .print => make2 ctx addrs .currCurr (λ first last => .print first last suffix) true
+  | .print => make2 ctx addrs .currCurr (.print suffix) true
   | .null => make1 ctx raw.addrs .lastSucc .null true
   | .quit => make0 raw .quit
   | .forceQuit => make0 raw .forceQuit
-  | .lineNumber => make1 ctx raw.addrs .last (λ addr => .lineNumber addr raw.suffix) false
+  | .lineNumber => make1 ctx raw.addrs .last (.lineNumber raw.suffix) false
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
