@@ -392,6 +392,16 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .quit => make0 raw .quit
   | .forceQuit => make0 raw .forceQuit
   | .lineNumber => make1 ctx raw.addrs .last (.lineNumber suffix) false
+  | .append => make1 ctx addrs .curr (.append suffix) false
+  | .insert => make1 ctx addrs .curr (.insert suffix) false
+  | .change => make2 ctx addrs .currCurr (.change suffix) true
+  | .delete => make2 ctx addrs .currCurr (.delete suffix) true
+  | .list => make2 ctx addrs .currCurr (.list suffix) true
+  | .number => make2 ctx addrs .currCurr (.number suffix) true
+  | .help => make0 raw (.help suffix)
+  | .helpMode => make0 raw (.helpMode suffix)
+  | .promptMode => make0 raw (.promptMode suffix)
+  | .undo => make0 raw (.undo suffix)
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
