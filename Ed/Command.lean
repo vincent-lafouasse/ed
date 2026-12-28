@@ -333,6 +333,12 @@ def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   | some '!' => .some .shell
   | _ => none
 
+def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
+  match kind with
+  | .edit | .forceEdit | .filename | .quit | .forceQuit => false
+  | .read | .write | .shell | .null => false
+  | _ => true
+
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
     |> Command.Kind.recognise
