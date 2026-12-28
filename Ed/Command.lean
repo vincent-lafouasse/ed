@@ -378,14 +378,16 @@ def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
   let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
   checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
 
-def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
-  let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
-  checkRange ctx first last (rejectZero := true)
-    |>.map λ () => .print first last suffix
+def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
+  let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
+  checkRange ctx first last rejectZero
+    |>.map λ () => ctor first last
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
+  let addrs := raw.addrs
+  let suffix := raw.suffix
   match raw.kind with
-  | .print => makePrint ctx raw.addrs raw.suffix
+  | .print => make2 ctx addrs .currCurr (λ first last => .print first last suffix) true
   | .null => make1 ctx raw.addrs .lastSucc .null true
   | .quit => make0 raw .quit
   | .forceQuit => make0 raw .forceQuit
