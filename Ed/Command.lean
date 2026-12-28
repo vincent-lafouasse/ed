@@ -364,12 +364,18 @@ def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Excep
   checkAddr ctx addr (rejectZero := true)
     |>.map λ () => .null addr
 
+def Command.Raw.makeLineNumber (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
+  let addr := addrs.resolve1 ctx |>.getD (ctx.lastLine)
+  checkAddr ctx addr (rejectZero := true)
+    |>.map λ () => .lineNumber addr suffix
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
   | .print => makePrint ctx raw.addrs raw.suffix
   | .null => makeNull ctx raw.addrs
   | .quit => expect_zeroZeroAddresses raw .quit
   | .forceQuit => expect_zeroZeroAddresses raw .forceQuit
+  | .lineNumber => makeLineNumber ctx raw.addrs raw.suffix
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
