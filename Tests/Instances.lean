@@ -3,6 +3,7 @@
 module
 
 public import Ed.Command
+import all Ed.Address
 import all Ed.Command
 import Tests.Parser
 
