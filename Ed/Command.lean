@@ -340,13 +340,29 @@ def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except 
   else
     return if_ok
 
+def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool := false) : Except Error Unit :=
+  if addr == 0 || (rejectZero && addr == 0) || addr > ctx.lastLine then
+    throw (.lineOutOfRange addr)
+  else
+    pure ()
+
+def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool := false) : Except Error Unit := do
+  let () ← checkAddr ctx first rejectZero
+  let () ← checkAddr ctx last rejectZero
+  if first > last then
+    throw (.backwardsRange first last)
+  else
+    pure ()
+
 def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
   let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
-  return .print first last suffix
+  checkRange ctx first last (rejectZero := true)
+    |>.map λ () => .print first last suffix
 
 def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (ctx.currentLine + 1)
-  return .null addr
+  checkAddr ctx addr (rejectZero := true)
+    |>.map λ () => .null addr
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
