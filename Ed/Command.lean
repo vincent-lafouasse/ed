@@ -155,30 +155,25 @@ public structure Context where
   lastLine : Nat
   marks : List (UInt8 × Nat) := []
 
-def addOffset (off : Int) (n : Nat) : Nat :=
-  match (n : Int) + off with
-  | .ofNat i => i
-  | _ => 0
-
 inductive ResolveError
   | unknownMark (mark : UInt8)
 
-def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Nat) := do
+def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) := do
   match addr with
-  | .current => return ctx.currentLine
-  | .last => return ctx.lastLine
+  | .current => return some ctx.currentLine
+  | .last => return some ctx.lastLine
   | .implied => return none
-  | .absolute n => return n
+  | .absolute n => return some n
   | .search _dir _re => return some 670002 -- dummy
-  | .offset base n => return (← resolve base ctx).map (addOffset n)
-  | .marked mark => ctx.marks.lookup mark |>.okOr (.unknownMark mark)
+  | .offset base n => return (← resolve base ctx).map (· + n)
+  | .marked mark => return some (← ctx.marks.lookup mark |>.okOr (.unknownMark mark))
 
-def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Nat) : Context :=
+def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Int) : Context :=
   match sep with
   | .comma => ctx
-  | .semicolon => { ctx with currentLine := line }
+  | .semicolon => { ctx with currentLine := line.toNat }
 
-def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option (Array Nat)) := do
+def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option (Array Int)) := do
   match chain with
   | .address addr => return (← addr.resolve ctx).map λ addr => #[addr]
   | .chained addr sep rest =>
@@ -186,17 +181,17 @@ def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option 
     let first := given.getD (if let .comma := sep then 1 else ctx.currentLine)
     let next_if_implied := given.getD ctx.lastLine
     resolveRest rest (ctx.moveIfSemicolon sep first) #[first] next_if_implied
-where resolveRest (chain : Chain) (ctx : Context) (acc : Array Nat) (if_implied : Nat) := do
+where resolveRest (chain : Chain) (ctx : Context) (acc : Array Int) (if_implied : Int) := do
   match chain with
   | .address addr => return acc.push ((← addr.resolve ctx).getD if_implied)
   | .chained addr sep rest =>
     let line := (← addr.resolve ctx).getD if_implied
     resolveRest rest (ctx.moveIfSemicolon sep line) (acc.push line) line
 
-def Chain.resolve1 (chain : Chain) (ctx : Context) : Except ResolveError (Option Nat) := do
+def Chain.resolve1 (chain : Chain) (ctx : Context) : Except ResolveError (Option Int) := do
   return (← chain.resolve ctx) >>= Array.back?
 
-def Chain.resolve2 (chain : Chain) (ctx : Context) : Except ResolveError (Option (Nat × Nat)) := do
+def Chain.resolve2 (chain : Chain) (ctx : Context) : Except ResolveError (Option (Int × Int)) := do
   return (← chain.resolve ctx) >>= λ addrs =>
     match h : addrs.size with
     | n + 2 => .some (addrs[n], addrs[n + 1])
@@ -409,13 +404,13 @@ def Command.Error.ofResolveError (err : Address.ResolveError) : Error :=
   match err with
   | .unknownMark name => .unknownMark name
 
-def Command.checkAddr (ctx : Address.Context) (addr : Nat) (zero : ZeroPolicy) : Except Error Nat :=
+def Command.checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
   if addr < zero.firstLine || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
   else
-    pure addr
+    pure addr.toNat
 
-def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
+def Command.checkRange (ctx : Address.Context) (first : Int) (last : Int) (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
   let first ← checkAddr ctx first zero
   let last ← checkAddr ctx last zero
   if first > last then
@@ -441,7 +436,7 @@ inductive DefaultAddr2
   | currSucc
   | all
 
-def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat :=
+def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Int × Int :=
   match self with
   | .currCurr => (ctx.currentLine, ctx.currentLine)
   | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
