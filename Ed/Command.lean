@@ -167,6 +167,9 @@ def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   | .chained _addr _sep _rest => .some #[670005] -- dummy
   | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
 
+def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
+  chain.resolve ctx >>= Array.back?
+
 def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
   chain.resolve ctx >>= λ addrs =>
     match h : addrs.size with
