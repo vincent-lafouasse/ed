@@ -458,6 +458,11 @@ def Command.scrollCount (argument : ByteArray) : Except Error (Option Nat) :=
   | some 0 => throw (.invalidArgument argument)
   | count => pure count
 
+def Command.fileName (argument : ByteArray) : Except Error (Option System.FilePath) := do
+  if argument.isEmpty then return none
+  let some name := String.fromUTF8? argument | throw (.invalidArgument argument)
+  return some name
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
@@ -480,14 +485,14 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
   | .undo => make0 len (.undo suffix)
-  | .edit => throw (.unimplemented .edit)
-  | .forceEdit => throw (.unimplemented .forceEdit)
-  | .filename => throw (.unimplemented .filename)
+  | .edit => make0 len (.edit (← fileName raw.argument))
+  | .forceEdit => make0 len (.forceEdit (← fileName raw.argument))
+  | .filename => make0 len (.filename (← fileName raw.argument))
   | .global => throw (.unimplemented .global)
   | .interactiveGlobal => throw (.unimplemented .interactiveGlobal)
   | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) .rejectZero
   | .move => throw (.unimplemented .move)
-  | .read => throw (.unimplemented .read)
+  | .read => make1 ctx addrs .last (.read (← fileName raw.argument)) .allowZero
   | .substitute => throw (.unimplemented .substitute)
   | .copy => throw (.unimplemented .copy)
   | .globalNonMatched => throw (.unimplemented .globalNonMatched)
