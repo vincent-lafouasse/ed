@@ -559,20 +559,20 @@ def commandArguments := parserGroups parseRaw [
     }),
     ("tl", .ok { kind := .copy, addrs := .address .implied, suffix := some .list })],
   .basic [.marks] [
-    ("kx", .ok { kind := .mark, addrs := .address .implied, argument := "x" }),
-    ("kp", .ok { kind := .mark, addrs := .address .implied, argument := "p" }),
-    ("kn", .ok { kind := .mark, addrs := .address .implied, argument := "n" })],
+    ("kx", .ok { kind := .mark, addrs := .address .implied, argument := 'x' }),
+    ("kp", .ok { kind := .mark, addrs := .address .implied, argument := 'p' }),
+    ("kn", .ok { kind := .mark, addrs := .address .implied, argument := 'n' })],
   .basic [.display, .marks] [
     ("kxp", .ok {
       kind := .mark
       addrs := .address .implied
-      argument := "x"
+      argument := 'x'
       suffix := some .print
     }),
     ("kpp", .ok {
       kind := .mark
       addrs := .address .implied
-      argument := "p"
+      argument := 'p'
       suffix := some .print
     })],
   .basic [.move, .marks] [

@@ -50,13 +50,6 @@ public inductive Command.Suffix where
   | number
   deriving Repr
 
-structure Command.Raw where
-  kind : Kind
-  addrs : Address.Chain
-  argument : ByteArray := ByteArray.empty
-  suffix : Option Suffix := none
-  deriving Repr
-
 public inductive Command where
   | append (suffix : Option Command.Suffix) (line : Nat)
   | change (suffix : Option Command.Suffix) (first : Nat) (last : Nat)
@@ -159,7 +152,7 @@ inductive Command.ArgumentKind
   | destination
   | text
 
-def Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
+abbrev Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
   match kind with
   | .edit | .forceEdit | .filename | .read | .write => .file
   | .mark => .mark
@@ -169,17 +162,30 @@ def Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
   | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => .text
   | _ => .none
 
+abbrev Command.ArgumentKind.Type (kind : ArgumentKind) : Type :=
+  match kind with
+  | .mark => UInt8
+  | _ => ByteArray
+
+instance (kind : Command.ArgumentKind) : Repr kind.Type :=
+  match kind with
+  | .mark => inferInstanceAs (Repr UInt8)
+  | .none | .file | .count | .destination | .text => inferInstanceAs (Repr ByteArray)
+
 def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
-    Except Error (ByteArray × My.ByteSlice) := do
+    Except Error (kind.Type × My.ByteSlice) :=
   match kind with
   | .none => return (.empty, input)
-  | .file =>
+  | .file => do
     unless input.front?.any UInt8.isWhitespace do return (.empty, input)
     return (input.dropWhile UInt8.isWhitespace |>.toByteArray, .empty)
-  | .mark => return (input.take 1 |>.toByteArray, input.popFront)
+  | .mark => do
+    let some name := input.front?.filter UInt8.isLower
+      | throw (.invalidArgument (input.take 1).toByteArray)
+    return (name, input.popFront)
   | .count =>
     return (input.takeWhile UInt8.isDigit |>.toByteArray, input.dropWhile UInt8.isDigit)
-  | .destination =>
+  | .destination => do
     let (_, rest) ← Address.parse input |>.mapError .ofAddrError
     return (input.take (input.size - rest.size) |>.toByteArray, rest)
   | .text => return (input.toByteArray, .empty)
@@ -189,6 +195,13 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
     |> Command.Kind.recognise
     |>.map (λ kind => (kind, input.popFront.toByteArray))
     |>.okOr (.unknownCommand input.toByteArray)
+
+structure Command.Raw where
+  kind : Kind
+  addrs : Address.Chain
+  argument : kind.argumentKind.Type := by exact ByteArray.empty
+  suffix : Option Suffix := none
+  deriving Repr
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
@@ -272,9 +285,6 @@ def Command.resolveRange (ctx : Address.Context) (addrs : Address.Chain) (defaul
 def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   resolveRange ctx addrs default zero |>.map λ (first, last) => ctor first last
 
-def Command.markName (argument : ByteArray) : Except Error UInt8 :=
-  My.ByteSlice.front? argument |>.filter UInt8.isLower |>.okOr (.invalidArgument argument)
-
 def Command.scrollCount (argument : ByteArray) : Except Error (Option Nat) :=
   match Address.parseInteger argument |>.snd with
   | some 0 => throw (.invalidArgument argument)
@@ -295,10 +305,9 @@ def Command.destination (ctx : Address.Context) (argument : ByteArray) : Except 
   checkAddr ctx line .allowZero
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
-  let addrs := raw.addrs
-  let suffix := raw.suffix
-  let len := raw.addrs.length
-  match raw.kind with
+  let { kind, addrs, argument, suffix } := raw
+  let len := addrs.length
+  match (dependent := true) kind with
   | .print => make2 ctx addrs .currCurr (.print suffix) .rejectZero
   | .null => make1 ctx addrs .currSucc .null .rejectZero
   | .quit => make0 len .quit
@@ -311,36 +320,36 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .list => make2 ctx addrs .currCurr (.list suffix) .rejectZero
   | .number => make2 ctx addrs .currCurr (.number suffix) .rejectZero
   | .join => make2 ctx addrs .currSucc (.join suffix) .rejectZero
-  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount raw.argument) suffix) .rejectZero
+  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount argument) suffix) .rejectZero
   | .help => make0 len (.help suffix)
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
   | .undo => make0 len (.undo suffix)
-  | .edit => make0 len (.edit (← fileName raw.argument))
-  | .forceEdit => make0 len (.forceEdit (← fileName raw.argument))
-  | .filename => make0 len (.filename (← fileName raw.argument))
-  | .global => make2 ctx addrs .all (.global (← nonEmpty raw.argument)) .rejectZero
+  | .edit => make0 len (.edit (← fileName argument))
+  | .forceEdit => make0 len (.forceEdit (← fileName argument))
+  | .filename => make0 len (.filename (← fileName argument))
+  | .global => make2 ctx addrs .all (.global (← nonEmpty argument)) .rejectZero
   | .interactiveGlobal =>
-    make2 ctx addrs .all (.interactiveGlobal (← nonEmpty raw.argument)) .rejectZero
-  | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) .rejectZero
+    make2 ctx addrs .all (.interactiveGlobal (← nonEmpty argument)) .rejectZero
+  | .mark => make1 ctx addrs .curr (.mark argument suffix) .rejectZero
   | .move =>
-    let dest ← destination ctx raw.argument
+    let dest ← destination ctx argument
     let (first, last) ← resolveRange ctx addrs .currCurr .rejectZero
     if first ≤ dest && dest < last then throw (.destinationInsideRange dest)
     return .move dest suffix first last
-  | .read => make1 ctx addrs .last (.read (← fileName raw.argument)) .allowZero
-  | .substitute => make2 ctx addrs .currCurr (.substitute (← nonEmpty raw.argument)) .rejectZero
+  | .read => make1 ctx addrs .last (.read (← fileName argument)) .allowZero
+  | .substitute => make2 ctx addrs .currCurr (.substitute (← nonEmpty argument)) .rejectZero
   | .copy =>
-    make2 ctx addrs .currCurr (.copy (← destination ctx raw.argument) suffix) .rejectZero
+    make2 ctx addrs .currCurr (.copy (← destination ctx argument) suffix) .rejectZero
   | .globalNonMatched =>
-    make2 ctx addrs .all (.globalNonMatched (← nonEmpty raw.argument)) .rejectZero
+    make2 ctx addrs .all (.globalNonMatched (← nonEmpty argument)) .rejectZero
   | .interactiveGlobalNonMatched =>
-    make2 ctx addrs .all (.interactiveGlobalNonMatched (← nonEmpty raw.argument)) .rejectZero
+    make2 ctx addrs .all (.interactiveGlobalNonMatched (← nonEmpty argument)) .rejectZero
   | .write =>
     let zero := if len = 0 then .allowZero else .rejectZero
-    make2 ctx addrs .all (.write (← fileName raw.argument)) zero
+    make2 ctx addrs .all (.write (← fileName argument)) zero
   | .shell =>
-    let some command := String.fromUTF8? raw.argument | throw (.invalidArgument raw.argument)
+    let some command := String.fromUTF8? argument | throw (.invalidArgument argument)
     make0 len (.shell command)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :

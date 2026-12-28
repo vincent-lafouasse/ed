@@ -14,12 +14,18 @@ instance : Coe Char UInt8 where
   coe := Char.toUInt8
 
 deriving instance BEq for Address.ParseError
-deriving instance BEq for Command.Kind
+deriving instance DecidableEq for Command.Kind
 deriving instance BEq for Command.Suffix
 deriving instance BEq for SearchDirection
 deriving instance BEq for Address
 deriving instance BEq for Address.Separator
 deriving instance BEq for Address.Chain
+
+instance (kind : Command.ArgumentKind) : BEq kind.Type :=
+  match kind with
+  | .mark => inferInstanceAs (BEq UInt8)
+  | .none | .file | .count | .destination | .text => inferInstanceAs (BEq ByteArray)
+
 deriving instance BEq for Command.Raw
 deriving instance BEq for Command
 deriving instance BEq for Command.Error
@@ -111,9 +117,15 @@ instance : ToString Command.Suffix where
     | .list => "list"
     | .number => "number"
 
+def showArgument (kind : Command.ArgumentKind) (argument : kind.Type) : String :=
+  match kind with
+  | .mark => showMark argument
+  | .none | .file | .count | .destination | .text => showBytes argument
+
 instance : ToString Command.Raw where
   toString raw :=
-    let argument := if raw.argument.isEmpty then "" else s!", argument: `{showBytes raw.argument}`"
+    let argument := showArgument _ raw.argument
+    let argument := if argument.isEmpty then "" else s!", argument: `{argument}`"
     let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
     s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
