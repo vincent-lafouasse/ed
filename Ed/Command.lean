@@ -147,14 +147,19 @@ public structure Context where
   lastLine : Nat
   marks : List (UInt8 × Nat) := []
 
-partial def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
+def addOffset (off : Int) (n : Nat) : Nat :=
+  match (n : Int) + off with
+  | .ofNat i => i
+  | _ => 0
+
+def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
   | .current => some ctx.currentLine
   | .last => some ctx.lastLine
   | .implied => none
   | .absolute n => some n
   | .search _dir _re => some 670002 -- dummy
-  | .offset _base _n => some 670003 -- dummy
+  | .offset base n => resolve base ctx |>.map (addOffset n)
   | .marked _mark => some 670004 -- dummy
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
