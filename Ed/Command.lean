@@ -500,7 +500,9 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .write =>
     let zero := if len = 0 then .allowZero else .rejectZero
     make2 ctx addrs .all (.write (← fileName raw.argument)) zero
-  | .shell => throw (.unimplemented .shell)
+  | .shell =>
+    let some command := String.fromUTF8? raw.argument | throw (.invalidArgument raw.argument)
+    make0 len (.shell command)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
     Except Error Command :=
