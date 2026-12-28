@@ -160,7 +160,7 @@ def addOffset (off : Int) (n : Nat) : Nat :=
   | .ofNat i => i
   | _ => 0
 
-def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
+def resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
   | .current => some ctx.currentLine
   | .last => some ctx.lastLine
@@ -466,6 +466,12 @@ def Command.fileName (argument : ByteArray) : Except Error (Option System.FilePa
 def Command.nonEmpty (argument : ByteArray) : Except Error ByteArray :=
   if argument.isEmpty then throw (.invalidArgument argument) else pure argument
 
+def Command.destination (ctx : Address.Context) (argument : ByteArray) : Except Error Nat := do
+  let (addr, _) ← Address.parse argument |>.mapError .ofAddrError
+  let line := addr.resolve ctx |>.getD ctx.currentLine
+  let () ← checkAddr ctx line .allowZero
+  return line
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
@@ -498,7 +504,8 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .move => throw (.unimplemented .move)
   | .read => make1 ctx addrs .last (.read (← fileName raw.argument)) .allowZero
   | .substitute => make2 ctx addrs .currCurr (.substitute (← nonEmpty raw.argument)) .rejectZero
-  | .copy => throw (.unimplemented .copy)
+  | .copy =>
+    make2 ctx addrs .currCurr (.copy (← destination ctx raw.argument) suffix) .rejectZero
   | .globalNonMatched =>
     make2 ctx addrs .all (.globalNonMatched (← nonEmpty raw.argument)) .rejectZero
   | .interactiveGlobalNonMatched =>
