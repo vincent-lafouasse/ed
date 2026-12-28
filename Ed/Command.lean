@@ -340,8 +340,8 @@ def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except 
   else
     return if_ok
 
-def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool := false) : Except Error Unit :=
-  if addr == 0 || (rejectZero && addr == 0) || addr > ctx.lastLine then
+def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) : Except Error Unit :=
+  if (rejectZero && addr == 0) || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
   else
     pure ()
@@ -366,7 +366,7 @@ def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Excep
 
 def Command.Raw.makeLineNumber (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (ctx.lastLine)
-  checkAddr ctx addr (rejectZero := true)
+  checkAddr ctx addr (rejectZero := false)
     |>.map λ () => .lineNumber addr suffix
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
