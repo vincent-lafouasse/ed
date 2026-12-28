@@ -42,7 +42,7 @@ These can be tested once the code exists.
 |---|---|---|
 | `l` on long lines | it folds, and unfolding gives the line back | the width: the standard leaves it open |
 | stderr | whether anything was written | the wording: it is system-dependent |
-| exit status | zero or not | the value: the standard only says `>0` |
+| exit status | zero or not, except after an error at a terminal, where GNU ed differs | the value: the standard only says `>0` |
 | SIGINT | `?` on a line of its own | the newline GNU ed prints first; only the last suite is strict |
 | output bytes that are not UTF-8 | through `l`, which escapes them | through `p`: the driver replaces them, so a filter such as `od` is needed |
 | timing | sessions pause 150 ms around signals and terminal input | a very slow machine could need more: `pauseLength` |
@@ -51,6 +51,8 @@ These can be tested once the code exists.
 ## Where GNU ed departs from the standard
 
 The last integration suite follows the standard, so GNU ed is expected to fail all of it.
+One exception: quitting a terminal session after an error gives 0, like macOS ed. The standard and GNU
+ed say `>0`.
 
 | Session | Standard | GNU ed |
 |---|---|---|

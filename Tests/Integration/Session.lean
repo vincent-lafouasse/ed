@@ -32,6 +32,7 @@ public structure Session where
   leavesNothing : Bool := false
   diagnoses : Bool := false
   succeeds : Bool := true
+  checksExit : Bool := true
 
 namespace Session
 
@@ -58,7 +59,7 @@ def expected (session : Session) : Observation where
   prints := if session.endsAtPrompt then "\n".intercalate session.prints else toText session.prints
   leaves := if session.leavesNothing then none else some (toText session.leaves)
   stderr := if session.diagnoses then .anything else .nothing
-  succeeds := session.succeeds
+  succeeds := session.succeeds || !session.checksExit
   finishes := true
 
 def pauseLength : UInt32 := 150
@@ -142,7 +143,7 @@ def observe (ed : System.FilePath) (session : Session) : IO Observation :=
       prints := ← filtered session.filter (← IO.ofExcept stdout.get)
       leaves := ← if ← left.pathExists then some <$> IO.FS.readFile left else pure none
       stderr := if diagnostic.isEmpty then .nothing else .text (String.fromUTF8Lossy diagnostic)
-      succeeds := exitCode == some 0
+      succeeds := exitCode == some 0 || !session.checksExit
       finishes := exitCode.isSome
     }
 

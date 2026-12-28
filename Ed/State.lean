@@ -10,7 +10,6 @@ public structure State where
   context : Address.Context
   silent : Bool
   isTerminal : Bool
-  exitStatus : UInt32
 
 public def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
@@ -27,5 +26,4 @@ public def State.fromConfig (cfg : Config) : IO State := do
     }
     silent := cfg.silent
     isTerminal := ← (← IO.getStdin).isTty
-    exitStatus := 0
   }

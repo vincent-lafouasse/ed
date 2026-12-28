@@ -211,7 +211,7 @@ public def errors : List (Group (List Session)) := [
       onTerminal := true
       commands := ["1", "9p", ".="]
       prints := ["one", "?", "1"]
-      succeeds := false
+      checksExit := false
     },
     { commands := ["1-2p"], prints := ["?"], succeeds := false },
     { commands := ["-9p"], prints := ["?"], succeeds := false },
@@ -220,7 +220,7 @@ public def errors : List (Group (List Session)) := [
     { commands := ["1,9p"], prints := ["?"], succeeds := false },
     { commands := ["1Q"], prints := ["?"], succeeds := false },
     { commands := ["9p"], prints := ["?"], succeeds := false },
-    { onTerminal := true, commands := ["9p", "1p"], prints := ["?", "one"], succeeds := false }],
+    { onTerminal := true, commands := ["9p", "1p"], prints := ["?", "one"], checksExit := false }],
   .basic [.change] [
     { file := [], commands := ["c"], prints := ["?"], succeeds := false },
     { file := [], commands := ["1i"], prints := ["?"], succeeds := false }],
@@ -280,68 +280,68 @@ public def explanations : List (Group (List Session)) := [
       onTerminal := true
       commands := ["D", "h"]
       prints := ["?", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["D", "h", "h"]
       prints := ["?", "Unknown command", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["D", "1p", "h"]
       prints := ["?", "one", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["4p", "D", "h"]
       prints := ["?", "?", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["D", "H"]
       prints := ["?", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["D", "H", "4p"]
       prints := ["?", "Unknown command", "?", "Invalid address"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["D", "H", "H", "4p"]
       prints := ["?", "Unknown command", "?"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["H", "D", "4p"]
       prints := ["?", "Unknown command", "?", "Invalid address"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["H", "D", "h"]
       prints := ["?", "Unknown command", "Unknown command"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true
       commands := ["1d", "q", "h", "q"]
       prints := ["?", "Warning: buffer modified"]
-      succeeds := false
+      checksExit := false
     }],
   .basic [.display, .help] [
     {
       onTerminal := true
       commands := ["D", "hp"]
       prints := ["?", "Unknown command", "three"]
-      succeeds := false
+      checksExit := false
     }]]
 
 public def errorMessages : List (Group (List Session)) := [
@@ -541,7 +541,7 @@ public def afterwards : List (Group (List Session)) := [
       onTerminal := true
       commands := ["1", "D", ".="]
       prints := ["one", "?", "1"]
-      succeeds := false
+      checksExit := false
     },
     { commands := ["1", "", ".="], prints := ["one", "two", "2"] }],
   .basic [.change] [
@@ -566,7 +566,7 @@ public def afterwards : List (Group (List Session)) := [
       onTerminal := true
       commands := ["3s/t/x/", "1", "2s/zzz/x/", ".=", "Q"]
       prints := ["one", "?", "1"]
-      succeeds := false
+      checksExit := false
     }],
   .basic [.global] [
     { commands := ["g/o/+1p", ".="], prints := ["two", "three", "3"] }],
@@ -651,7 +651,7 @@ public def unsavedChanges : List (Group (List Session)) := [
       onTerminal := true
       commands := ["1d", "q", "1d", "q", "q"]
       prints := ["?", "?"]
-      succeeds := false
+      checksExit := false
     },
     { commands := ["1d", "w", "q"], leaves := ["two", "three"] },
     { commands := ["1d", "w other", "q"] },
@@ -661,7 +661,7 @@ public def unsavedChanges : List (Group (List Session)) := [
       onTerminal := true
       commands := ["1d", "q", "p", "q"]
       prints := ["?", "two"]
-      succeeds := false
+      checksExit := false
     },
     { commands := ["i", ".", "q"] }],
   .basic [.move] [
@@ -766,7 +766,7 @@ public def files : List (Group (List Session)) := [
       onTerminal := true
       commands := ["E other", "f"]
       prints := ["?", "other"]
-      succeeds := false
+      checksExit := false
     },
     {
       commands := ["1w new", "e new", ",p"]
@@ -1010,14 +1010,14 @@ public def terminals : List (Group (List Session)) := [
       onTerminal := true
       commands := ["D", "1p", "q"]
       prints := ["?", "one"]
-      succeeds := false
+      checksExit := false
     },
     { onTerminal := true, commands := ["p", .unterminated "\x04"], prints := ["three"] },
     {
       onTerminal := true
       commands := ["1d", .unterminated "\x04", .unterminated "\x04"]
       prints := ["?"]
-      succeeds := false
+      checksExit := false
     },
     {
       options := ["-s", "-p", "> "]
@@ -1210,7 +1210,7 @@ public def globally : List (Group (List Session)) := [
     { commands := ["g/two/a\\", "x\\", ".\\", "p", "Q"], prints := ["x"] },
     { commands := ["g/o/="], prints := ["3", "3"] },
     { commands := ["v/o/g/t/p"], prints := ["?"], succeeds := false },
-    { onTerminal := true, commands := ["g/o/D", ".="], prints := ["?", "1"], succeeds := false },
+    { onTerminal := true, commands := ["g/o/D", ".="], prints := ["?", "1"], checksExit := false },
     { commands := ["v,o,p"], prints := ["three"] }],
   .compliance [.move, .global] [
     { commands := ["g/^/m0", ",p", "Q"], prints := ["three", "two", "one"] }],
@@ -1588,6 +1588,8 @@ public def strictly : List (Group (List Session)) := [
     { commands := ["1d", "D", "w"], prints := ["?"], succeeds := false }],
   .beyondGnu [.look] [
     { commands := ["D", "1p"], prints := ["?"], succeeds := false },
+    { onTerminal := true, commands := ["D", "1p", "q"], prints := ["?", "one"] },
+    { onTerminal := true, commands := ["D"], prints := ["?"] },
     { options := ["-s", "-p", ""], commands := ["p"], prints := ["three"] },
     {
       setup := "chmod 000 file"
@@ -1606,7 +1608,7 @@ public def strictly : List (Group (List Session)) := [
       onTerminal := true
       commands := ["D\n1p", "2p", "q"]
       prints := ["?", "two"]
-      succeeds := false
+      checksExit := false
     },
     {
       onTerminal := true

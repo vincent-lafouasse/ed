@@ -53,7 +53,7 @@ Open a file and read it.
 - [ ] `-p` sets the prompt
 - [ ] an error prints `?` and changes nothing; at a terminal the next command still runs, otherwise
       `ed` stops there
-- [ ] the exit status is not zero if anything went wrong
+- [ ] the exit status is not zero after an error, except at a terminal
 
 Done when `ed` can page through a file.
 
