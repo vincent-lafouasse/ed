@@ -10,7 +10,9 @@ public meta import Ed.Address
 
 -- command ----------------------------------------------
 
-public inductive Command.Kind where
+namespace Command
+
+public inductive Kind where
   | append
   | change
   | delete
@@ -44,11 +46,13 @@ public inductive Command.Kind where
   | null
   deriving Repr
 
-public inductive Command.Suffix where
+public inductive Suffix where
   | print
   | list
   | number
   deriving Repr
+
+end Command
 
 public inductive Command where
   | append (suffix : Option Command.Suffix) (line : Nat)
@@ -83,7 +87,9 @@ public inductive Command where
   | shell (command : String)
   | null (line : Nat)
 
-public inductive Command.Error
+namespace Command
+
+public inductive Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : ByteArray)
@@ -96,7 +102,7 @@ public inductive Command.Error
 
 -- command parsing --------------------------------------
 
-def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
+def Kind.recognise (c : Option UInt8) : Option Kind :=
   match c <&> Char.ofUInt8 with
   | none => .some null
   | some 'a' => .some .append
@@ -131,20 +137,20 @@ def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   | some '!' => .some .shell
   | _ => none
 
-def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
+def Kind.acceptsSuffix (kind : Kind) : Bool :=
   match kind with
   | .edit | .forceEdit | .filename | .quit | .forceQuit => false
   | .read | .write | .shell | .null => false
   | _ => true
 
-def Command.Suffix.parse (c : UInt8) : Option Suffix :=
+def Suffix.parse (c : UInt8) : Option Suffix :=
   match Char.ofUInt8 c with
   | 'p' => pure .print
   | 'l' => pure .list
   | 'n' => pure .number
   | _ => none
 
-inductive Command.ArgumentKind
+inductive ArgumentKind
   | none
   | file
   | mark
@@ -153,7 +159,7 @@ inductive Command.ArgumentKind
   | regex
   | shell
 
-abbrev Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
+abbrev Kind.argumentKind (kind : Kind) : ArgumentKind :=
   match kind with
   | .edit | .forceEdit | .filename | .read | .write => .file
   | .mark => .mark
@@ -164,7 +170,7 @@ abbrev Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
   | .globalNonMatched | .interactiveGlobalNonMatched => .regex
   | _ => .none
 
-abbrev Command.ArgumentKind.Type (kind : ArgumentKind) : Type :=
+abbrev ArgumentKind.Type (kind : ArgumentKind) : Type :=
   match kind with
   | .none => Unit
   | .file => Option System.FilePath
@@ -174,14 +180,14 @@ abbrev Command.ArgumentKind.Type (kind : ArgumentKind) : Type :=
   | .regex => ByteArray
   | .shell => String
 
-instance (kind : Command.ArgumentKind) : Repr kind.Type :=
+instance (kind : ArgumentKind) : Repr kind.Type :=
   match kind with
   | .none | .file | .mark | .count | .destination | .regex | .shell => inferInstance
 
-def Command.utf8Argument (argument : ByteArray) : Except Error String :=
+def utf8Argument (argument : ByteArray) : Except Error String :=
   String.fromUTF8? argument |>.okOr (.invalidArgument argument)
 
-def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
+def ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
     Except Error (kind.Type × My.ByteSlice) :=
   match kind with
   | .none => return ((), input)
@@ -205,20 +211,20 @@ def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
     else return (input.toByteArray, .empty)
   | .shell => return (← utf8Argument input.toByteArray, .empty)
 
-def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
+def Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
-    |> Command.Kind.recognise
+    |> Kind.recognise
     |>.map (λ kind => (kind, input.popFront.toByteArray))
     |>.okOr (.unknownCommand input.toByteArray)
 
-structure Command.Raw where
+structure Raw where
   kind : Kind
   addrs : Address.Chain
   argument : kind.argumentKind.Type := by exact ()
   suffix : Option Suffix := none
   deriving Repr
 
-def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
+def Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let (kind, rest) ← Kind.parse input
   let (argument, rest) ← kind.argumentKind.parse rest
@@ -229,7 +235,7 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
 
 -- command resolution -----------------------------------
 
-def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
+def make0 (len : Nat) (ctor : Command) : Except Error Command :=
   if len ≠ 0 then
     throw (.unexpectedNumAddresses len)
   else
@@ -244,19 +250,19 @@ def ZeroPolicy.firstLine (self : ZeroPolicy) : Nat :=
   | .allowZero => 0
   | .rejectZero => 1
 
-def Command.Error.ofResolveError (err : Address.ResolveError) : Error :=
+def Error.ofResolveError (err : Address.ResolveError) : Error :=
   match err with
   | .unknownMark name => .unknownMark name
   | .lineOutOfRange line => .lineOutOfRange line
   | .unimplementedSearch => .ofAddrError .unimplementedSearch
 
-def Command.checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
+def checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
   if addr < zero.firstLine || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
   else
     pure addr.toNat
 
-def Command.checkRange (ctx : Address.Context) (first : Int) (last : Int) (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
+def checkRange (ctx : Address.Context) (first : Int) (last : Int) (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
   let first ← checkAddr ctx first zero
   let last ← checkAddr ctx last zero
   if first > last then
@@ -286,26 +292,26 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Int × Int 
   | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
   | .all => (min 1 ctx.lastLine, ctx.lastLine)
 
-def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command := do
+def make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command := do
   let given ← addrs.resolve1 ctx |>.mapError .ofResolveError
   let addr := given.getD (default.get ctx)
   checkAddr ctx addr zero |>.map ctor
 
-def Command.resolveRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2)
+def resolveRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2)
     (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
   let given ← addrs.resolve2 ctx |>.mapError .ofResolveError
   let (first, last) := given.getD (default.get ctx)
   checkRange ctx first last zero
 
-def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
+def make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   resolveRange ctx addrs default zero |>.map λ (first, last) => ctor first last
 
-def Command.destination (ctx : Address.Context) (addr : Address) : Except Error Nat := do
+def destination (ctx : Address.Context) (addr : Address) : Except Error Nat := do
   let given ← addr.resolve ctx |>.mapError .ofResolveError
   let line := given.getD ctx.currentLine
   checkAddr ctx line .allowZero
 
-def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
+def Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let { kind, addrs, argument, suffix } := raw
   let len := addrs.length
   match (dependent := true) kind with
@@ -349,6 +355,8 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
     make2 ctx addrs .all (.write argument) zero
   | .shell => make0 len (.shell argument)
 
-public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
+public def parse (context : Address.Context) (input : My.ByteSlice) :
     Except Error Command :=
   Raw.parse input >>= Raw.resolve context
+
+end Command
