@@ -361,11 +361,14 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
     |>.okOr (.unknownCommand input.toByteArray)
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
-  let (addrs, on_command) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let command_str := on_command.takeWhile (Combinator.not UInt8.isWhitespace)
-  let (kind, command_rest) ← Kind.parse command_str
-  unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
-  pure { kind, addrs }
+  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
+  let (kind, rest) ← Kind.parse input
+  let rest : My.ByteSlice := rest
+  if rest.isEmpty then return { kind, addrs }
+  if kind.expectsArgument rest then throw (.unimplemented kind)
+  let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toByteArray)
+  unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toByteArray)
+  pure { kind, addrs, suffix }
 
 -- command resolution -----------------------------------
 
