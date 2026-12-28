@@ -153,13 +153,13 @@ partial def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   | .last => some ctx.lastLine
   | .implied => none
   | .absolute n => some n
-  | .search _dir _re => some 67 -- XXX dummy
-  | .offset _base _n => some 67 -- XXX dummy
-  | .marked _mark => some 67 -- XXX dummy
+  | .search _dir _re => some 670002 -- dummy
+  | .offset _base _n => some 670003 -- dummy
+  | .marked _mark => some 670004 -- dummy
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
-  | .chained _addr _sep _rest => .some #[67] -- XXX dummy
+  | .chained _addr _sep _rest => .some #[670005] -- dummy
   | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
 
 def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
@@ -324,7 +324,7 @@ def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffi
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
   | .print => return makePrint ctx raw.addrs raw.suffix
-  | .null => return .null 67
+  | .null => return .null 670001 -- dummy
   | .quit => expect_zeroZeroAddresses raw .quit
   | kind => throw (.unimplemented kind)
 
