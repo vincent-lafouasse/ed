@@ -164,8 +164,16 @@ def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
-  | .chained _addr _sep _rest => .some #[670005] -- dummy
   | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
+  | .chained addr sep rest =>
+    let first := Address.resolve addr ctx |>.getD (if let .comma := sep then 1 else ctx.currentLine)
+    resolveRest rest ctx #[first] sep first
+where resolveRest chain ctx acc prev_sep prev_addr :=
+  match chain with
+  | .address addr =>
+    let this_addr := Address.resolve addr ctx |>.getD (if let .comma := prev_sep then sorry else sorry)
+    sorry
+  | .chained addr sep rest => sorry
 
 def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
   chain.resolve ctx >>= Array.back?
