@@ -169,7 +169,7 @@ def emptyBuffer : Address.Context := { currentLine := 0, lastLine := 0 }
 
 def resolves (context : Address.Context)
     (groups : List (Group (List (String × Except Command.Error Command)))) :=
-  parserGroups (λ input => parseRaw input >>= Command.Raw.resolve context) groups
+  parserGroups (λ input => parseRaw input >>= Command.Raw.resolve context) groups (toString context)
 
 def quitAddresses := resolves onLineFourOfFive [
   .basic [.look] [

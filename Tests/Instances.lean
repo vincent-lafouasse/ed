@@ -63,6 +63,11 @@ def Address.Chain.toString (chain : Address.Chain) : String :=
 instance : ToString Address.Chain where
   toString chain := s!"[{chain.toString}]"
 
+instance : ToString Address.Context where
+  toString context :=
+    let marks := context.marks.map λ (mark, line) => s!", '{Char.ofUInt8 mark} is line {line}"
+    s!"on line {context.currentLine} of {context.lastLine}{String.join marks}"
+
 instance : ToString Command.Kind where
   toString kind :=
     match kind with

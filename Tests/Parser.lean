@@ -9,20 +9,22 @@ public import Base.Collections.ByteSlice
 
 open TestSuite
 
-public def parserSuite [ToString α] [ToString β] (run : α → β) (table : List (α × β)) :
-    TestSuite α β where
+public def parserSuite [ToString α] [ToString β] (run : α → β) (table : List (α × β))
+    (context : Option String := none) : TestSuite α β where
   checker := {
     run
     report := λ case actual =>
       let expected := s!"{Ansi.dim "expected"}  {Ansi.green (toString case.expected)}"
       let actual := s!"{Ansi.dim "actual"}    {Ansi.red (toString actual)}"
-      s!"  {Ansi.bold case.name}\n    {expected}\n    {actual}"
+      let context := context.map λ context => s!"{Ansi.dim "context"}   {context}"
+      "\n    ".intercalate (s!"  {Ansi.bold case.name}" :: context.toList ++ [expected, actual])
   }
   cases := table.map λ (input, expected) => { name := s!"`{input}`", input, expected }
 
 public def parserGroups [ToString α] [ToString β] (run : α → β)
-    (groups : List (Group (List (α × β)))) : List (Group (TestSuite α β)) :=
-  groups.map (parserSuite run <$> ·)
+    (groups : List (Group (List (α × β)))) (context : Option String := none) :
+    List (Group (TestSuite α β)) :=
+  groups.map ((parserSuite run · context) <$> ·)
 
 public def showBytes (bytes : ByteArray) : String :=
   (String.fromUTF8? bytes).getD (toString bytes)
