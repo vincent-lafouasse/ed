@@ -463,6 +463,9 @@ def Command.fileName (argument : ByteArray) : Except Error (Option System.FilePa
   let some name := String.fromUTF8? argument | throw (.invalidArgument argument)
   return some name
 
+def Command.nonEmpty (argument : ByteArray) : Except Error ByteArray :=
+  if argument.isEmpty then throw (.invalidArgument argument) else pure argument
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
@@ -488,15 +491,18 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .edit => make0 len (.edit (← fileName raw.argument))
   | .forceEdit => make0 len (.forceEdit (← fileName raw.argument))
   | .filename => make0 len (.filename (← fileName raw.argument))
-  | .global => throw (.unimplemented .global)
-  | .interactiveGlobal => throw (.unimplemented .interactiveGlobal)
+  | .global => make2 ctx addrs .all (.global (← nonEmpty raw.argument)) .rejectZero
+  | .interactiveGlobal =>
+    make2 ctx addrs .all (.interactiveGlobal (← nonEmpty raw.argument)) .rejectZero
   | .mark => make1 ctx addrs .curr (.mark (← markName raw.argument) suffix) .rejectZero
   | .move => throw (.unimplemented .move)
   | .read => make1 ctx addrs .last (.read (← fileName raw.argument)) .allowZero
-  | .substitute => throw (.unimplemented .substitute)
+  | .substitute => make2 ctx addrs .currCurr (.substitute (← nonEmpty raw.argument)) .rejectZero
   | .copy => throw (.unimplemented .copy)
-  | .globalNonMatched => throw (.unimplemented .globalNonMatched)
-  | .interactiveGlobalNonMatched => throw (.unimplemented .interactiveGlobalNonMatched)
+  | .globalNonMatched =>
+    make2 ctx addrs .all (.globalNonMatched (← nonEmpty raw.argument)) .rejectZero
+  | .interactiveGlobalNonMatched =>
+    make2 ctx addrs .all (.interactiveGlobalNonMatched (← nonEmpty raw.argument)) .rejectZero
   | .write =>
     let zero := if len = 0 then .allowZero else .rejectZero
     make2 ctx addrs .all (.write (← fileName raw.argument)) zero
