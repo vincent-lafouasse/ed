@@ -35,10 +35,18 @@ public structure Session where
 
 namespace Session
 
+inductive Stderr
+  | nothing
+  | anything
+  | text (contents : String)
+
+instance : BEq Stderr where
+  beq stderr stderr' := (stderr matches .nothing) == (stderr' matches .nothing)
+
 structure Observation where
   prints : String
   leaves : Option String
-  diagnoses : Bool
+  stderr : Stderr
   succeeds : Bool
   finishes : Bool
   deriving BEq
@@ -49,7 +57,7 @@ def toText (lines : List String) : String :=
 def expected (session : Session) : Observation where
   prints := if session.endsAtPrompt then "\n".intercalate session.prints else toText session.prints
   leaves := if session.leavesNothing then none else some (toText session.leaves)
-  diagnoses := session.diagnoses
+  stderr := if session.diagnoses then .anything else .nothing
   succeeds := session.succeeds
   finishes := true
 
@@ -129,10 +137,11 @@ def observe (ed : System.FilePath) (session : Session) : IO Observation :=
     feedAll stdin (root / "pid") session
     let exitCode ← waitOrKill child
     let left := work / session.leavesIn
+    let diagnostic ← IO.ofExcept stderr.get
     pure {
       prints := ← filtered session.filter (← IO.ofExcept stdout.get)
       leaves := ← if ← left.pathExists then some <$> IO.FS.readFile left else pure none
-      diagnoses := !(← IO.ofExcept stderr.get).isEmpty
+      stderr := if diagnostic.isEmpty then .nothing else .text (String.fromUTF8Lossy diagnostic)
       succeeds := exitCode == some 0
       finishes := exitCode.isSome
     }
@@ -161,8 +170,11 @@ def describeExit (succeeds : Bool) : String :=
 def describeEnding (finishes : Bool) : String :=
   if finishes then "by itself" else s!"killed after {secondsAllowed} seconds"
 
-def describeStderr (diagnoses : Bool) : String :=
-  if diagnoses then "a diagnostic" else "nothing"
+def describeStderr (stderr : Stderr) : String :=
+  match stderr with
+  | .nothing => "nothing"
+  | .anything => "a diagnostic"
+  | .text contents => describeText contents
 
 def difference (label expected actual : String) : List String :=
   if expected == actual then [] else [
@@ -174,7 +186,8 @@ def report (name : String) (expected actual : Observation) : String :=
     s!"  {Ansi.bold name}"
       :: difference "output" (describeText expected.prints) (describeText actual.prints)
       ++ difference "file" (describeFile expected.leaves) (describeFile actual.leaves)
-      ++ difference "stderr" (describeStderr expected.diagnoses) (describeStderr actual.diagnoses)
+      ++ (if expected.stderr == actual.stderr then [] else
+        difference "stderr" (describeStderr expected.stderr) (describeStderr actual.stderr))
       ++ difference "exit" (describeExit expected.succeeds) (describeExit actual.succeeds)
       ++ difference "ended" (describeEnding expected.finishes) (describeEnding actual.finishes)
 
