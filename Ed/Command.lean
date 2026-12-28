@@ -340,18 +340,18 @@ def Command.Raw.expect_zeroZeroAddresses (raw : Raw) (if_ok : Command) : Except 
   else
     return if_ok
 
-def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Command :=
+def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffix : Option Suffix) : Except Error Command :=
   let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
-  .print first last suffix
+  return .print first last suffix
 
-def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Command :=
+def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (ctx.currentLine + 1)
-  .null addr
+  return .null addr
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
-  | .print => return makePrint ctx raw.addrs raw.suffix
-  | .null => return makeNull ctx raw.addrs
+  | .print => makePrint ctx raw.addrs raw.suffix
+  | .null => makeNull ctx raw.addrs
   | .quit => expect_zeroZeroAddresses raw .quit
   | kind => throw (.unimplemented kind)
 
