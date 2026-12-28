@@ -534,11 +534,11 @@ def commandArguments := parserGroups parseRaw [
     ("w file", .ok { kind := .write, addrs := .address .implied, argument := "file" }),
     ("w filep", .ok { kind := .write, addrs := .address .implied, argument := "filep" })],
   .basic [.display] [
-    ("z5", .ok { kind := .scroll, addrs := .address .implied, argument := "5" }),
+    ("z5", .ok { kind := .scroll, addrs := .address .implied, argument := some 5 }),
     ("z12n", .ok {
       kind := .scroll
       addrs := .address .implied
-      argument := "12"
+      argument := some 12
       suffix := some .number
     })],
   .basic [.move] [

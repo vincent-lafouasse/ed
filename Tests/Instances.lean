@@ -24,7 +24,8 @@ deriving instance BEq for Address.Chain
 instance (kind : Command.ArgumentKind) : BEq kind.Type :=
   match kind with
   | .mark => inferInstanceAs (BEq UInt8)
-  | .none | .file | .count | .destination | .text => inferInstanceAs (BEq ByteArray)
+  | .count => inferInstanceAs (BEq (Option Nat))
+  | .none | .file | .destination | .text => inferInstanceAs (BEq ByteArray)
 
 deriving instance BEq for Command.Raw
 deriving instance BEq for Command
@@ -120,7 +121,8 @@ instance : ToString Command.Suffix where
 def showArgument (kind : Command.ArgumentKind) (argument : kind.Type) : String :=
   match kind with
   | .mark => showMark argument
-  | .none | .file | .count | .destination | .text => showBytes argument
+  | .count => (argument.map ToString.toString).getD ""
+  | .none | .file | .destination | .text => showBytes argument
 
 instance : ToString Command.Raw where
   toString raw :=

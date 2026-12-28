@@ -165,12 +165,14 @@ abbrev Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
 abbrev Command.ArgumentKind.Type (kind : ArgumentKind) : Type :=
   match kind with
   | .mark => UInt8
+  | .count => Option Nat
   | _ => ByteArray
 
 instance (kind : Command.ArgumentKind) : Repr kind.Type :=
   match kind with
   | .mark => inferInstanceAs (Repr UInt8)
-  | .none | .file | .count | .destination | .text => inferInstanceAs (Repr ByteArray)
+  | .count => inferInstanceAs (Repr (Option Nat))
+  | .none | .file | .destination | .text => inferInstanceAs (Repr ByteArray)
 
 def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
     Except Error (kind.Type × My.ByteSlice) :=
@@ -184,7 +186,9 @@ def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
       | throw (.invalidArgument (input.take 1).toByteArray)
     return (name, input.popFront)
   | .count =>
-    return (input.takeWhile UInt8.isDigit |>.toByteArray, input.dropWhile UInt8.isDigit)
+    match Address.parseInteger input with
+    | (_, some 0) => throw (.invalidArgument (input.takeWhile UInt8.isDigit).toByteArray)
+    | (rest, n) => return (n, rest)
   | .destination => do
     let (_, rest) ← Address.parse input |>.mapError .ofAddrError
     return (input.take (input.size - rest.size) |>.toByteArray, rest)
@@ -199,7 +203,7 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
 structure Command.Raw where
   kind : Kind
   addrs : Address.Chain
-  argument : kind.argumentKind.Type := by exact ByteArray.empty
+  argument : kind.argumentKind.Type := by first | exact ByteArray.empty | exact none
   suffix : Option Suffix := none
   deriving Repr
 
@@ -285,11 +289,6 @@ def Command.resolveRange (ctx : Address.Context) (addrs : Address.Chain) (defaul
 def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
   resolveRange ctx addrs default zero |>.map λ (first, last) => ctor first last
 
-def Command.scrollCount (argument : ByteArray) : Except Error (Option Nat) :=
-  match Address.parseInteger argument |>.snd with
-  | some 0 => throw (.invalidArgument argument)
-  | count => pure count
-
 def Command.fileName (argument : ByteArray) : Except Error (Option System.FilePath) := do
   if argument.isEmpty then return none
   let some name := String.fromUTF8? argument | throw (.invalidArgument argument)
@@ -320,7 +319,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .list => make2 ctx addrs .currCurr (.list suffix) .rejectZero
   | .number => make2 ctx addrs .currCurr (.number suffix) .rejectZero
   | .join => make2 ctx addrs .currSucc (.join suffix) .rejectZero
-  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount argument) suffix) .rejectZero
+  | .scroll => make1 ctx addrs .currSucc (.scroll argument suffix) .rejectZero
   | .help => make0 len (.help suffix)
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
