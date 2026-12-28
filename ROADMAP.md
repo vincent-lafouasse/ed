@@ -23,6 +23,9 @@ Each step depends only on the ones above it in the tree.
 
 ## Tests
 
+`lake test` shows how far along each step is, with the first failing tests of the current one.
+A step's sessions with the real `ed` wait until the steps above it are done.
+
 Naming a step runs its basic tests, and those of the steps above it:
 
     lake test -- save
@@ -30,7 +33,7 @@ Naming a step runs its basic tests, and those of the steps above it:
 
 A test that needs several branches only runs when all of them are named, as in `undo global`.
 Compliance tests are corner cases to leave for last. Naming a step skips them, unless
-`--compliance` is given. Naming no step runs everything, basic tests first.
+`--compliance` is given.
 
 ## MVP
 

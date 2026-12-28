@@ -23,6 +23,7 @@ globs = ["Base.+"]
 [[lean_exe]]
 name = "tests"
 root = "Tests.Main"
+needs = ["ed"]
 
 [[lean_exe]]
 name = "integration"

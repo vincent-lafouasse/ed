@@ -37,6 +37,24 @@ public def name (step : Step) : String :=
   | interactive => "interactive"
   | robustness => "robustness"
 
+def goal (step : Step) : String :=
+  match step with
+  | look => "open a file and read it"
+  | change => "type text in, delete it"
+  | save => "write the file, warn about unsaved changes"
+  | display => "n, l, z and print suffixes"
+  | help => "h, H, P and error messages"
+  | move => "j, m, t"
+  | marks => "k and 'a"
+  | undo => "u"
+  | files => "f, e, E, r"
+  | shell => "!, and commands instead of files"
+  | regex => "regular expressions and searches"
+  | substitute => "s"
+  | global => "g, v"
+  | interactive => "G, V"
+  | robustness => "signals, terminals, failed writes"
+
 def path (step : Step) : List Step :=
   match step with
   | look => [look]
