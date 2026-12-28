@@ -339,6 +339,13 @@ def Command.Kind.acceptsSuffix (kind : Kind) : Bool :=
   | .read | .write | .shell | .null => false
   | _ => true
 
+def Command.Suffix.parse (c : Char) : Option Suffix :=
+  match c with
+  | 'p' => pure .print
+  | 'l' => pure .list
+  | 'n' => pure .number
+  | _ => none
+
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
     |> Command.Kind.recognise
