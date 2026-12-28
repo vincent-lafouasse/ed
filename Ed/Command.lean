@@ -190,11 +190,14 @@ where resolveRest (chain : Chain) (ctx : Context) (acc : Array Nat) (if_implied 
     let line := Address.resolve addr ctx |>.getD if_implied
     resolveRest rest (ctx.moveIfSemicolon sep line) (acc.push line) line
 
-def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
-  chain.resolve ctx >>= Array.back?
+inductive ResolveError
+  | unknownMark (mark : UInt8)
 
-def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
-  chain.resolve ctx >>= λ addrs =>
+def Chain.resolve1 (chain : Chain) (ctx : Context) : Except ResolveError (Option Nat) := do
+  return chain.resolve ctx >>= Array.back?
+
+def Chain.resolve2 (chain : Chain) (ctx : Context) : Except ResolveError (Option (Nat × Nat)) := do
+  return chain.resolve ctx >>= λ addrs =>
     match h : addrs.size with
     | n + 2 => .some (addrs[n], addrs[n + 1])
     | n + 1 => .some (addrs[n], addrs[n])
@@ -402,6 +405,10 @@ def ZeroPolicy.firstLine (self : ZeroPolicy) : Nat :=
   | .allowZero => 0
   | .rejectZero => 1
 
+def Command.Error.ofResolveError (err : Address.ResolveError) : Error :=
+  match err with
+  | .unknownMark name => .unknownMark name
+
 def Command.checkAddr (ctx : Address.Context) (addr : Nat) (zero : ZeroPolicy) : Except Error Unit :=
   if addr < zero.firstLine || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
@@ -440,13 +447,15 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat 
   | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
   | .all => (min 1 ctx.lastLine, ctx.lastLine)
 
-def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
-  let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
+def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command := do
+  let given ← addrs.resolve1 ctx |>.mapError .ofResolveError
+  let addr := given.getD (default.get ctx)
   checkAddr ctx addr zero |>.map λ () => (ctor addr)
 
 def Command.resolveRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2)
     (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
-  let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
+  let given ← addrs.resolve2 ctx |>.mapError .ofResolveError
+  let (first, last) := given.getD (default.get ctx)
   let () ← checkRange ctx first last zero
   return (first, last)
 
