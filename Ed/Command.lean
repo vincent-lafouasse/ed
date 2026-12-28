@@ -329,10 +329,14 @@ def Command.Raw.makePrint (ctx : Address.Context) (addrs : Address.Chain) (suffi
   let (first, last) := addrs.resolve2 ctx |>.getD (ctx.currentLine, ctx.currentLine)
   .print first last suffix
 
+def Command.Raw.makeNull (ctx : Address.Context) (addrs : Address.Chain) : Command :=
+  let addr := addrs.resolve1 ctx |>.getD (ctx.currentLine + 1)
+  .null addr
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   match raw.kind with
   | .print => return makePrint ctx raw.addrs raw.suffix
-  | .null => return .null 670001 -- dummy
+  | .null => return makeNull ctx raw.addrs
   | .quit => expect_zeroZeroAddresses raw .quit
   | kind => throw (.unimplemented kind)
 
