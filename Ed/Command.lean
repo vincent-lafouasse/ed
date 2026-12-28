@@ -369,6 +369,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .print => makePrint ctx raw.addrs raw.suffix
   | .null => makeNull ctx raw.addrs
   | .quit => expect_zeroZeroAddresses raw .quit
+  | .forceQuit => expect_zeroZeroAddresses raw .forceQuit
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
