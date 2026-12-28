@@ -158,6 +158,7 @@ public structure Context where
 inductive ResolveError
   | unknownMark (mark : UInt8)
   | lineOutOfRange (line : Int)
+  | unimplementedSearch
 
 def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) := do
   match addr with
@@ -165,7 +166,7 @@ def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) 
   | .last => return some ctx.lastLine
   | .implied => return none
   | .absolute n => return some n
-  | .search _dir _re => return some 670002 -- dummy
+  | .search _dir _re => throw .unimplementedSearch
   | .offset base n => return (← resolve base ctx).map (· + n)
   | .marked mark => return some (← ctx.marks.lookup mark |>.okOr (.unknownMark mark))
 
@@ -408,6 +409,7 @@ def Command.Error.ofResolveError (err : Address.ResolveError) : Error :=
   match err with
   | .unknownMark name => .unknownMark name
   | .lineOutOfRange line => .lineOutOfRange line
+  | .unimplementedSearch => .ofAddrError .unimplementedSearch
 
 def Command.checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
   if addr < zero.firstLine || addr > ctx.lastLine then
