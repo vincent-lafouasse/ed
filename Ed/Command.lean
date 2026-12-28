@@ -393,7 +393,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   let len := raw.addrs.length
   match raw.kind with
   | .print => make2 ctx addrs .currCurr (.print suffix) true
-  | .null => make1 ctx addrs .lastSucc .null true
+  | .null => make1 ctx addrs .currSucc .null true
   | .quit => make0 len .quit
   | .forceQuit => make0 len .forceQuit
   | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
