@@ -162,6 +162,13 @@ def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   | .chained _addr _sep _rest => .some #[1] -- XXX dummy
   | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
 
+def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
+  chain.resolve ctx >>= λ addrs =>
+    match h : addrs.size with
+    | n + 2 => .some (addrs[n], addrs[n + 1])
+    | n + 1 => .some (addrs[n], addrs[n])
+    | 0 => none
+
 end Address
 
 public inductive Command.Kind where
