@@ -444,6 +444,11 @@ def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
 def Command.markName (argument : ByteArray) : Except Error UInt8 :=
   My.ByteSlice.front? argument |>.filter UInt8.isLower |>.okOr (.invalidArgument argument)
 
+def Command.scrollCount (argument : ByteArray) : Except Error (Option Nat) :=
+  match Address.parseInteger argument |>.snd with
+  | some 0 => throw (.invalidArgument argument)
+  | count => pure count
+
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
@@ -461,7 +466,7 @@ def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Comma
   | .list => make2 ctx addrs .currCurr (.list suffix) true
   | .number => make2 ctx addrs .currCurr (.number suffix) true
   | .join => make2 ctx addrs .currSucc (.join suffix) true
-  | .scroll => make1 ctx addrs .currSucc (.scroll none suffix) true
+  | .scroll => make1 ctx addrs .currSucc (.scroll (← scrollCount raw.argument) suffix) true
   | .help => make0 len (.help suffix)
   | .helpMode => make0 len (.helpMode suffix)
   | .promptMode => make0 len (.promptMode suffix)
