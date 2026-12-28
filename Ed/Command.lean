@@ -151,26 +151,38 @@ def Command.Suffix.parse (c : UInt8) : Option Suffix :=
   | 'n' => pure .number
   | _ => none
 
-def Command.Kind.expectsArgument (kind : Kind) (rest : My.ByteSlice) : Bool :=
-  match kind with
-  | .edit | .forceEdit | .filename | .read | .write => rest.front?.any UInt8.isWhitespace
-  | .move | .copy | .scroll => (rest.front? >>= Suffix.parse).isNone
-  | .mark | .shell | .substitute => true
-  | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => true
-  | _ => false
+inductive Command.ArgumentKind
+  | none
+  | file
+  | mark
+  | count
+  | destination
+  | text
 
-def Command.Kind.parseArgument (kind : Kind) (rest : My.ByteSlice) :
+def Command.Kind.argumentKind (kind : Kind) : ArgumentKind :=
+  match kind with
+  | .edit | .forceEdit | .filename | .read | .write => .file
+  | .mark => .mark
+  | .scroll => .count
+  | .move | .copy => .destination
+  | .shell | .substitute => .text
+  | .global | .interactiveGlobal | .globalNonMatched | .interactiveGlobalNonMatched => .text
+  | _ => .none
+
+def Command.ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
     Except Error (ByteArray × My.ByteSlice) := do
   match kind with
-  | .edit | .forceEdit | .filename | .read | .write =>
-    return (rest.dropWhile UInt8.isWhitespace |>.toByteArray, .empty)
-  | .mark => return (rest.take 1 |>.toByteArray, rest.popFront)
-  | .scroll =>
-    return (rest.takeWhile UInt8.isDigit |>.toByteArray, rest.dropWhile UInt8.isDigit)
-  | .move | .copy =>
-    let (_, afterAddr) ← Address.parse rest |>.mapError .ofAddrError
-    return (rest.take (rest.size - afterAddr.size) |>.toByteArray, afterAddr)
-  | _ => return (rest.toByteArray, .empty)
+  | .none => return (.empty, input)
+  | .file =>
+    unless input.front?.any UInt8.isWhitespace do return (.empty, input)
+    return (input.dropWhile UInt8.isWhitespace |>.toByteArray, .empty)
+  | .mark => return (input.take 1 |>.toByteArray, input.popFront)
+  | .count =>
+    return (input.takeWhile UInt8.isDigit |>.toByteArray, input.dropWhile UInt8.isDigit)
+  | .destination =>
+    let (_, rest) ← Address.parse input |>.mapError .ofAddrError
+    return (input.take (input.size - rest.size) |>.toByteArray, rest)
+  | .text => return (input.toByteArray, .empty)
 
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
@@ -181,11 +193,7 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
   let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
   let (kind, rest) ← Kind.parse input
-  let rest : My.ByteSlice := rest
-  let (argument, rest) ←
-    if kind.expectsArgument rest
-    then kind.parseArgument rest
-    else pure (ByteArray.empty, rest)
+  let (argument, rest) ← kind.argumentKind.parse rest
   if rest.isEmpty then return { kind, addrs, argument }
   let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toByteArray)
   unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toByteArray)
