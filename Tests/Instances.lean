@@ -27,6 +27,7 @@ deriving instance BEq for Command.Error
 def showMark (mark : UInt8) : String :=
   showBytes (ByteArray.mk #[mark])
 
+set_option match.ignoreUnusedAlts true in
 def Address.toString (addr : Address) : String :=
   match addr with
   | .implied => "implied"
@@ -39,6 +40,7 @@ def Address.toString (addr : Address) : String :=
     s!"{direction} match of {regex}"
   | .offset base n => s!"{base.toString} {if n < 0 then "-" else "+"} {n.natAbs}"
   | .marked mark => s!"mark {showMark mark}"
+  | addr => s!"{repr addr}"
 
 instance : ToString Address where
   toString := Address.toString
@@ -51,11 +53,13 @@ instance : ToString Address.ParseError where
     | .absentMark => "absent mark"
     | err => s!"{repr err}"
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Address.Separator where
   toString sep :=
     match sep with
     | .comma => ","
     | .semicolon => ";"
+    | sep => s!"{repr sep}"
 
 def Address.Chain.toString (chain : Address.Chain) : String :=
   match chain with
@@ -70,6 +74,7 @@ instance : ToString Address.Context where
     let marks := context.marks.map λ (mark, line) => s!", '{Char.ofUInt8 mark} is line {line}"
     s!"on line {context.currentLine} of {context.lastLine}{String.join marks}"
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Command.Kind where
   toString kind :=
     match kind with
@@ -104,13 +109,16 @@ instance : ToString Command.Kind where
     | .lineNumber => "line number"
     | .shell => "shell"
     | .null => "null"
+    | kind => s!"{repr kind}"
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Command.Suffix where
   toString suffix :=
     match suffix with
     | .print => "print"
     | .list => "list"
     | .number => "number"
+    | suffix => s!"{repr suffix}"
 
 instance : ToString Command.Raw where
   toString raw :=
@@ -124,6 +132,7 @@ def withSuffix (description : String) (suffix : Option Command.Suffix) : String 
 def describeFile (file : Option System.FilePath) : String :=
   if let some file := file then s!"`{file}`" else "the remembered file"
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Command where
   toString cmd :=
     match cmd with
@@ -166,6 +175,7 @@ instance : ToString Command where
     | .lineNumber suffix line => withSuffix s!"print the number of line {line}" suffix
     | .shell command => s!"run `{command}`"
     | .null line => s!"print line {line} and move there"
+    | cmd => s!"{repr cmd}"
 
 set_option match.ignoreUnusedAlts true in
 instance : ToString Command.Error where
