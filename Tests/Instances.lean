@@ -28,7 +28,7 @@ def showMark (mark : UInt8) : String :=
   showBytes (ByteArray.mk #[mark])
 
 set_option match.ignoreUnusedAlts true in
-def Address.toString (addr : Address) : String :=
+def showAddress (addr : Address) : String :=
   match addr with
   | .implied => "implied"
   | .current => "current"
@@ -38,12 +38,12 @@ def Address.toString (addr : Address) : String :=
     let direction := if dir == .forward then "next" else "previous"
     let regex := if re.isEmpty then "the last regex" else s!"`{showBytes re}`"
     s!"{direction} match of {regex}"
-  | .offset base n => s!"{base.toString} {if n < 0 then "-" else "+"} {n.natAbs}"
+  | .offset base n => s!"{showAddress base} {if n < 0 then "-" else "+"} {n.natAbs}"
   | .marked mark => s!"mark {showMark mark}"
   | addr => s!"{repr addr}"
 
 instance : ToString Address where
-  toString := Address.toString
+  toString := showAddress
 
 set_option match.ignoreUnusedAlts true in
 instance : ToString Address.ParseError where
@@ -61,13 +61,13 @@ instance : ToString Address.Separator where
     | .semicolon => ";"
     | sep => s!"{repr sep}"
 
-def Address.Chain.toString (chain : Address.Chain) : String :=
+def showChain (chain : Address.Chain) : String :=
   match chain with
   | .address addr => s!"{addr}"
-  | .chained addr sep rest => s!"{addr}{sep} {rest.toString}"
+  | .chained addr sep rest => s!"{addr}{sep} {showChain rest}"
 
 instance : ToString Address.Chain where
-  toString chain := s!"[{chain.toString}]"
+  toString chain := s!"[{showChain chain}]"
 
 instance : ToString Address.Context where
   toString context :=
