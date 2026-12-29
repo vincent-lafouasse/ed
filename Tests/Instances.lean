@@ -43,12 +43,13 @@ def Address.toString (addr : Address) : String :=
 instance : ToString Address where
   toString := Address.toString
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Address.ParseError where
   toString err :=
     match err with
     | .invalidMark mark => s!"invalid mark `{showMark mark}`"
     | .absentMark => "absent mark"
-    | .unimplementedSearch => "searches are not implemented"
+    | err => s!"{repr err}"
 
 instance : ToString Address.Separator where
   toString sep :=
@@ -166,6 +167,7 @@ instance : ToString Command where
     | .shell command => s!"run `{command}`"
     | .null line => s!"print line {line} and move there"
 
+set_option match.ignoreUnusedAlts true in
 instance : ToString Command.Error where
   toString err :=
     match err with
@@ -176,5 +178,5 @@ instance : ToString Command.Error where
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
     | .invalidArgument argument => s!"invalid argument `{showBytes argument}`"
     | .destinationInsideRange line => s!"destination {line} is inside the range"
-    | .unimplemented kind => s!"`{kind}` is not implemented"
     | .unknownCommand input => s!"unknown command `{showBytes input}`"
+    | err => s!"{repr err}"
