@@ -14,6 +14,15 @@ def parseRaw (input : String) : Except Command.Error Command.Raw :=
 def parseKind (input : My.ByteSlice) : Except Command.Error (Command.Kind × My.ByteSlice) :=
   (Command.Kind.parse input).map λ (kind, rest) => (kind, rest)
 
+def onLineFourOfFive : Address.Context :=
+  { currentLine := 4, lastLine := 5, marks := [('a', 2), ('b', 3)] }
+
+def emptyBuffer : Address.Context := { currentLine := 0, lastLine := 0 }
+
+def resolves (context : Address.Context)
+    (groups : List (Group (List (String × Except Command.Error Command)))) :=
+  parserGroups (λ (input : String) => Command.parse context input.toUTF8) groups (toString context)
+
 def commandKinds := parserGroups (withRest parseKind) [
   .basic [.look] [
     ("", .ok (.null, "")),
@@ -117,7 +126,7 @@ def suffixedCommands := parserGroups parseRaw [
   .basic [.display, .undo] [
     ("ul", .ok { kind := .undo, addrs := .address .implied, suffix := some .list })]]
 
-def refusedSuffixes := parserGroups parseRaw [
+def refusedSuffixes := resolves onLineFourOfFive [
   .basic [.display] [
     ("ql", .error (.unknownCommand "ql")),
     ("wn", .error (.unknownCommand "wn"))],
@@ -130,7 +139,7 @@ def refusedSuffixes := parserGroups parseRaw [
     ("fn", .error (.unknownCommand "fn")),
     ("rl", .error (.unknownCommand "rl"))]]
 
-def malformedCommands := parserGroups parseRaw [
+def malformedCommands := resolves onLineFourOfFive [
   .basic [.look] [
     ("D", .error (.unknownCommand "D")),
     (".D", .error (.unknownCommand "D")),
@@ -161,15 +170,6 @@ def malformedCommands := parserGroups parseRaw [
   .compliance [.marks] [
     (".,'A", .error (.ofAddrError (.invalidMark 'A'))),
     ("'a'bp", .error (.unknownCommand "'bp"))]]
-
-def onLineFourOfFive : Address.Context :=
-  { currentLine := 4, lastLine := 5, marks := [('a', 2), ('b', 3)] }
-
-def emptyBuffer : Address.Context := { currentLine := 0, lastLine := 0 }
-
-def resolves (context : Address.Context)
-    (groups : List (Group (List (String × Except Command.Error Command)))) :=
-  parserGroups (λ (input : String) => Command.parse context input.toUTF8) groups (toString context)
 
 def quitAddresses := resolves onLineFourOfFive [
   .basic [.look] [
