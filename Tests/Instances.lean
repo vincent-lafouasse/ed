@@ -4,7 +4,6 @@ module
 
 public import Ed.Command
 import all Ed.Address
-import all Ed.Command
 import Tests.Parser
 
 instance : Coe String ByteArray where
@@ -20,7 +19,6 @@ deriving instance BEq for SearchDirection
 deriving instance BEq for Address
 deriving instance BEq for Address.Separator
 deriving instance BEq for Address.Chain
-deriving instance BEq for Command.Raw
 deriving instance BEq for Command
 deriving instance BEq for Command.Error
 
@@ -75,43 +73,6 @@ instance : ToString Address.Context where
     s!"on line {context.currentLine} of {context.lastLine}{String.join marks}"
 
 set_option match.ignoreUnusedAlts true in
-instance : ToString Command.Kind where
-  toString kind :=
-    match kind with
-    | .append => "append"
-    | .change => "change"
-    | .delete => "delete"
-    | .edit => "edit"
-    | .forceEdit => "force edit"
-    | .filename => "filename"
-    | .global => "global"
-    | .interactiveGlobal => "interactive global"
-    | .help => "help"
-    | .helpMode => "help mode"
-    | .insert => "insert"
-    | .join => "join"
-    | .mark => "mark"
-    | .list => "list"
-    | .move => "move"
-    | .number => "number"
-    | .print => "print"
-    | .promptMode => "prompt mode"
-    | .quit => "quit"
-    | .forceQuit => "force quit"
-    | .read => "read"
-    | .substitute => "substitute"
-    | .copy => "copy"
-    | .undo => "undo"
-    | .globalNonMatched => "global non matched"
-    | .interactiveGlobalNonMatched => "interactive global non matched"
-    | .write => "write"
-    | .scroll => "scroll"
-    | .lineNumber => "line number"
-    | .shell => "shell"
-    | .null => "null"
-    | kind => s!"{repr kind}"
-
-set_option match.ignoreUnusedAlts true in
 instance : ToString Command.Suffix where
   toString suffix :=
     match suffix with
@@ -119,12 +80,6 @@ instance : ToString Command.Suffix where
     | .list => "list"
     | .number => "number"
     | suffix => s!"{repr suffix}"
-
-instance : ToString Command.Raw where
-  toString raw :=
-    let argument := if raw.argument.isEmpty then "" else s!", argument: `{showBytes raw.argument}`"
-    let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
-    s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
 def withSuffix (description : String) (suffix : Option Command.Suffix) : String :=
   if let some suffix := suffix then s!"{description}, suffix: {suffix}" else description

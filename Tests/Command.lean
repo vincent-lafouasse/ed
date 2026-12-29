@@ -2,17 +2,11 @@
 
 module
 
-import all Ed.Command
+import Ed.Command
 import all Tests.Instances
 import Tests.Parser
 
 namespace Tests
-
-def parseRaw (input : String) : Except Command.Error Command.Raw :=
-  Command.Raw.parse input.toUTF8
-
-def parseKind (input : My.ByteSlice) : Except Command.Error (Command.Kind × My.ByteSlice) :=
-  (Command.Kind.parse input).map λ (kind, rest) => (kind, rest)
 
 def onLineFourOfFive : Address.Context :=
   { currentLine := 4, lastLine := 5, marks := [('a', 2), ('b', 3)] }
@@ -23,43 +17,7 @@ def resolves (context : Address.Context)
     (groups : List (Group (List (String × Except Command.Error Command)))) :=
   parserGroups (λ (input : String) => Command.parse context input.toUTF8) groups (toString context)
 
-def commandKinds := parserGroups (withRest parseKind) [
-  .basic [.look] [
-    ("", .ok (.null, "")),
-    ("a", .ok (.append, "")),
-    ("c", .ok (.change, "")),
-    ("d", .ok (.delete, "")),
-    ("e file", .ok (.edit, " file")),
-    ("E file", .ok (.forceEdit, " file")),
-    ("f file", .ok (.filename, " file")),
-    ("g/re/p", .ok (.global, "/re/p")),
-    ("G/re/", .ok (.interactiveGlobal, "/re/")),
-    ("h", .ok (.help, "")),
-    ("H", .ok (.helpMode, "")),
-    ("i", .ok (.insert, "")),
-    ("j", .ok (.join, "")),
-    ("kx", .ok (.mark, "x")),
-    ("kp", .ok (.mark, "p")),
-    ("l", .ok (.list, "")),
-    ("m3", .ok (.move, "3")),
-    ("n", .ok (.number, "")),
-    ("p", .ok (.print, "")),
-    ("P", .ok (.promptMode, "")),
-    ("q", .ok (.quit, "")),
-    ("Q", .ok (.forceQuit, "")),
-    ("r file", .ok (.read, " file")),
-    ("s/a/b/g", .ok (.substitute, "/a/b/g")),
-    ("t.", .ok (.copy, ".")),
-    ("u", .ok (.undo, "")),
-    ("v/re/p", .ok (.globalNonMatched, "/re/p")),
-    ("V/re/", .ok (.interactiveGlobalNonMatched, "/re/")),
-    ("w file", .ok (.write, " file")),
-    ("z", .ok (.scroll, "")),
-    ("z5", .ok (.scroll, "5")),
-    ("=", .ok (.lineNumber, "")),
-    ("!ls", .ok (.shell, "ls"))]]
-
-def unknownLetters := parserGroups (withRest parseKind) [
+def unknownLetters := resolves onLineFourOfFive [
   .basic [.look] [
     ("b", .error (.unknownCommand "b")),
     ("o", .error (.unknownCommand "o")),
@@ -68,63 +26,21 @@ def unknownLetters := parserGroups (withRest parseKind) [
     ("A", .error (.unknownCommand "A")),
     ("D", .error (.unknownCommand "D")),
     ("W", .error (.unknownCommand "W")),
-    ("1", .error (.unknownCommand "1")),
-    (",", .error (.unknownCommand ",")),
-    ("?", .error (.unknownCommand "?")),
     ("é", .error (.unknownCommand "é"))]]
 
-def commandLetters := parserGroups parseRaw [
+def marksNamedLikeCommands :=
+  resolves { currentLine := 4, lastLine := 5, marks := [('p', 2), ('q', 3)] } [
+    .basic [.marks] [
+      ("'p", .ok (.null 2)),
+      ("'pp", .ok (.print none 2 2)),
+      ("'qq", .error (.unexpectedNumAddresses 1))]]
+
+def blanksBeforeCommandLetters := resolves onLineFourOfFive [
   .basic [.look] [
-    ("", .ok { kind := .null, addrs := .address .implied }),
-    ("$", .ok { kind := .null, addrs := .address .last }),
-    ("p", .ok { kind := .print, addrs := .address .implied }),
-    (".p", .ok { kind := .print, addrs := .address .current }),
-    ("q", .ok { kind := .quit, addrs := .address .implied }),
-    (".q", .ok { kind := .quit, addrs := .address .current }),
-    (",", .ok { kind := .null, addrs := .chained .implied .comma (.address .implied) }),
-    (",p", .ok { kind := .print, addrs := .chained .implied .comma (.address .implied) })],
-  .basic [.marks] [
-    ("'p", .ok { kind := .null, addrs := .address (.marked 'p') }),
-    ("'pp", .ok { kind := .print, addrs := .address (.marked 'p') }),
-    ("'qq", .ok { kind := .quit, addrs := .address (.marked 'q') })]]
-
-def blanksBeforeCommandLetters := parserGroups parseRaw [
-  .basic [.look] [
-    (" p", .ok { kind := .print, addrs := .address .implied }),
-    (". p", .ok { kind := .print, addrs := .address .current }),
-    (" q", .ok { kind := .quit, addrs := .address .implied }),
-    ("\tp", .ok { kind := .print, addrs := .address .implied })]]
-
-def printSuffixes := parserGroups parseRaw [
-  .basic [.display] [
-    ("pp", .ok { kind := .print, addrs := .address .implied, suffix := some .print }),
-    ("pl", .ok { kind := .print, addrs := .address .implied, suffix := some .list }),
-    ("pn", .ok { kind := .print, addrs := .address .implied, suffix := some .number }),
-    ("$pn", .ok { kind := .print, addrs := .address .last, suffix := some .number }),
-    (",pl", .ok {
-      kind := .print
-      addrs := .chained .implied .comma (.address .implied)
-      suffix := some .list
-    })]]
-
-def suffixedCommands := parserGroups parseRaw [
-  .basic [.display] [
-    ("ap", .ok { kind := .append, addrs := .address .implied, suffix := some .print }),
-    ("cl", .ok { kind := .change, addrs := .address .implied, suffix := some .list }),
-    ("dn", .ok { kind := .delete, addrs := .address .implied, suffix := some .number }),
-    ("in", .ok { kind := .insert, addrs := .address .implied, suffix := some .number }),
-    ("ln", .ok { kind := .list, addrs := .address .implied, suffix := some .number }),
-    ("nl", .ok { kind := .number, addrs := .address .implied, suffix := some .list }),
-    ("zn", .ok { kind := .scroll, addrs := .address .implied, suffix := some .number }),
-    ("=p", .ok { kind := .lineNumber, addrs := .address .implied, suffix := some .print })],
-  .basic [.display, .help] [
-    ("hp", .ok { kind := .help, addrs := .address .implied, suffix := some .print }),
-    ("Hp", .ok { kind := .helpMode, addrs := .address .implied, suffix := some .print }),
-    ("Pp", .ok { kind := .promptMode, addrs := .address .implied, suffix := some .print })],
-  .basic [.display, .move] [
-    ("jp", .ok { kind := .join, addrs := .address .implied, suffix := some .print })],
-  .basic [.display, .undo] [
-    ("ul", .ok { kind := .undo, addrs := .address .implied, suffix := some .list })]]
+    (" p", .ok (.print none 4 4)),
+    (". p", .ok (.print none 4 4)),
+    (" q", .ok .quit),
+    ("\tp", .ok (.print none 4 4))]]
 
 def refusedSuffixes := resolves onLineFourOfFive [
   .basic [.display] [
@@ -141,7 +57,6 @@ def refusedSuffixes := resolves onLineFourOfFive [
 
 def malformedCommands := resolves onLineFourOfFive [
   .basic [.look] [
-    ("D", .error (.unknownCommand "D")),
     (".D", .error (.unknownCommand "D")),
     ("pq", .error (.unknownCommand "pq")),
     ("p1", .error (.unknownCommand "p1"))],
@@ -183,6 +98,7 @@ def quitAddresses := resolves onLineFourOfFive [
 
 def singleAddresses := resolves onLineFourOfFive [
   .basic [.look] [
+    ("$", .ok (.null 5)),
     ("1p", .ok (.print none 1 1)),
     (".p", .ok (.print none 4 4)),
     ("$p", .ok (.print none 5 5)),
@@ -396,19 +312,30 @@ def commandsOnEmptyBuffer := resolves emptyBuffer [
 
 def suffixes := resolves onLineFourOfFive [
   .basic [.display] [
+    ("pp", .ok (.print (some .print) 4 4)),
+    ("pn", .ok (.print (some .number) 4 4)),
+    ("$pn", .ok (.print (some .number) 5 5)),
+    (",pl", .ok (.print (some .list) 1 5)),
     ("ap", .ok (.append (some .print) 4)),
     ("in", .ok (.insert (some .number) 4)),
     ("cl", .ok (.change (some .list) 4 4)),
+    ("dn", .ok (.delete (some .number) 4 4)),
     ("lp", .ok (.list (some .print) 4 4)),
+    ("ln", .ok (.list (some .number) 4 4)),
     ("nl", .ok (.number (some .list) 4 4)),
-    ("zn", .ok (.scroll none (some .number) 5))],
+    ("zn", .ok (.scroll none (some .number) 5)),
+    ("=p", .ok (.lineNumber (some .print) 5))],
   .basic [.display, .help] [
+    ("hp", .ok (.help (some .print))),
     ("hl", .ok (.help (some .list))),
     ("Hp", .ok (.helpMode (some .print))),
+    ("Pp", .ok (.promptMode (some .print))),
     ("Pn", .ok (.promptMode (some .number)))],
   .basic [.display, .move] [
+    ("jp", .ok (.join (some .print) 4 5)),
     ("jn", .ok (.join (some .number) 4 5))],
   .basic [.display, .undo] [
+    ("ul", .ok (.undo (some .list))),
     ("un", .ok (.undo (some .number)))]]
 
 def addresslessCommands := resolves onLineFourOfFive [
@@ -529,73 +456,6 @@ def currentLineOfEmptyBuffer := resolves emptyBuffer [
   .basic [.files] [
     ("1r", .error (.lineOutOfRange 1))]]
 
-def commandArguments := parserGroups parseRaw [
-  .basic [.save] [
-    ("w file", .ok { kind := .write, addrs := .address .implied, argument := "file" }),
-    ("w filep", .ok { kind := .write, addrs := .address .implied, argument := "filep" })],
-  .basic [.display] [
-    ("z5", .ok { kind := .scroll, addrs := .address .implied, argument := "5" }),
-    ("z12n", .ok {
-      kind := .scroll
-      addrs := .address .implied
-      argument := "12"
-      suffix := some .number
-    })],
-  .basic [.move] [
-    ("m3", .ok { kind := .move, addrs := .address .implied, argument := "3" }),
-    ("m$", .ok { kind := .move, addrs := .address .implied, argument := "$" })],
-  .basic [.display, .move] [
-    ("m3p", .ok {
-      kind := .move
-      addrs := .address .implied
-      argument := "3"
-      suffix := some .print
-    }),
-    ("t+1n", .ok {
-      kind := .copy
-      addrs := .address .implied
-      argument := "+1"
-      suffix := some .number
-    }),
-    ("tl", .ok { kind := .copy, addrs := .address .implied, suffix := some .list })],
-  .basic [.marks] [
-    ("kx", .ok { kind := .mark, addrs := .address .implied, argument := "x" }),
-    ("kp", .ok { kind := .mark, addrs := .address .implied, argument := "p" }),
-    ("kn", .ok { kind := .mark, addrs := .address .implied, argument := "n" })],
-  .basic [.display, .marks] [
-    ("kxp", .ok {
-      kind := .mark
-      addrs := .address .implied
-      argument := "x"
-      suffix := some .print
-    }),
-    ("kpp", .ok {
-      kind := .mark
-      addrs := .address .implied
-      argument := "p"
-      suffix := some .print
-    })],
-  .basic [.move, .marks] [
-    ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := "'a" })],
-  .basic [.files] [
-    ("e file", .ok { kind := .edit, addrs := .address .implied, argument := "file" }),
-    ("E file", .ok { kind := .forceEdit, addrs := .address .implied, argument := "file" }),
-    ("f file", .ok { kind := .filename, addrs := .address .implied, argument := "file" }),
-    ("r file", .ok { kind := .read, addrs := .address .implied, argument := "file" })],
-  .basic [.shell] [
-    ("w !wc", .ok { kind := .write, addrs := .address .implied, argument := "!wc" }),
-    ("r !ls -l", .ok { kind := .read, addrs := .address .implied, argument := "!ls -l" }),
-    ("!ls -l", .ok { kind := .shell, addrs := .address .implied, argument := "ls -l" }),
-    ("!!", .ok { kind := .shell, addrs := .address .implied, argument := "!" })],
-  .basic [.substitute] [
-    ("s/a/b/", .ok { kind := .substitute, addrs := .address .implied, argument := "/a/b/" }),
-    ("s/a/b/g", .ok { kind := .substitute, addrs := .address .implied, argument := "/a/b/g" })],
-  .basic [.global] [
-    ("g/re/p", .ok { kind := .global, addrs := .address .implied, argument := "/re/p" }),
-    ("v/re/d", .ok { kind := .globalNonMatched, addrs := .address .implied, argument := "/re/d" })],
-  .basic [.interactive] [
-    ("G/re/", .ok { kind := .interactiveGlobal, addrs := .address .implied, argument := "/re/" })]]
-
 def linesBeforeArguments := resolves onLineFourOfFive [
   .basic [.save] [
     ("6w file", .error (.lineOutOfRange 6)),
@@ -709,6 +569,7 @@ def invalidArguments := resolves onLineFourOfFive [
 def fileArguments := resolves onLineFourOfFive [
   .basic [.save] [
     ("w file", .ok (.write (some "file") 1 5)),
+    ("w filep", .ok (.write (some "filep") 1 5)),
     ("2,3w file", .ok (.write (some "file") 2 3))],
   .basic [.files] [
     ("e file", .ok (.edit (some "file"))),
@@ -718,22 +579,30 @@ def fileArguments := resolves onLineFourOfFive [
     ("0r file", .ok (.read (some "file") 0))],
   .basic [.shell] [
     ("r !ls", .ok (.read (some "!ls") 5)),
+    ("r !ls -l", .ok (.read (some "!ls -l") 5)),
+    ("w !wc", .ok (.write (some "!wc") 1 5)),
     (".w !wc -l", .ok (.write (some "!wc -l") 4 4)),
+    ("!!", .ok (.shell "!")),
     ("!ls -l", .ok (.shell "ls -l"))]]
 
 def markArguments := resolves onLineFourOfFive [
   .basic [.marks] [
     ("kx", .ok (.mark 'x' none 4)),
+    ("kp", .ok (.mark 'p' none 4)),
+    ("kn", .ok (.mark 'n' none 4)),
     ("1kx", .ok (.mark 'x' none 1)),
     ("$kp", .ok (.mark 'p' none 5)),
     ("'akb", .ok (.mark 'b' none 2)),
     ("1,3kx", .ok (.mark 'x' none 3))],
   .basic [.display, .marks] [
+    ("kxp", .ok (.mark 'x' (some .print) 4)),
+    ("kpp", .ok (.mark 'p' (some .print) 4)),
     ("kxn", .ok (.mark 'x' (some .number) 4))]]
 
 def scrollCounts := resolves onLineFourOfFive [
   .basic [.display] [
     ("z5", .ok (.scroll (some 5) none 5)),
+    ("z12n", .ok (.scroll (some 12) (some .number) 5)),
     ("1z2", .ok (.scroll (some 2) none 1)),
     (".z12", .ok (.scroll (some 12) none 4)),
     ("1,3z2", .ok (.scroll (some 2) none 3)),
@@ -742,6 +611,7 @@ def scrollCounts := resolves onLineFourOfFive [
 def destinations := resolves onLineFourOfFive [
   .basic [.move] [
     ("m0", .ok (.move 0 none 4 4)),
+    ("m3", .ok (.move 3 none 4 4)),
     ("m$", .ok (.move 5 none 4 4)),
     ("1,2m3", .ok (.move 3 none 1 2)),
     ("1m.", .ok (.move 4 none 1 1)),
@@ -754,8 +624,12 @@ def destinations := resolves onLineFourOfFive [
     ("1,3m3", .ok (.move 3 none 1 3)),
     ("2,4m1", .ok (.move 1 none 2 4))],
   .basic [.display, .move] [
+    ("m3p", .ok (.move 3 (some .print) 4 4)),
+    ("t+1n", .ok (.copy 5 (some .number) 4 4)),
+    ("tl", .ok (.copy 4 (some .list) 4 4)),
     ("1,2m$-1p", .ok (.move 4 (some .print) 1 2))],
   .basic [.move, .marks] [
+    ("t'a", .ok (.copy 2 none 4 4)),
     ("1m'b", .ok (.move 3 none 1 1))],
   .basic [.display, .move, .marks] [
     ("1t'an", .ok (.copy 2 (some .number) 1 1))]]
@@ -763,6 +637,7 @@ def destinations := resolves onLineFourOfFive [
 def regexArguments := resolves onLineFourOfFive [
   .basic [.substitute] [
     ("s/a/b/", .ok (.substitute "/a/b/" 4 4)),
+    ("s/a/b/g", .ok (.substitute "/a/b/g" 4 4)),
     (",s/a/b/g", .ok (.substitute "/a/b/g" 1 5)),
     ("1s/a/b/", .ok (.substitute "/a/b/" 1 1))],
   .basic [.marks, .substitute] [
@@ -771,6 +646,7 @@ def regexArguments := resolves onLineFourOfFive [
     ("g/re/p", .ok (.global "/re/p" 1 5)),
     ("2,3g/re/d", .ok (.global "/re/d" 2 3)),
     ("v/re/p", .ok (.globalNonMatched "/re/p" 1 5)),
+    ("v/re/d", .ok (.globalNonMatched "/re/d" 1 5)),
     ("3g/re/p", .ok (.global "/re/p" 3 3)),
     ("2,3v/re/p", .ok (.globalNonMatched "/re/p" 2 3))],
   .basic [.interactive] [
