@@ -26,6 +26,7 @@ public inductive Address.Error where
   | invalidMark (mark : UInt8)
   | absentMark
   | unimplementedSearch
+  | unsupportedLongChain
   deriving Inhabited, Repr
 
 namespace Address
