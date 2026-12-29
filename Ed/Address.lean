@@ -158,7 +158,7 @@ def addOffset (off : Int) (n : Nat) : Nat :=
   | .ofNat i => i
   | _ => 0
 
-def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
+def resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
   | .current => some ctx.currentLine
   | .last => some ctx.lastLine
@@ -171,7 +171,7 @@ def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
   | .chained _addr _sep _rest => .some #[670005] -- dummy
-  | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
+  | .address addr => addr.resolve ctx |>.map λ addr => #[addr]
 
 public def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
   chain.resolve ctx >>= Array.back?
