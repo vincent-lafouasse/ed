@@ -22,6 +22,12 @@ public inductive Address where
   | offset (base : Address) (n : Int)
   | marked (mark : UInt8)
 
+public inductive Address.Error where
+  | invalidMark (mark : UInt8)
+  | absentMark
+  | unimplementedSearch
+  deriving Inhabited, Repr
+
 namespace Address
 
 public protected def repr : Address → String
@@ -38,12 +44,6 @@ public instance : Repr Address where
   reprPrec addr _prec := addr.repr
 
 -- address parsing --------------------------------------
-
-public inductive ParseError where
-  | invalidMark (mark : UInt8)
-  | absentMark
-  | unimplementedSearch
-  deriving Inhabited, Repr
 
 def asciiDigitToNat (c : UInt8) : Option Nat :=
   c.isDigit.thenSome (c - '0'.toUInt8).toNat
@@ -62,7 +62,7 @@ where go (s : My.ByteSlice) (acc : Nat) :=
     then go s.popFront (10 * acc + i)
     else (s, .some acc)
 
-def parseBase (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) :=
+def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
   | some '.' => pure (.current, s.popFront)
   | some '$' => pure (.last, s.popFront)
@@ -86,7 +86,7 @@ def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
 def skipWhitespace (s : My.ByteSlice) := s.dropWhile UInt8.isWhitespace
 
 -- COWARD Address.parse
-public partial def parse (s : My.ByteSlice) : Except ParseError (Address × My.ByteSlice) := do
+public partial def parse (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) := do
   let (base, s) ← parseBase (skipWhitespace s)
   go base s
 where go (base : Address) (s : My.ByteSlice) := do
@@ -137,7 +137,7 @@ where go chain :=
   | .chained _ _ rest => 1 + go rest
 
 -- COWARD Chain.parse
-public partial def Chain.parse (s : My.ByteSlice) : Except ParseError (Chain × My.ByteSlice) := do
+public partial def Chain.parse (s : My.ByteSlice) : Except Error (Chain × My.ByteSlice) := do
   let (addr, s) ← Address.parse s
   match s.front? >>= Separator.parse with
   | .none => pure (.address addr, s)

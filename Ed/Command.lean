@@ -93,7 +93,7 @@ public inductive Command where
   deriving Repr
 
 public inductive Command.Error
-  | ofAddrError (err : Address.ParseError)
+  | ofAddrError (err : Address.Error)
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : ByteArray)
   | unknownMark (mark : UInt8)

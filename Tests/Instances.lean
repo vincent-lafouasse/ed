@@ -12,7 +12,7 @@ instance : Coe String ByteArray where
 instance : Coe Char UInt8 where
   coe := Char.toUInt8
 
-deriving instance BEq for Address.ParseError
+deriving instance BEq for Address.Error
 deriving instance DecidableEq for Command.Kind
 deriving instance BEq for Command.Suffix
 deriving instance BEq for SearchDirection
@@ -44,7 +44,7 @@ instance : ToString Address where
   toString := showAddress
 
 set_option match.ignoreUnusedAlts true in
-instance : ToString Address.ParseError where
+instance : ToString Address.Error where
   toString err :=
     match err with
     | .invalidMark mark => s!"invalid mark `{showMark mark}`"
