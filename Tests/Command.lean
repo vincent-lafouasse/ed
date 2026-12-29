@@ -263,11 +263,11 @@ def linesOfEmptyBuffer := resolves emptyBuffer [
 def discardedAddresses := resolves onLineFourOfFive [
   .basic [.look] [
     ("1,3", .ok (.null 3)),
-    (",", .ok (.null 5)),
+    (",", .ok (.null 5))],
+  .compliance [.look] [
     ("1,2,3p", .ok (.print none 2 3)),
     ("1;2;+1p", .ok (.print none 2 3)),
-    (",,p", .ok (.print none 5 5))],
-  .compliance [.look] [
+    (",,p", .ok (.print none 5 5)),
     ("1,2,3,4p", .ok (.print none 3 4)),
     ("1,2;+1p", .ok (.print none 2 3)),
     ("3,,p", .ok (.print none 3 3))]]
@@ -357,22 +357,22 @@ def extraAddresses := resolves onLineFourOfFive [
   .basic [.change] [
     ("1,2a", .ok (.append none 2)),
     ("1;+1i", .ok (.insert none 2)),
-    ("1,2,3d", .ok (.delete none 2 3)),
-    ("1,3i", .ok (.insert none 3)),
-    ("1,2,3c", .ok (.change none 2 3))],
+    ("1,3i", .ok (.insert none 3))],
   .basic [.display] [
-    ("1,2z", .ok (.scroll none none 2)),
-    ("1,2,3n", .ok (.number none 2 3))],
-  .basic [.move] [
-    ("1,2,4j", .ok (.join none 2 4))],
+    ("1,2z", .ok (.scroll none none 2))],
   .basic [.files] [
     ("1,2r", .ok (.read none 2))],
   .compliance [.change] [
-    ("9,1a", .ok (.append none 1))],
+    ("9,1a", .ok (.append none 1)),
+    ("1,2,3d", .ok (.delete none 2 3)),
+    ("1,2,3c", .ok (.change none 2 3))],
   .compliance [.save] [
     ("9,1,2w", .ok (.write none 1 2))],
   .compliance [.display] [
-    ("9,1,2l", .ok (.list none 1 2))]]
+    ("9,1,2l", .ok (.list none 1 2)),
+    ("1,2,3n", .ok (.number none 2 3))],
+  .compliance [.move] [
+    ("1,2,4j", .ok (.join none 2 4))]]
 
 def commandsOnEmptyBuffer := resolves emptyBuffer [
   .basic [.look] [

@@ -41,16 +41,17 @@ def separators := parserGroups (withRest Address.Chain.parse) [
     (".,$p", .ok (.chained .current .comma (.address .last), "p")),
     (".;", .ok (.chained .current .semicolon (.address .implied), "")),
     (",.", .ok (.chained .implied .comma (.address .current), "")),
-    (",;", .ok (.chained .implied .comma (.chained .implied .semicolon (.address .implied)), "")),
     (".,z", .ok (.chained .current .comma (.address .implied), "z"))],
   .basic [.marks] [
     (",'a", .ok (.chained .implied .comma (.address (.marked 'a')), "")),
-    (".;$,'b",
-      .ok (.chained .current .semicolon (.chained .last .comma (.address (.marked 'b'))), "")),
     ("'a,'bp", .ok (.chained (.marked 'a') .comma (.address (.marked 'b')), "p")),
     (".,'", .error .absentMark),
     (".,'A", .error (.invalidMark 'A'))],
+  .compliance [.look] [
+    (",;", .ok (.chained .implied .comma (.chained .implied .semicolon (.address .implied)), ""))],
   .compliance [.marks] [
+    (".;$,'b",
+      .ok (.chained .current .semicolon (.chained .last .comma (.address (.marked 'b'))), "")),
     ("',$", .error (.invalidMark ',')),
     (".,'A,$", .error (.invalidMark 'A')),
     ("'A,'", .error (.invalidMark 'A'))]]
@@ -145,15 +146,14 @@ def addressPairs := chains [
     ("+,+", .chained (.offset .current 1) .comma (.address (.offset .current 1)), "")]]
 
 def moreThanTwoAddresses := chains [
-  .basic [.look] [
+  .compliance [.look] [
     (",,p", .chained .implied .comma (.chained .implied .comma (.address .implied)), "p"),
     ("1,2,3p",
       .chained (.absolute 1) .comma (.chained (.absolute 2) .comma (.address (.absolute 3))),
       "p"),
     ("1,2;3p",
       .chained (.absolute 1) .comma (.chained (.absolute 2) .semicolon (.address (.absolute 3))),
-      "p")],
-  .compliance [.look] [
+      "p"),
     (".,.,.,$p",
       .chained .current .comma
         (.chained .current .comma (.chained .current .comma (.address .last))),
@@ -190,7 +190,8 @@ def searchChains := chains [
     ("/a/,/b/p",
       .chained (.search .forward "a") .comma (.address (.search .forward "b")), "p"),
     ("/a/;/b", .chained (.search .forward "a") .semicolon (.address (.search .forward "b")), ""),
-    ("/a,b/,$p", .chained (.search .forward "a,b") .comma (.address .last), "p"),
+    ("/a,b/,$p", .chained (.search .forward "a,b") .comma (.address .last), "p")],
+  .compliance [.regex] [
     ("/a/;/b/;/c/p",
       .chained (.search .forward "a") .semicolon
         (.chained (.search .forward "b") .semicolon (.address (.search .forward "c"))),
