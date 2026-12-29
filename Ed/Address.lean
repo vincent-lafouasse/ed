@@ -152,49 +152,31 @@ public structure Context where
   lastLine : Nat
   marks : List (UInt8 × Nat) := []
 
-public inductive ResolveError
-  | unknownMark (mark : UInt8)
-  | lineOutOfRange (line : Int)
-  | unimplementedSearch
+def addOffset (off : Int) (n : Nat) : Nat :=
+  match (n : Int) + off with
+  | .ofNat i => i
+  | _ => 0
 
-public def resolve (addr : Address) (ctx : Context) : Except ResolveError (Option Int) := do
+def Address.resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
-  | .current => return some ctx.currentLine
-  | .last => return some ctx.lastLine
-  | .implied => return none
-  | .absolute n => return some n
-  | .search _dir _re => throw .unimplementedSearch
-  | .offset base n => return (← resolve base ctx).map (· + n)
-  | .marked mark => return some (← ctx.marks.lookup mark |>.okOr (.unknownMark mark))
+  | .current => some ctx.currentLine
+  | .last => some ctx.lastLine
+  | .implied => none
+  | .absolute n => some n
+  | .search _dir _re => some 670002 -- dummy
+  | .offset base n => resolve base ctx |>.map (addOffset n)
+  | .marked _mark => some 670004 -- dummy
 
-def Context.moveIfSemicolon (ctx : Context) (sep : Separator) (line : Int) :
-    Except ResolveError Context := do
-  match sep with
-  | .comma => return ctx
-  | .semicolon =>
-    if line < 0 || line > ctx.lastLine then throw (.lineOutOfRange line)
-    return { ctx with currentLine := line.toNat }
-
-def Chain.resolve (chain : Chain) (ctx : Context) : Except ResolveError (Option (Array Int)) := do
+def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with
-  | .address addr => return (← addr.resolve ctx).map λ addr => #[addr]
-  | .chained addr sep rest =>
-    let given ← addr.resolve ctx
-    let first := given.getD (if let .comma := sep then 1 else ctx.currentLine)
-    let next_if_implied := given.getD ctx.lastLine
-    resolveRest rest (← ctx.moveIfSemicolon sep first) #[first] next_if_implied
-where resolveRest (chain : Chain) (ctx : Context) (acc : Array Int) (if_implied : Int) := do
-  match chain with
-  | .address addr => return acc.push ((← addr.resolve ctx).getD if_implied)
-  | .chained addr sep rest =>
-    let line := (← addr.resolve ctx).getD if_implied
-    resolveRest rest (← ctx.moveIfSemicolon sep line) (acc.push line) line
+  | .chained _addr _sep _rest => .some #[670005] -- dummy
+  | .address addr => Address.resolve addr ctx |>.map λ addr => #[addr]
 
-public def Chain.resolve1 (chain : Chain) (ctx : Context) : Except ResolveError (Option Int) := do
-  return (← chain.resolve ctx) >>= Array.back?
+public def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
+  chain.resolve ctx >>= Array.back?
 
-public def Chain.resolve2 (chain : Chain) (ctx : Context) : Except ResolveError (Option (Int × Int)) := do
-  return (← chain.resolve ctx) >>= λ addrs =>
+public def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
+  chain.resolve ctx >>= λ addrs =>
     match h : addrs.size with
     | n + 2 => .some (addrs[n], addrs[n + 1])
     | n + 1 => .some (addrs[n], addrs[n])

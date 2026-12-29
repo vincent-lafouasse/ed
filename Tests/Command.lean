@@ -106,12 +106,7 @@ def suffixedCommands := parserGroups parseRaw [
     ("in", .ok { kind := .insert, addrs := .address .implied, suffix := some .number }),
     ("ln", .ok { kind := .list, addrs := .address .implied, suffix := some .number }),
     ("nl", .ok { kind := .number, addrs := .address .implied, suffix := some .list }),
-    ("zn", .ok {
-      kind := .scroll
-      addrs := .address .implied
-      argument := none
-      suffix := some .number
-    }),
+    ("zn", .ok { kind := .scroll, addrs := .address .implied, suffix := some .number }),
     ("=p", .ok { kind := .lineNumber, addrs := .address .implied, suffix := some .print })],
   .basic [.display, .help] [
     ("hp", .ok { kind := .help, addrs := .address .implied, suffix := some .print }),
@@ -539,54 +534,49 @@ def commandArguments := parserGroups parseRaw [
     ("w file", .ok { kind := .write, addrs := .address .implied, argument := "file" }),
     ("w filep", .ok { kind := .write, addrs := .address .implied, argument := "filep" })],
   .basic [.display] [
-    ("z5", .ok { kind := .scroll, addrs := .address .implied, argument := some 5 }),
+    ("z5", .ok { kind := .scroll, addrs := .address .implied, argument := "5" }),
     ("z12n", .ok {
       kind := .scroll
       addrs := .address .implied
-      argument := some 12
+      argument := "12"
       suffix := some .number
     })],
   .basic [.move] [
-    ("m3", .ok { kind := .move, addrs := .address .implied, argument := .absolute 3 }),
-    ("m$", .ok { kind := .move, addrs := .address .implied, argument := .last })],
+    ("m3", .ok { kind := .move, addrs := .address .implied, argument := "3" }),
+    ("m$", .ok { kind := .move, addrs := .address .implied, argument := "$" })],
   .basic [.display, .move] [
     ("m3p", .ok {
       kind := .move
       addrs := .address .implied
-      argument := .absolute 3
+      argument := "3"
       suffix := some .print
     }),
     ("t+1n", .ok {
       kind := .copy
       addrs := .address .implied
-      argument := .offset .current 1
+      argument := "+1"
       suffix := some .number
     }),
-    ("tl", .ok {
-      kind := .copy
-      addrs := .address .implied
-      argument := .implied
-      suffix := some .list
-    })],
+    ("tl", .ok { kind := .copy, addrs := .address .implied, suffix := some .list })],
   .basic [.marks] [
-    ("kx", .ok { kind := .mark, addrs := .address .implied, argument := 'x' }),
-    ("kp", .ok { kind := .mark, addrs := .address .implied, argument := 'p' }),
-    ("kn", .ok { kind := .mark, addrs := .address .implied, argument := 'n' })],
+    ("kx", .ok { kind := .mark, addrs := .address .implied, argument := "x" }),
+    ("kp", .ok { kind := .mark, addrs := .address .implied, argument := "p" }),
+    ("kn", .ok { kind := .mark, addrs := .address .implied, argument := "n" })],
   .basic [.display, .marks] [
     ("kxp", .ok {
       kind := .mark
       addrs := .address .implied
-      argument := 'x'
+      argument := "x"
       suffix := some .print
     }),
     ("kpp", .ok {
       kind := .mark
       addrs := .address .implied
-      argument := 'p'
+      argument := "p"
       suffix := some .print
     })],
   .basic [.move, .marks] [
-    ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := .marked 'a' })],
+    ("t'a", .ok { kind := .copy, addrs := .address .implied, argument := "'a" })],
   .basic [.files] [
     ("e file", .ok { kind := .edit, addrs := .address .implied, argument := "file" }),
     ("E file", .ok { kind := .forceEdit, addrs := .address .implied, argument := "file" }),

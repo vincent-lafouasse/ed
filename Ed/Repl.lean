@@ -16,7 +16,7 @@ public partial def Repl.run (state : State) : IO UInt32 := do
   match Command.parse state.context line with
   | .ok .quit => return 0
   | .ok command => run (← command.execute state)
-  | .error (.ofAddrError .unimplementedSearch) =>
+  | .error (.unimplemented _) | .error (.ofAddrError .unimplementedSearch) =>
     IO.println s!"!!! FIXME: `{String.fromUTF8Lossy line.toByteArray}` IS NOT IMPLEMENTED !!!"
     run state
   | .error _err =>

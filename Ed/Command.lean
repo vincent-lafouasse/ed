@@ -1,5 +1,6 @@
 module
 
+import Base.Combinator
 import Base.Extension.Ascii
 import Base.Extension.Option
 public import Base.Extension.ByteArray
@@ -10,9 +11,7 @@ public meta import Ed.Address
 
 -- command ----------------------------------------------
 
-namespace Command
-
-public inductive Kind where
+public inductive Command.Kind where
   | append
   | change
   | delete
@@ -46,13 +45,18 @@ public inductive Kind where
   | null
   deriving Repr
 
-public inductive Suffix where
+public inductive Command.Suffix where
   | print
   | list
   | number
   deriving Repr
 
-end Command
+structure Command.Raw where
+  kind : Kind
+  addrs : Address.Chain
+  argument : ByteArray := ByteArray.empty
+  suffix : Option Suffix := none
+  deriving Repr
 
 public inductive Command where
   | append (suffix : Option Command.Suffix) (line : Nat)
@@ -88,9 +92,7 @@ public inductive Command where
   | null (line : Nat)
   deriving Repr
 
-namespace Command
-
-public inductive Error
+public inductive Command.Error
   | ofAddrError (err : Address.ParseError)
   | unexpectedNumAddresses (nAddr : Nat)
   | unknownCommand (input : ByteArray)
@@ -99,11 +101,12 @@ public inductive Error
   | backwardsRange (first : Nat) (last : Nat)
   | invalidArgument (argument : ByteArray)
   | destinationInsideRange (line : Nat)
+  | unimplemented (kind : Kind)
   deriving Repr
 
 -- command parsing --------------------------------------
 
-def Kind.recognise (c : Option UInt8) : Option Kind :=
+def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   match c <&> Char.ofUInt8 with
   | none => .some null
   | some 'a' => .some .append
@@ -138,226 +141,91 @@ def Kind.recognise (c : Option UInt8) : Option Kind :=
   | some '!' => .some .shell
   | _ => none
 
-def Kind.acceptsSuffix (kind : Kind) : Bool :=
-  match kind with
-  | .edit | .forceEdit | .filename | .quit | .forceQuit => false
-  | .read | .write | .shell | .null => false
-  | _ => true
-
-def Suffix.parse (c : UInt8) : Option Suffix :=
+def Command.Suffix.parse (c : UInt8) : Option Suffix :=
   match Char.ofUInt8 c with
   | 'p' => pure .print
   | 'l' => pure .list
   | 'n' => pure .number
   | _ => none
 
-inductive ArgumentKind
-  | none
-  | file
-  | mark
-  | count
-  | destination
-  | regex
-  | shell
-
-abbrev Kind.argumentKind (kind : Kind) : ArgumentKind :=
-  match kind with
-  | .edit | .forceEdit | .filename | .read | .write => .file
-  | .mark => .mark
-  | .scroll => .count
-  | .move | .copy => .destination
-  | .shell => .shell
-  | .substitute | .global | .interactiveGlobal => .regex
-  | .globalNonMatched | .interactiveGlobalNonMatched => .regex
-  | _ => .none
-
-abbrev ArgumentKind.Type (kind : ArgumentKind) : Type :=
-  match kind with
-  | .none => Unit
-  | .file => Option System.FilePath
-  | .mark => UInt8
-  | .count => Option Nat
-  | .destination => Address
-  | .regex => ByteArray
-  | .shell => String
-
-instance (kind : ArgumentKind) : Repr kind.Type :=
-  match kind with
-  | .none | .file | .mark | .count | .destination | .regex | .shell => inferInstance
-
-def utf8Argument (argument : ByteArray) : Except Error String :=
-  String.fromUTF8? argument |>.okOr (.invalidArgument argument)
-
-def ArgumentKind.parse (kind : ArgumentKind) (input : My.ByteSlice) :
-    Except Error (kind.Type × My.ByteSlice) :=
-  match kind with
-  | .none => return ((), input)
-  | .file => do
-    unless input.front?.any UInt8.isWhitespace do return (.none, input)
-    let name := input.dropWhile UInt8.isWhitespace
-    if name.isEmpty then return (.none, .empty)
-    return (some (← utf8Argument name.toByteArray), .empty)
-  | .mark => do
-    let some name := input.front?.filter UInt8.isLower
-      | throw (.invalidArgument (input.take 1).toByteArray)
-    return (name, input.popFront)
-  | .count =>
-    match Address.parseInteger input with
-    | (_, some 0) => throw (.invalidArgument (input.takeWhile UInt8.isDigit).toByteArray)
-    | (rest, n) => return (n, rest)
-  | .destination => Address.parse input |>.mapError .ofAddrError
-  | .regex =>
-    if input.isEmpty
-    then throw (.invalidArgument .empty)
-    else return (input.toByteArray, .empty)
-  | .shell => return (← utf8Argument input.toByteArray, .empty)
-
-def Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
+def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
-    |> Kind.recognise
+    |> Command.Kind.recognise
     |>.map (λ kind => (kind, input.popFront.toByteArray))
     |>.okOr (.unknownCommand input.toByteArray)
 
-structure Raw where
-  kind : Kind
-  addrs : Address.Chain
-  argument : kind.argumentKind.Type := by exact ()
-  suffix : Option Suffix := none
-  deriving Repr
-
-def Raw.parse (input : My.ByteSlice) : Except Error Raw := do
-  let (addrs, input) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let (kind, rest) ← Kind.parse input
-  let (argument, rest) ← kind.argumentKind.parse rest
-  if rest.isEmpty then return { kind, addrs, argument }
-  let some suffix := rest.front? >>= Suffix.parse | throw (.unknownCommand input.toByteArray)
-  unless kind.acceptsSuffix && rest.popFront.isEmpty do throw (.unknownCommand input.toByteArray)
-  pure { kind, addrs, argument, suffix }
+def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
+  let (addrs, on_command) ← Address.Chain.parse input |>.mapError .ofAddrError
+  let command_str := on_command.takeWhile (Combinator.not UInt8.isWhitespace)
+  let (kind, command_rest) ← Kind.parse command_str
+  unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
+  pure { kind, addrs }
 
 -- command resolution -----------------------------------
 
-def make0 (len : Nat) (ctor : Command) : Except Error Command :=
+def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
   if len ≠ 0 then
     throw (.unexpectedNumAddresses len)
   else
     return ctor
 
-inductive ZeroPolicy
-  | allowZero
-  | rejectZero
-
-def ZeroPolicy.firstLine (self : ZeroPolicy) : Nat :=
-  match self with
-  | .allowZero => 0
-  | .rejectZero => 1
-
-def Error.ofResolveError (err : Address.ResolveError) : Error :=
-  match err with
-  | .unknownMark name => .unknownMark name
-  | .lineOutOfRange line => .lineOutOfRange line
-  | .unimplementedSearch => .ofAddrError .unimplementedSearch
-
-def checkAddr (ctx : Address.Context) (addr : Int) (zero : ZeroPolicy) : Except Error Nat :=
-  if addr < zero.firstLine || addr > ctx.lastLine then
+def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) : Except Error Unit :=
+  if (rejectZero && addr == 0) || addr > ctx.lastLine then
     throw (.lineOutOfRange addr)
   else
-    pure addr.toNat
+    pure ()
 
-def checkRange (ctx : Address.Context) (first : Int) (last : Int) (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
-  let first ← checkAddr ctx first zero
-  let last ← checkAddr ctx last zero
+def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool) : Except Error Unit := do
+  let () ← checkAddr ctx first rejectZero
+  let () ← checkAddr ctx last rejectZero
   if first > last then
     throw (.backwardsRange first last)
   else
-    pure (first, last)
+    pure ()
 
 inductive DefaultAddr1
   | curr
   | currSucc
   | last
+  | lastSucc
 
 def DefaultAddr1.get (self : DefaultAddr1) (ctx : Address.Context) : Nat :=
   match self with
   | .curr => ctx.currentLine
   | .currSucc => ctx.currentLine + 1
   | .last => ctx.lastLine
+  | .lastSucc => ctx.lastLine + 1
 
 inductive DefaultAddr2
   | currCurr
-  | currSucc
   | all
 
-def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Int × Int :=
+def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat :=
   match self with
   | .currCurr => (ctx.currentLine, ctx.currentLine)
-  | .currSucc => (ctx.currentLine, ctx.currentLine + 1)
-  | .all => (min 1 ctx.lastLine, ctx.lastLine)
+  | .all => (1, ctx.lastLine)
 
-def make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (zero : ZeroPolicy) : Except Error Command := do
-  let given ← addrs.resolve1 ctx |>.mapError .ofResolveError
-  let addr := given.getD (default.get ctx)
-  checkAddr ctx addr zero |>.map ctor
+def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
+  let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
+  checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
 
-def resolveRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2)
-    (zero : ZeroPolicy) : Except Error (Nat × Nat) := do
-  let given ← addrs.resolve2 ctx |>.mapError .ofResolveError
-  let (first, last) := given.getD (default.get ctx)
-  checkRange ctx first last zero
+def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
+  let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
+  checkRange ctx first last rejectZero
+    |>.map λ () => ctor first last
 
-def make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (zero : ZeroPolicy) : Except Error Command :=
-  resolveRange ctx addrs default zero |>.map λ (first, last) => ctor first last
-
-def destination (ctx : Address.Context) (addr : Address) : Except Error Nat := do
-  let given ← addr.resolve ctx |>.mapError .ofResolveError
-  let line := given.getD ctx.currentLine
-  checkAddr ctx line .allowZero
-
-def Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
-  let { kind, addrs, argument, suffix } := raw
-  let len := addrs.length
-  match (dependent := true) kind with
-  | .print => make2 ctx addrs .currCurr (.print suffix) .rejectZero
-  | .null => make1 ctx addrs .currSucc .null .rejectZero
+def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
+  let addrs := raw.addrs
+  let suffix := raw.suffix
+  let len := raw.addrs.length
+  match raw.kind with
+  | .print => make2 ctx addrs .currCurr (.print suffix) true
+  | .null => make1 ctx addrs .currSucc .null true
   | .quit => make0 len .quit
   | .forceQuit => make0 len .forceQuit
-  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) .allowZero
-  | .append => make1 ctx addrs .curr (.append suffix) .allowZero
-  | .insert => make1 ctx addrs .curr (.insert suffix) .allowZero
-  | .change => make2 ctx addrs .currCurr (.change suffix) .rejectZero
-  | .delete => make2 ctx addrs .currCurr (.delete suffix) .rejectZero
-  | .list => make2 ctx addrs .currCurr (.list suffix) .rejectZero
-  | .number => make2 ctx addrs .currCurr (.number suffix) .rejectZero
-  | .join => make2 ctx addrs .currSucc (.join suffix) .rejectZero
-  | .scroll => make1 ctx addrs .currSucc (.scroll argument suffix) .rejectZero
-  | .help => make0 len (.help suffix)
-  | .helpMode => make0 len (.helpMode suffix)
-  | .promptMode => make0 len (.promptMode suffix)
-  | .undo => make0 len (.undo suffix)
-  | .edit => make0 len (.edit argument)
-  | .forceEdit => make0 len (.forceEdit argument)
-  | .filename => make0 len (.filename argument)
-  | .global => make2 ctx addrs .all (.global argument) .rejectZero
-  | .interactiveGlobal => make2 ctx addrs .all (.interactiveGlobal argument) .rejectZero
-  | .mark => make1 ctx addrs .curr (.mark argument suffix) .rejectZero
-  | .move =>
-    let dest ← destination ctx argument
-    let (first, last) ← resolveRange ctx addrs .currCurr .rejectZero
-    if first ≤ dest && dest < last then throw (.destinationInsideRange dest)
-    return .move dest suffix first last
-  | .read => make1 ctx addrs .last (.read argument) .allowZero
-  | .substitute => make2 ctx addrs .currCurr (.substitute argument) .rejectZero
-  | .copy =>
-    make2 ctx addrs .currCurr (.copy (← destination ctx argument) suffix) .rejectZero
-  | .globalNonMatched => make2 ctx addrs .all (.globalNonMatched argument) .rejectZero
-  | .interactiveGlobalNonMatched =>
-    make2 ctx addrs .all (.interactiveGlobalNonMatched argument) .rejectZero
-  | .write =>
-    let zero := if len = 0 then .allowZero else .rejectZero
-    make2 ctx addrs .all (.write argument) zero
-  | .shell => make0 len (.shell argument)
+  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
+  | kind => throw (.unimplemented kind)
 
-public def parse (context : Address.Context) (input : My.ByteSlice) :
+public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
     Except Error Command :=
   Raw.parse input >>= Raw.resolve context
-
-end Command

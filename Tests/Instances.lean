@@ -20,11 +20,6 @@ deriving instance BEq for SearchDirection
 deriving instance BEq for Address
 deriving instance BEq for Address.Separator
 deriving instance BEq for Address.Chain
-
-instance (kind : Command.ArgumentKind) : BEq kind.Type :=
-  match kind with
-  | .none | .file | .mark | .count | .destination | .regex | .shell => inferInstance
-
 deriving instance BEq for Command.Raw
 deriving instance BEq for Command
 deriving instance BEq for Command.Error
@@ -116,20 +111,9 @@ instance : ToString Command.Suffix where
     | .list => "list"
     | .number => "number"
 
-def showArgument (kind : Command.ArgumentKind) (argument : kind.Type) : String :=
-  match kind with
-  | .none => ""
-  | .file => (argument.map System.FilePath.toString).getD ""
-  | .mark => showMark argument
-  | .count => (argument.map ToString.toString).getD ""
-  | .destination => argument.toString
-  | .regex => showBytes argument
-  | .shell => argument
-
 instance : ToString Command.Raw where
   toString raw :=
-    let argument := showArgument _ raw.argument
-    let argument := if argument.isEmpty then "" else s!", argument: `{argument}`"
+    let argument := if raw.argument.isEmpty then "" else s!", argument: `{showBytes raw.argument}`"
     let suffix := if let some suffix := raw.suffix then s!", suffix: {suffix}" else ""
     s!"kind: {raw.kind}, addresses: {raw.addrs}{argument}{suffix}"
 
@@ -192,4 +176,5 @@ instance : ToString Command.Error where
     | .backwardsRange first last => s!"range goes backwards, from {first} to {last}"
     | .invalidArgument argument => s!"invalid argument `{showBytes argument}`"
     | .destinationInsideRange line => s!"destination {line} is inside the range"
+    | .unimplemented kind => s!"`{kind}` is not implemented"
     | .unknownCommand input => s!"unknown command `{showBytes input}`"
