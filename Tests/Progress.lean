@@ -6,6 +6,7 @@ public import Tests.Infra.TestSuite
 import all Tests.Infra.TestSuite
 
 public import Tests.Roadmap
+public import Tests.Runner
 import all Tests.Roadmap
 
 import Tests.Ansi
@@ -69,8 +70,8 @@ namespace Progress
 def done (progress : Progress) : Bool :=
   progress.reachable && progress.summary.ok
 
-def add (progress : Progress) (suite : IO Summary) : IO Progress := do
-  let (output, summary) ← IO.FS.withIsolatedStreams suite
+def add (progress : Progress) (suite : Run) : IO Progress := do
+  let (output, summary) ← IO.FS.withIsolatedStreams do (← suite everything).print
   return { progress with
     summary := {
       passed := progress.summary.passed + summary.passed
@@ -79,10 +80,10 @@ def add (progress : Progress) (suite : IO Summary) : IO Progress := do
     firstFailure := progress.firstFailure <|> if summary.ok then none else some output
   }
 
-def measure (tables sessions : List (Group (IO Summary))) (finished : List Stage) (stage : Stage) :
+def measure (tables sessions : List (Group Run)) (finished : List Stage) (stage : Stage) :
     IO Progress := do
   let reachable := stage.above.all finished.contains
-  let ready (group : Group (IO Summary)) : Bool :=
+  let ready (group : Group Run) : Bool :=
     reachable && group.needs.all λ need => .step need == stage || finished.contains (.step need)
   let (runnable, waiting) := sessions.filter stage.holds |>.partition ready
   let suites := tables.filter stage.holds ++ runnable
@@ -104,7 +105,7 @@ def describe (current : Option Stage) (progress : Progress) : String :=
 
 end Progress
 
-public def followRoadmap (tables sessions : List (Group (IO Summary))) : IO UInt32 := do
+public def followRoadmap (tables sessions : List (Group Run)) : IO UInt32 := do
   let mut roadmap : List Progress := []
   for stage in Stage.all do
     let finished := roadmap.filter Progress.done |>.map Progress.stage

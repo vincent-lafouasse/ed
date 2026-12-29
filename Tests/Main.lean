@@ -7,6 +7,7 @@ import Tests.Infra.TestSuite
 
 import Tests.Integration.Suites
 import Tests.Progress
+import Tests.Regression
 import Tests.Roadmap
 import Tests.Runner
 import all Tests.Instances
@@ -15,8 +16,7 @@ import all Tests.Base
 import all Tests.Command
 import all Tests.Config
 
-open TestSuite in
-def helpers : List (Group (IO Summary)) := [
+def helpers : List (Group Run) := [
   .basic [.look] (runSuite "String.popFront" Tests.withoutFirstCharacter),
   .basic [.look] (runSuite "String.pop" Tests.withoutLastCharacter),
   .basic [.look] (runSuite "String.Slice.popFront" Tests.sliceWithoutFirstCharacter),
@@ -31,8 +31,7 @@ def helpers : List (Group (IO Summary)) := [
   .basic [.look] (runSuite "Option.okOr" Tests.errorWhenNone),
   .basic [.look] (runSuite "Option.okOrElse" Tests.lazyErrorWhenNone)]
 
-open TestSuite in
-def tableSuites : List (List (Group (IO Summary))) := [
+def tableSuites : List (List (Group Run)) := [
   helpers,
   runGroups "Config.parse, options" Tests.options,
   runGroups "Config.parse, files" Tests.files,
@@ -86,7 +85,12 @@ def tableSuites : List (List (Group (IO Summary))) := [
   runGroups "Address.Chain.parse, search chains" Tests.searchChains]
 
 public def main (args : List String) : IO UInt32 := do
+  let defaultEd ← IO.FS.realPath ".lake/build/bin/ed"
+  let everySuite := (tableSuites ++ sessionSuites defaultEd).flatten.map (·.content)
+  if args == ["start"] then return ← Regression.start everySuite
+  if args == ["done"] then return ← Regression.finish
+  if args.isEmpty && (← Regression.started) then return ← Regression.check everySuite
   let selection ← IO.ofExcept (Selection.parse args)
   unless selection.steps.isEmpty do return ← runSelected selection tableSuites
-  let ed ← IO.FS.realPath (selection.ed.getD ".lake/build/bin/ed")
+  let ed ← selection.ed.elim (pure defaultEd) (IO.FS.realPath ·)
   followRoadmap tableSuites.flatten (sessionSuites ed).flatten

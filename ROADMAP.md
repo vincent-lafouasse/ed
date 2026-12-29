@@ -31,6 +31,13 @@ Naming a step runs its basic tests, and those of the steps above it:
     lake test -- save
     lake exe integration save
 
+For a refactor, `start` remembers every test that passes. Until `done`, `lake test` only checks
+those, and fails if one of them breaks:
+
+    lake test -- start
+    lake test
+    lake test -- done
+
 A test that needs several branches only runs when all of them are named, as in `undo global`.
 Compliance tests are corner cases to leave for last. Naming a step skips them, unless
 `--compliance` is given.

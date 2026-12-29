@@ -4,9 +4,9 @@ module
 
 public import Tests.Infra.TestSuite
 public import Tests.Roadmap
+public import Tests.Runner
 
 import Tests.Ansi
-import Tests.Runner
 
 public inductive Input
   | line (text : String)
@@ -192,26 +192,28 @@ def report (name : String) (expected actual : Observation) : String :=
       ++ difference "exit" (describeExit expected.succeeds) (describeExit actual.succeeds)
       ++ difference "ended" (describeEnding expected.finishes) (describeEnding actual.finishes)
 
-open TestSuite in
-def runAll (ed : System.FilePath) (label : String) (sessions : List Session) :
-    IO Summary := do
-  let observations ← sessions.mapM λ session => IO.asTask (session.observe ed)
-  let cases ← (sessions.zip observations).mapM λ (session, observation) => do
-    let setup := if session.setup.isEmpty then "" else s!"{session.setup}; "
-    let invocation := " ".intercalate ("ed" :: session.options ++ session.operands)
-    let terminal := if session.onTerminal then " on a terminal" else ""
-    let commands := ", ".intercalate (session.commands.map describeInput)
-    let name := s!"{setup}{invocation}{terminal}: {commands}".replace "\n" "\\n"
-    pure { name, input := ← IO.ofExcept observation.get, expected := session.expected }
-  runSuite label {
-    checker := { run := id, report := λ case actual => report case.name case.expected actual }
-    cases
-  }
+def name (session : Session) : String :=
+  let setup := if session.setup.isEmpty then "" else s!"{session.setup}; "
+  let invocation := " ".intercalate ("ed" :: session.options ++ session.operands)
+  let terminal := if session.onTerminal then " on a terminal" else ""
+  let commands := ", ".intercalate (session.commands.map describeInput)
+  s!"{setup}{invocation}{terminal}: {commands}".replace "\n" "\\n"
 
-open TestSuite in
+def runAll (ed : System.FilePath) (label : String) (sessions : List Session) : Run :=
+  λ keep => do
+    let cases := sessions.map λ session =>
+      { name := session.name, input := session, expected := session.expected }
+    let cases := select label keep cases
+    let observations ← cases.mapM λ (_, case) => IO.asTask (case.input.observe ed)
+    let observed ← (cases.zip observations).mapM λ ((key, case), observation) => do
+      pure (key, { case with input := ← IO.ofExcept observation.get })
+    return runCases label
+      { run := id, report := λ case actual => report case.name case.expected actual }
+      observed
+
 public def runGroups (ed : System.FilePath) (label : String)
     (groups : List (Group (List Session))) :
-    List (Group (IO Summary)) :=
+    List (Group Run) :=
   groups.map λ group => runAll ed s!"{label} {Ansi.dim s!"({group.describe})"}" <$> group
 
 end Session

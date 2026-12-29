@@ -2,14 +2,13 @@
 
 module
 
-public import Tests.Infra.TestSuite
 public import Tests.Roadmap
+public import Tests.Runner
 
 import Tests.Integration.Session
 import Tests.Integration.Sessions
 
-open TestSuite in
-public def sessionSuites (ed : System.FilePath) : List (List (Group (IO Summary))) := [
+public def sessionSuites (ed : System.FilePath) : List (List (Group Run)) := [
   Session.runGroups ed "start and quit" Sessions.startAndQuit,
   Session.runGroups ed "printing" Sessions.printing,
   Session.runGroups ed "scrolling" Sessions.scrolling,
