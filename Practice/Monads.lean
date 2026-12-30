@@ -6,7 +6,7 @@ inductive Maybe (α : Type)
   | just : α → Maybe α
   | nothing : Maybe α
 
-def tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
+def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   if in_bounds : i < xs.length then
     .just (xs[i]'in_bounds)
   else
@@ -18,16 +18,16 @@ namespace P1
 
 -- 1.
 def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α × α) :=
-  match tryGet xs 0 with
+  match xs.tryGet 0 with
   | .nothing => .nothing
   | .just first =>
-    match tryGet xs 2 with
+    match xs.tryGet 2 with
     | .nothing => .nothing
     | .just third =>
-      match tryGet xs 4 with
+      match xs.tryGet 4 with
       | .nothing => .nothing
       | .just fifth =>
-        match tryGet xs 6 with
+        match xs.tryGet 6 with
         | .nothing => .nothing
         | .just seventh => .just (first, third, fifth, seventh)
 
@@ -47,10 +47,14 @@ deriving instance BEq for Maybe
 -- ie bind
 
 -- 3.
-def Maybe.andThen {α} (maybe : Maybe α) (fallible : α → Maybe α) : Maybe α :=
+def _root_.Maybe.andThen {α} (maybe : Maybe α) (fallible : α → Maybe α) : Maybe α :=
   match maybe with
   | .just x => fallible x
   | .nothing => .nothing
+
+def getFirstThirdFifthSeventhCooler {α} (xs : List α) : Maybe (α × α × α × α) :=
+  sorry
+  
 
 end P1
 
