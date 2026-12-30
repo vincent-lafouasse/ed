@@ -4,9 +4,13 @@ Parts 1 to 6 follow chapter 4 of *Functional Programming in Lean*:
 <https://lean-lang.org/functional_programming_in_lean/Monads/>.
 Part 7 and the theory sections go further.
 
-- Work in your own namespace. When a question says "define", write your own version,
-  even if the standard library has one. Otherwise, use Lean's: `Option`, for
-  example, is the usual one.
+- Work in your own namespace, and write your own version of every type and class
+  named here, `Option` included. Only the basic types are Lean's: numbers,
+  strings, booleans, lists, pairs, `⊕`, `Unit` and `Empty`.
+- Don't use `deriving`. When you need to compare or print the values of a type you
+  defined, write the `BEq`, `Repr` or `ToString` instance yourself.
+- `xs[i]?` and `List.lookup` return Lean's `Option`, so you need your own versions
+  of these too.
 - "Prove" means in Lean if you can, on paper otherwise.
 - "Predict" means write down your answer before running the code.
 - Questions marked \* are harder, and can be skipped.
@@ -21,6 +25,9 @@ repeated part and move it into a function. That function will turn out to be
 
 ### Problem 1. `Option`
 
+0. Define `Option α`, and a function that looks up an index in a list and returns
+   your `Option`. Write the instances you need to test it with `==` and `#eval`.
+   What do they require of `α`?
 1. Write a function that returns the 1st, 3rd, 5th and 7th elements of a list as
    a tuple in an `Option`. Return `none` if any of them is missing. Use only
    `match`.
@@ -114,7 +121,7 @@ node holds its number and its old value.
 
 ### Problem 7. The identity monad
 
-1. Define `Id α`, which is just `α`, and write its `Monad` instance.
+1. Define your own `Id α`, which is just `α`, and write its `Monad` instance.
 2. What does `mapM` do when used with `Id`?
 3. Use it on a list. Lean may not manage to find the monad by itself. Explain
    why, and tell it which one to use.
