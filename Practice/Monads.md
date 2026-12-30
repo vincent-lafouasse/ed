@@ -4,8 +4,9 @@ Parts 1 to 6 follow chapter 4 of *Functional Programming in Lean*:
 <https://lean-lang.org/functional_programming_in_lean/Monads/>.
 Part 7 and the theory sections go further.
 
-- Work in your own namespace, and write your own version of every type and class
-  named here, even when the standard library has one.
+- Work in your own namespace. When a question says "define", write your own version,
+  even if the standard library has one. Otherwise, use Lean's: `Option`, for
+  example, is the usual one.
 - "Prove" means in Lean if you can, on paper otherwise.
 - "Predict" means write down your answer before running the code.
 - Questions marked \* are harder, and can be skipped.
