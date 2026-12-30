@@ -3,9 +3,9 @@ module
 namespace My
 
 inductive Maybe (α : Type)
-| just : α → Maybe α
-| nothing : Maybe α
-deriving BEq
+  | just : α → Maybe α
+  | nothing : Maybe α
+  deriving BEq
 
 def tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   if in_bounds : i < xs.length then
