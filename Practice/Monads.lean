@@ -53,10 +53,11 @@ def _root_.My.Maybe.andThen {α} {β} (maybe : Maybe α) (fallible : α → Mayb
   | .nothing => .nothing
 
 def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
-  xs.tryGet 0 |>.andThen λ first =>
-    xs.tryGet 2 |>.andThen λ third =>
-      xs.tryGet 4 |>.andThen λ fifth =>
-        xs.tryGet 6 |>.andThen λ seventh => .just (first, third, fifth, seventh)
+  xs.tryGet 0
+    |>.andThen λ first => xs.tryGet 2
+      |>.andThen λ third => xs.tryGet 4
+        |>.andThen λ fifth => xs.tryGet 6
+          |>.andThen λ seventh => .just (first, third, fifth, seventh)
 
 end P1
 
