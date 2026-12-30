@@ -5,7 +5,6 @@ namespace My
 inductive Maybe (α : Type)
   | just : α → Maybe α
   | nothing : Maybe α
-  deriving BEq
 
 def tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   if in_bounds : i < xs.length then
@@ -31,6 +30,11 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
         match tryGet xs 6 with
         | .nothing => .nothing
         | .just seventh => .just (first, third, fifth, seventh)
+
+
+deriving instance BEq for Maybe
+#synth BEq (Maybe Nat)
+#print instBEqMaybe
 
 #guard getFirstThirdFifthSeventhManual ([] : List Nat) == .nothing
 #guard getFirstThirdFifthSeventhManual [1, 2, 3] == .nothing
