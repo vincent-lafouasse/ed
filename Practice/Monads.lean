@@ -43,6 +43,10 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
 -- ie bind
 
 -- 3.
+def Maybe.andThen {α} (maybe : Maybe α) (fallible : α → Maybe α) : Maybe α :=
+  match maybe with
+  | .just x => fallible x
+  | .nothing => .nothing
 
 end P1
 
