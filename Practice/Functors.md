@@ -86,8 +86,9 @@ A class is a structure, so it can extend other classes.
 1. Define a class `Functor` with a single operation, `map`.
 2. Write the instances for `Option`, `Except ε`, lists, `Many`, binary trees,
    `WithLog ω`, `State σ` and `Reader ρ`.
-3. Fix a type `α`. Write the instance for the pairs `α × β`, where `β` varies. Can
-   Lean find it if you write the pair as `β × α`? Explain.
+3. Fix a type `α`. Write the instance for the pairs `α × β`: `map` changes the second
+   element. Then try to write one where `map` changes the first element. What is the
+   problem?
 4. State the two laws: `map` of the identity is the identity, and `map` of a
    composition is the composition of the two `map`s. Prove them for the instances
    above.
@@ -108,16 +109,18 @@ A class is a structure, so it can extend other classes.
    on monads.
 2. Do the same with `f α × g α`, and with `f α ⊕ g α`.
 3. Try to write `map` for `α → Bool`, and for `α → α`. What goes wrong?
-4. For `α → Bool`, you can write a function similar to `map` if you change its
-   type. Define the class of all types with such a function, and state its laws.
+4. For `α → Bool`, you can write a function similar to `map` if the function it
+   receives goes in the other direction. Write it. Define the class of all types that
+   have such an operation, and state its two laws.
 
 ### Theory 1
 
 1. Let `f` and `g` be functors, and let `h` be a function `f α → g α` defined for
    every `α`. Write down what it means for `h` to be compatible with `map`.
-2. Prove this property for the function that returns the first element of a list
-   in an `Option`, for `reverse`, and for the length of a list. In the last case,
-   what is `g`?
+2. Prove this property for the function that returns the first element of a list in an
+   `Option`, and for `reverse`. The length of a list has the type `List α → Nat`, and
+   `Nat` isn't of the form `g α`. Find a functor `g` that lets you state the property
+   for it too, and prove it.
 3. A function `List α → List α` that works for every `α` can't look at the
    elements. Suppose it sends `[0, 1, 2]` to `[2, 0, 0]`. What does it do to
    `["a", "b", "c"]`? Prove it, using question 1.
@@ -223,11 +226,12 @@ written for that purpose. Here, `seq` does it.
 
 1. State the four laws in Lean:
    - identity: `seq (pure id) v` is `v`;
-   - composition: applying `u` to the result of applying `v` to `w` is the same as
-     composing `u` and `v` first, then applying the result to `w`;
+   - composition: `seq u (seq v w)` is the same as composing the functions in `u` and
+     `v`, then applying the result to `w` with `seq`. To compose them, use `pure`,
+     `seq` and `∘`;
    - homomorphism: `seq (pure f) (pure x)` is `pure (f x)`;
-   - interchange: `seq u (pure x)` is the same as applying the function "give me
-     `x`" to `u`. Write this function yourself.
+   - interchange: `seq u (pure x)` is the same as `seq (pure g) u`, where `g` takes a
+     function and applies it to `x`.
 2. Prove them for `Option` and `Validate`. Which property of the concatenation of
    errors do you need?
 3. Each of the following changes what `Validate` does when both sides have errors.
@@ -274,8 +278,9 @@ written for that purpose. Here, `seq` does it.
    with question 4 of Theory 2 in the sheet on monads. \* Prove the laws.
 3. Define `Form α`: a list of field names, and a function that takes the answers to
    all the fields and returns an `α`. Write its `Applicative` instance.
-4. Rewrite the chess form as a `Form (Validate …)`. Print the names of all the
-   fields, before any answer is given.
+4. Rewrite the validator of the chess form as a `Form`: its result, once the answers
+   are given, is a `Validate`. Print the names of all the fields, before any answer
+   is given.
 5. Try to write `bind` for `Form`. Which step is impossible?
 6. In a few sentences: what do the users of an abstraction gain when it is a monad
    and not just an applicative functor? What do its authors lose?
@@ -342,9 +347,9 @@ The form has four strings: the kind of payment, a number, a name and an amount.
 2. Write `mapErrors`, which applies a function to the errors.
 3. Define a type of error trees: a message about a field, a tree with a title (such
    as "payment by card"), or two trees.
-4. The two trees can be combined for two different reasons: both must be fixed, or
-   fixing one of them is enough. Change your types so that this information is
-   kept. Where does it come from?
+4. Two trees of errors can be combined for two different reasons: the user must fix
+   both, or fixing one of them is enough. Change the type so that a tree says which
+   one it is. For each of `seq` and `orElse`, which reason applies?
 5. Rewrite the validator of Problem 14 with these errors.
 6. Write a function that prints a tree of errors for the user, with indentation.
 7. Check the composition law again with this type of errors. Does it still hold?

@@ -30,8 +30,9 @@ subdirectories, with indentation, like the command `tree`.
    ordinary recursive function. Why, and what do you do about it?
 2. Define a configuration, with two options: use only ASCII characters to draw the
    tree, and show the entries whose name starts with a dot. Pass it as an argument.
-3. Put the text printed before each name in the configuration too, instead of the
-   depth. When do you have to change it?
+3. Each line starts with the characters that draw the indentation. Store them as a
+   string in the configuration, and remove the argument for the depth. When does this
+   string change?
 4. Read the options from the command line, along with an optional starting
    directory. If an argument isn't valid, print a help message on the error output,
    and exit with code 1.
@@ -73,8 +74,8 @@ subdirectories, with indentation, like the command `tree`.
 
 1. Define a class `MonadReader ρ m`, with an operation `read` that returns a value
    of type `ρ`. Write the instance for `ReaderT`.
-2. Get a field of the configuration with `(← read)` followed by the name of the
-   field. Lean refuses. What doesn't it know?
+2. In a program in `ReaderT`, get an option directly with `(← read).showHidden`, or
+   whatever you called this field. Lean refuses. What doesn't it know?
 3. Mark `ρ` as an `outParam`, and try again. What did you tell Lean?
 4. With this change, what can't you do any more with a monad that contains two
    configurations?
@@ -119,8 +120,9 @@ Every problem of this part has the same steps:
 5. Write a program that asks for a first name, then for a city, and prints both. An
    empty answer is a failure. Predict what happens if the first answer is empty.
 6. Change it so that an empty city is replaced by a default value.
-7. In `OptionT IO`, print a message and then fail. Is the message printed? In
-   general, what does `orElse` cancel when its first argument fails?
+7. In `OptionT IO`, write an action that prints a message and then fails. Use it as the
+   first argument of `orElse`. Is the message printed? Do the same with an action that
+   creates a file. Does the file still exist at the end?
 
 ### Problem 6. `ExceptT`
 
@@ -201,9 +203,10 @@ deposit n, or withdraw n. Withdrawing more than the balance is an error.
 4. Explain the difference using the two types, unfolded as in Problem 9.
 5. Which of the two behaves like exceptions in C++ or Java? Which one would a bank
    want?
-6. With the stack that keeps the state after an error, write `transaction`, which
-   runs an action and restores the state if it fails. Is there a function that does
-   the opposite with the other stack?
+6. Take the stack that keeps the state after an error. Write `transaction`: it runs an
+   action, and restores the initial state if the action fails. Now take the other
+   stack: can you write an action that fails, and still keeps the operations made
+   before the error?
 
 ### Problem 11. Which transformers commute?
 
@@ -243,8 +246,9 @@ is a conversion in both directions, and it is compatible with `pure` and `bind`.
 3. For which monads `m` does the law hold? Which property of `m` is needed?
 4. The right definition computes one element at a time: an action of `m` gives
    either the end, or an element and the rest, which is again a `ManyT m α`. Try to
-   define this inductive type for any `m`. Read the error. Give an `m` for which
-   such a type would be dangerous.
+   define this inductive type for any `m`. Read the error. \* Find a function
+   `m : Type → Type` for which this type would make Lean's logic wrong. It doesn't
+   have to be a monad.
 5. \* Here is a definition that Lean accepts. A computation is a function that
    takes two arguments: what to do with an element and with the rest, and what to
    do when there are no elements. It works for every result type `β`:
@@ -262,9 +266,9 @@ Place them column by column.
    it: the state is the list of queens already placed. There are 2 solutions for
    n = 4, 4 for n = 6 and 92 for n = 8.
 2. When the search goes back to try another position, who restores the state?
-3. \* Now count the boards visited during the whole search, with 0 to n queens, no
-   two of which attack each other. For n = 6, you should find 153. In which order
-   must the transformers be?
+3. \* Now count the boards that the search goes through. Count each board where no
+   queen attacks another one, from the empty board to the complete ones. For n = 6,
+   you should find 153. In which order must the transformers be?
 4. A solver often needs both kinds of state. Give the stack for a search with a
    board that is restored, and a counter that isn't.
 
@@ -273,11 +277,12 @@ Place them column by column.
 1. In `ExceptT ε m α`, the new effect is inside `m`. In `ReaderT ρ m α`, it is
    outside. In `StateT σ m α`, it is on both sides. Look for the reason in the
    types of `Except`, `Reader` and `State`.
-2. Why is there no transformer `IOT` that adds `IO` on top of any monad? Consider
-   its order with `ListT`, then with `StateT`.
-3. A function works for any monad with a state and exceptions. What do you know
-   about its behaviour when there is an error? Is this too general? How would you
-   say, in its type or in a law, that errors must restore the state?
+2. `IO` is always at the bottom of a stack. Suppose that there were a transformer `IOT`
+   that adds `IO` to any monad. A program in `IOT List` could have two results, after
+   printing a different text for each. What should appear on the screen?
+3. The function of question 10.2 works for any monad with a state and exceptions.
+   Reading only its type, can you tell which balance it leaves after an error? How
+   could you tell its user that the monad must restore the state?
 
 ---
 
@@ -357,8 +362,9 @@ When a question asks you to write a program again without the notation, use only
 3. For both, try to prove that the factorial of 3 is 6 with `rfl`. Explain.
 4. Prove that your recursive function, applied to n + 1, is n + 1 times its result
    for n. Would you try it for the version with `while`?
-5. Write a function of type `Nat → Nat` that never returns. Does this make Lean's
-   logic wrong? Try with `Nat → Empty` before you answer.
+5. Write a function of type `Nat → Nat` that never returns. Then try to write one of
+   type `Nat → Empty`. Lean refuses the second one. What could you prove if it were
+   accepted?
 
 ### Problem 19. The tree again
 
@@ -432,7 +438,8 @@ The program of Problem 1 needs real files. We want to test it without them.
 
 1. Take a program that uses `StateT`, `ReaderT` and `ExceptT` together. Write a
    single monad for it by hand, with one definition of `bind`.
-2. Prove that it is equivalent to the stack.
+2. Prove that it is equivalent to the stack: write the conversions in both directions,
+   and prove that they are inverses, and compatible with `pure` and `bind`.
 3. Write the program a third time, without any monad: explicit arguments, explicit
    results and `match`.
 4. Compare the three versions. Look at the length, at what you see in the types,
@@ -442,14 +449,18 @@ The program of Problem 1 needs real files. We want to test it without them.
 
 A lift goes from `m` to the stack. Some functions need the other direction.
 
-1. Take a function of type `IO α → IO α` that prints the time taken by an action.
-   Try to use it on an action in `ReaderT ρ IO`. Why isn't the lift enough?
-2. Solve it for `ReaderT`, by hand.
-3. Solve it for `StateT`. What must the action return, so that the new state isn't
-   lost?
-4. Do the same for `ExceptT`.
-5. Find the general form of the three solutions, and define a class for it. Compare
-   with Lean's `MonadControl`.
+1. Write `timed`, of type `IO α → IO α`: it runs an action and prints the time it took.
+   Try to call it on an action of type `ReaderT ρ IO α`. Why doesn't the lift from
+   `IO` help?
+2. Write a version of `timed` for `ReaderT ρ IO`. It must call the first one.
+3. Do the same for `StateT σ IO`. Check that the changes made to the state by the
+   action aren't lost.
+4. Do the same for `ExceptT ε IO`. The time must be printed even if the action
+   fails.
+5. The three versions follow the same steps. Describe these steps, and define a class
+   that contains what changes from one transformer to the next. Then write `timed`
+   once, for any monad with an instance. Compare your class with Lean's
+   `MonadControl`.
 
 ### Theory 4
 

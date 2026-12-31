@@ -71,16 +71,17 @@ compute each piece separately, then combine the results.
 1. Compute the number of elements, the sum and the maximum of a list, going through
    it only once. Use a single monoid, built with Problem 1. Get the average from the
    result.
-2. We want to know whether the parentheses of a text match. Find what to compute for
-   a piece of the text, so that the results of two pieces can be combined. Two
-   numbers are enough.
+2. We want to know whether the parentheses of a text match. In a piece of this text,
+   such as `a)b)c(`, some parentheses have their partner in another piece. Find two
+   numbers that describe a piece, and that let you combine two pieces without looking
+   at their text again.
 3. Define this type and its operation. Prove that it is a monoid.
 4. Write the function that checks a text, by cutting it in two halves, then each
    half in two, and so on. Check that you get the same answer as with a simple loop.
 5. \* Do the same to count the words of a text. The difficulty is a word that is cut
    in two. What must you remember about the two ends of a piece?
-6. Give an example of a computation on lists that can't be done in this way, unless
-   the result contains the whole list.
+6. Give an example of a function on lists that can't be computed in this way: knowing
+   its result on both halves isn't enough to know its result on the whole list.
 
 ### Problem 5. Questions about a range
 
@@ -101,8 +102,9 @@ compute each piece separately, then combine the results.
    `reverse` one?
 2. Prove that `mconcat` of a concatenation is the combination of the two `mconcat`s.
    Which sentence of Problem 4 does it prove?
-3. Lists are the free monoid. For any monoid `β`, find the homomorphisms from
-   `List α` to `β`: each one comes from exactly one function `α → β`. Prove it.
+3. Lists are the free monoid: for any monoid `β`, a homomorphism from `List α` to `β`
+   is the same thing as a function `α → β`. Write the two conversions, and prove that
+   they are inverses.
 4. Can a monoid have two different neutral elements? Can a type have two different
    `Monoid` instances with the same operation?
 5. In Haskell, each type has at most one instance of a class. What happens in Lean if
@@ -152,8 +154,8 @@ compute each piece separately, then combine the results.
 
 1. Write `traverse_`, which runs an action on each element and ignores the results.
    It works for any `Foldable` and any applicative functor.
-2. For which monoid is `traverse_` a `foldMap`? Prove that it is a monoid. Which laws
-   do you use?
+2. Write `traverse_` with `foldMap`. To do so, make `f Unit` a monoid: what are its
+   operation and its neutral element? Prove its laws. Which laws of `f` do you use?
 3. Write `asum`, which tries the actions of a container one after the other until one
    succeeds.
 4. Compare `traverse_` with the `ForM` of the sheet on transformers.
@@ -204,8 +206,9 @@ Use only `traverse` in this problem: no new recursive function.
    question 1 with these two. In which order do you apply them? Does it matter?
 3. State the laws. Prove that the laws of `Functor` follow, when one argument is
    fixed.
-4. Write a function that swaps the sides of a pair, and another for `⊕`. What does it
-   mean for them to be compatible with this class?
+4. Write a function that swaps the two sides of a pair, and another for `⊕`. Prove that
+   you can swap before or after changing both sides, as long as you also exchange the
+   two functions.
 
 ### Problem 13. `Contravariant`
 
@@ -258,8 +261,8 @@ Here are four possible laws for an `Alternative`:
 1. Make a table that says which laws hold for `Option`, for lists, for
    `StateT σ Option`, and for `ExceptT String (State σ)`.
 2. Prove one "yes" and one "no" for each law, when they exist.
-3. In Haskell's documentation, the class doesn't choose between these laws. What can
-   you prove about a program that works for every `Alternative`?
+3. A program works for every `Alternative`. You want to prove something about it. Which
+   of the four laws can you use in the proof?
 4. Write `some` and `many`, which repeat an action until it fails. Try to write them
    for every `Alternative`. What is the problem? What do they do on
    `some 1 : Option Nat`?
@@ -273,9 +276,10 @@ Here are four possible laws for an `Alternative`:
    the monad `Id`.
 3. For which monads can you write a function of this type in Lean, for every `α`? Try
    `Option`, lists, `State σ` and `Reader ρ`.
-4. Find a class of types `α` for which some functions `α → α` do have a fixed point
-   that you can compute. Look at the functions `Nat → Option β`, and at what
-   `partial_fixpoint` does in Lean.
+4. Some functions do have a fixed point that you can compute. Take the type
+   `Nat → Option β`. Read what `partial_fixpoint` does in Lean, and use it to define a
+   recursive function on this type that doesn't always terminate. Which condition does
+   Lean check?
 5. In Haskell, a list can be infinite, and the same type is used for finite lists.
    Which instances of this sheet have the right type in Haskell, but don't always
    terminate?
@@ -333,10 +337,12 @@ change its internal state.
    Combine them with the operations of Problem 18 to compute the average so far. Then
    write a machine that returns the previous input, and use it to compute the
    difference between each input and the one before.
-7. Write `loop`: it takes a machine whose input and output both have an additional
-   component, and sends this output back to the input. Why is this impossible without
-   a delay? Add an initial value, and define it.
-8. Use it to write a counter with a reset button, from a machine without any state.
+7. Write `loop`. It takes a machine from `α × δ` to `β × δ`, and returns a machine from
+   `α` to `β`. The `δ` that comes out at one step goes back in at the next step. Which
+   additional argument do you need for the first step?
+8. Write a counter with a reset button. The input is a boolean, and `true` puts the
+   counter back to 0. For the inputs false, false, false, true, false, the outputs are
+   0, 1, 2, 0, 1. Use `loop`, on a machine whose own state is `Unit`.
 
 ### Problem 20. Choosing a path
 
@@ -347,9 +353,9 @@ change its internal state.
 3. Define `ArrowApply`, whose operation takes a pair of an arrow and its input, and
    applies the arrow. Write it for `α → m β`. What goes wrong with machines?
 4. Show that an `ArrowApply` gives a monad. Which type is the monad?
-5. Put these classes in order of power: `Applicative`, `Arrow`, `ArrowChoice`,
-   `ArrowApply`, `Monad`. Which of them allow you to inspect a program before you run
-   it?
+5. Take a program in each of these classes: `Applicative`, `Arrow`, `ArrowChoice`,
+   `ArrowApply`, `Monad`. Can the next step depend on a result? Can you know all the
+   possible steps before you run the program? Answer both questions for each class.
 
 ### Problem 21. Comonads, again
 

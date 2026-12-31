@@ -54,8 +54,8 @@ for a wrong function with the same type.
    What is the result for a matrix with no row and three columns?
 7. Write the product of two matrices of numbers. Which mistakes are now
    impossible?
-8. Take the wrong function you found for `reverse`. Which properties could you state
-   that your `reverse` satisfies, and that no wrong function does?
+8. State a property that your `reverse` satisfies, but not the wrong function you
+   found. Can another wrong function satisfy it too?
 
 ### Problem 3. `Fin`
 
@@ -74,13 +74,15 @@ for a wrong function with the same type.
 ### Theory 1
 
 1. In `Vect α n`, why is `α` written before the colon and `Nat` after it?
-2. For a variable `n`, which values of type `Vect String n` can you write? What
-   does this say about the type `(n : Nat) → Vect String n`?
+2. In a function that takes `n : Nat`, try to write a vector of type `Vect String n`
+   with a constructor, without a `match` on `n`. Why does Lean refuse both
+   constructors? Why does it work after the `match`?
 3. How many values are there in `Vect Bool n`? In `Fin n → Bool`? In
    `Vect (Fin m) n`?
-4. Write the type of a function that takes a list and returns a vector, without any
-   relation between their lengths. You need a type that contains a number and a
-   vector of this length. Compare with `∃`.
+4. Write `filter` for vectors: it keeps the elements that satisfy a condition. The
+   length of the result isn't known in advance, so its type can't contain it. Define
+   a type that contains a number `n` and a vector of length `n`, and return it.
+   Compare this type with `∃`.
 
 ---
 
@@ -241,8 +243,9 @@ unlocked, lets one person through, and locks it.
    class, and a universe of codes. In which case can the user add a new type? In
    which case can you write a new function for all the types?
 2. In Problem 10, why can you compare functions, when Lean can't do it in general?
-3. Some types can be described by two different codes, if you add the right
-   constructors. Give an example. Which problems could it cause?
+3. Add a constructor to the `Code` of Problem 9, such that two different codes describe
+   the same Lean type. Find a function of this problem that can now give two different
+   results for the same Lean value.
 
 ---
 
@@ -313,8 +316,8 @@ unlocked, lets one person through, and locks it.
    20:00". Compute the result by hand first.
 7. Try to write the product of the two tables without the prefixes. Read the
    error.
-8. In your last function, which ones only change the type of the rows, and not
-   their content?
+8. Among the small functions of question 5, which ones change only the type of a row,
+   and not its content?
 
 ### Problem 16. Extensions
 
@@ -326,8 +329,10 @@ unlocked, lets one person through, and locks it.
 3. Write a function that optimises a query: two selections in a row become one, and
    a selection on a union is done on both sides. Prove that the result doesn't
    change.
-4. \* Do a selection on a product before the product, when the condition only uses
-   the columns of one side. What do you have to change in the condition?
+4. \* Take a selection on the product of two tables, where the condition only uses the
+   columns of the first table. It is faster to do the selection on the first table, and
+   then the product. Write a function that makes this change to a query. How do you
+   turn the condition on the product into a condition on the first table?
 
 ### Theory 4
 
@@ -391,13 +396,11 @@ unlocked, lets one person through, and locks it.
    and `HasCol`.
 2. Change the order of the arguments of `HasCol`, to get as many parameters as
    possible.
-3. Predict which of these definitions Lean accepts, then check:
-   - a type with an argument `α : Type` before the colon, and a constructor that
-     takes a value of the same type for `α × α`;
-   - the same with the argument after the colon, and the result in `Type`;
-   - the same with the result in `Type 1`;
-   - a type with a number before the colon, and a constructor whose result uses
-     another number.
+3. Predict which of these inductive types Lean accepts, then check:
+   - `T (α : Type) : Type`, with a constructor `T (α × α) → T α`;
+   - `T : Type → Type`, with the same constructor;
+   - `T : Type → Type 1`, with the same constructor;
+   - `T (n : Nat) : Type`, with a constructor `T 3`.
 4. Write a type where an argument is after the colon, and yet `#print` counts it as
    a parameter.
 5. State the rules you found, for the order of the arguments and for the universes.

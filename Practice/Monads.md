@@ -38,13 +38,20 @@ repeated part and move it into a function. That function will turn out to be
 4. Rewrite the function of question 1 with `andThen`.
 5. Declare an infix operator for `andThen`, and rewrite the function with it. The
    chain should need no parentheses.
-6. In question 1, no lookup needs the result of another one. Here, they do. Each
-   element of a `List Nat` is the index of the next element to visit. Start at
-   index 0, and return the element you reach after three more hops, or `none` if
-   an index is outside the list. For `[2, 0, 3, 1]`, the result is 0.
-7. Each hop only needs the result of the one before. Write question 6 with your
-   operator and without any `λ`. Several operators now follow each other: must
-   yours be left or right associative? Try the other one, and explain the error.
+6. Write a function `follow` that takes a `List Nat` and does four lookups in it.
+   The first lookup is at index 0. Each of the others is at the index that the
+   previous lookup returned. Return the result of the last one, or `none` if a
+   lookup fails. Use your operator.
+
+   For example, with `[2, 0, 3, 1]`:
+   - index 0 contains 2;
+   - index 2 contains 3;
+   - index 3 contains 1;
+   - index 1 contains 0, so the result is 0.
+7. If you used `λ` in `follow`, write it again without any.
+8. If you declared your operator with `infixl`, change it to `infixr`, or the
+   opposite. Does `follow` still compile? Does the function of question 5? Explain
+   the difference.
 
 ### Problem 2. `Except`
 
@@ -112,10 +119,11 @@ node holds its number and its old value.
 1. Define a class `Monad` with two operations: `pure`, the general form of `ok`,
    and `bind`, the general form of `andThen`. What is the type of its parameter?
 2. Write the instances for `Option`, `Except ε`, `WithLog ω` and `State σ`.
-3. In the instance for `State σ`, the type `σ` is fixed. What does this prevent
-   you from doing in the middle of a program?
-4. Write the function of question 1.1 once, for any monad. It needs the lookup
-   function as an argument. Explain why. Test it with `Option` and `Except`.
+3. Can a program in `State σ` start with a state of type `Nat`, and finish with a
+   state of type `String`? Explain with the type of `bind`.
+4. Write the function of question 1.1 once, for any monad `m`. Add an argument to
+   it: the lookup function to use, which returns an `m α`. Test it with the lookups
+   of Problems 1 and 2. Why can't it work without this argument?
 5. Write `mapM` for lists: it applies a function `α → m β` to each element, from
    left to right, and returns an `m (List β)`.
 6. Use `mapM` with `State` to turn 1, 2, 3, 4, 5 into 0, 1, 3, 6, 10 (the sum of
@@ -129,8 +137,9 @@ node holds its number and its old value.
 
 1. Define your own `Id α`, which is just `α`, and write its `Monad` instance.
 2. What does `mapM` do when used with `Id`?
-3. Use it on a list. Lean may not manage to find the monad by itself. Explain
-   why, and tell it which one to use.
+3. Use `mapM` with `Id` to add 1 to each element of a list. If you pass
+   `λ n => n + 1`, Lean gives an error. Explain it, then tell Lean which monad to
+   use.
 
 ### Problem 8. The monad laws
 
@@ -146,11 +155,12 @@ node holds its number and its old value.
    - `WithLog`: `bind` puts the second log before the first.
    - `State`: `bind` gives the second computation the initial state, instead of
      the state left by the first.
-4. One of the three wrong versions satisfies all the laws. What does it do that
-   the normal version doesn't?
-5. \* Generalise `WithLog`: replace the list by any type with an operation and a
-   starting element. Which properties of the operation and the element are needed
-   for the three laws?
+4. One of the three wrong versions satisfies all the laws. Run the same program with
+   it and with the normal version. What is different in the result?
+5. \* Generalise `WithLog`: the log is no longer a list, but a value of any type `ω`.
+   You have an operation `ω → ω → ω`, used instead of the concatenation, and an
+   element of `ω`, used instead of the empty list. What must be true about them for
+   the three laws to hold?
 
 ### Theory 1
 
@@ -256,8 +266,9 @@ associates names with functions `Int → Int → Int`.
    environment that contains `max` and `mod`. Then remove `mod` from the
    environment, and predict the result.
 7. Prove the three laws.
-8. Compare `Reader` and `State`. Write a function that turns a `Reader ρ α` into a
-   `State ρ α`. Prove that it is compatible with `pure` and `bind`.
+8. Write a function `toState` that turns a `Reader ρ α` into a `State ρ α`. Prove
+   that `toState (pure x)` is `pure x`, and that `toState (bind m f)` is the `bind`
+   of `toState m` and `λ x => toState (f x)`.
 
 ### Problem 14. Combining two effects
 
@@ -276,13 +287,14 @@ associates names with functions `Int → Int → Int`.
 
 ### Problem 15. Tracing
 
-1. Define a special operator that means "plus, minus or times, but traced".
+1. Define a type of special operators with three cases: traced plus, traced minus and
+   traced times. They compute the same results as the ordinary operators.
 2. Write the function that applies it. It returns a `WithLog`, where the log
    contains the operator and its two arguments.
 3. Evaluate (1 + 2) × (3 − 4) with all three operators traced. Predict the log and
    its order. The result should be −3.
-4. Change the order of the first two entries in the log. Which function did you
-   have to change?
+4. Change the evaluator so that it evaluates the right argument before the left one.
+   Predict the new log.
 
 ### Theory 2
 
@@ -368,9 +380,12 @@ In a `match`, several patterns can share the same right-hand side.
 2. Write a function `Nat ⊕ Bool → String` that prints the value, with a single
    right-hand side. The variable has a different type in each pattern. Why does
    Lean accept this?
-3. Define a global string called `str`. Write a function on
-   `(Nat × String) ⊕ (Nat × Nat)`, with one right-hand side, which is `str`. Name
-   the string `str` in the first pattern only. Predict the result for each side.
+3. This question is about a trap.
+   - Define a constant `str : String`, outside of any function.
+   - Write a function from `(Nat × String) ⊕ (Nat × Nat)` to `String`, with two
+     patterns that share one right-hand side: `str`.
+   - In the first pattern, call the string `str`. In the second, don't use this name.
+   - Predict what the function returns for a value of each side.
 
 ---
 
@@ -396,10 +411,11 @@ In a `match`, several patterns can share the same right-hand side.
    be reported.
 3. Write a function that applies `α → Except (List String) β` to every element of
    a list, and reports the errors of all the elements.
-4. Write a function of the same type as in question 1, but using `bind`. Compare
-   their results when there are two errors.
-5. \* Prove that no function with the type of `bind` can be used to obtain the
-   behaviour of question 1. Hint: consider the case where `α` is `Empty`.
+4. Write a function with the same type as the one of question 1, but define it with
+   the `bind` of `Except`. Give two errors to both functions, and compare.
+5. \* Suppose that you replace the `bind` of question 4 by another function with the
+   same type. Prove that the result still can't contain both errors. Hint: consider
+   the case where `α` is `Empty`.
 6. What can you do with `bind` that you can't do with the function of question 1?
 
 ### Problem 22. Probabilities
@@ -449,8 +465,8 @@ and other functions run it.
 7. Write a function that runs a program without `IO`. It takes the list of answers
    to give, and returns the list of printed strings. Decide what to do if there
    aren't enough answers.
-8. Prove something about your greeting program, for any two names, using
-   question 7.
+8. Use question 7 to prove that your program is correct: for any two names, if they
+   are the answers, then the list of printed strings is the one you expect.
 
 ### Problem 25. \* A parser
 
