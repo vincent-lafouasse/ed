@@ -61,4 +61,11 @@ def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
         |>.andThen λ fifth => xs.tryGet 6
           |>.andThen λ seventh => .just (first, third, fifth, seventh)
 
+def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
+  xs[0]?
+    >>= λ first => xs[2]?
+      >>= λ third => xs[4]?
+        >>= λ fifth => xs[6]?
+          >>= λ seventh => .some (first, third, fifth, seventh)
+
 end My
