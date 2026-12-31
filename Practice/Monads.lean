@@ -45,6 +45,10 @@ deriving instance BEq for Maybe
 -- try a fallible operation. if that worked, _and then_ (and only then), if
 -- that worked, try the next one
 -- ie bind
+--
+-- correction: what i described is HAndThen (or maybe Seq, i'm not sure), i
+-- only described the sequencing
+-- bind is sequencing WITH data dependence from the first step.
 
 -- 3.
 def _root_.My.Maybe.andThen {α} {β} (maybe : Maybe α) (fallible : α → Maybe β) : Maybe β :=
