@@ -12,9 +12,7 @@ def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   else
     .nothing
 
-namespace P1
-
--- problem 1
+-- problem 1 ------------------------------------------------------------------
 
 -- 1.
 def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α × α) :=
@@ -51,7 +49,7 @@ deriving instance BEq for Maybe
 -- bind is sequencing WITH data dependence from the first step.
 
 -- 3.
-def _root_.My.Maybe.andThen {α} {β} (maybe : Maybe α) (fallible : α → Maybe β) : Maybe β :=
+def Maybe.andThen {α} {β} (maybe : Maybe α) (fallible : α → Maybe β) : Maybe β :=
   match maybe with
   | .just x => fallible x
   | .nothing => .nothing
@@ -62,7 +60,5 @@ def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
       |>.andThen λ third => xs.tryGet 4
         |>.andThen λ fifth => xs.tryGet 6
           |>.andThen λ seventh => .just (first, third, fifth, seventh)
-
-end P1
 
 end My
