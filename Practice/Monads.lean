@@ -68,4 +68,9 @@ def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
         >>= λ fifth => xs[6]?
           >>= λ seventh => .some (first, third, fifth, seventh)
 
+-- note on associativity: only left associativity makes sense
+-- m >>= f >>= g has to be (m >>= f) >>= g
+-- m >>= (f >>= g) doesn't make sense
+-- but m >>= (f >=> g) does
+
 end My
