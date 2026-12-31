@@ -329,9 +329,10 @@ change its internal state.
 4. Write the `Category` and `Arrow` instances. What is the state of a composition?
 5. The laws of `Category` aren't true with `=`. Why? Define when two machines are
    equivalent, and prove one of the laws in this sense.
-6. Write three small machines: the sum of the inputs so far, the previous input, and
-   the number of inputs so far. Combine them with the operations of Problem 18 to
-   compute the average so far.
+6. Write two machines: the sum of the inputs so far, and the number of inputs so far.
+   Combine them with the operations of Problem 18 to compute the average so far. Then
+   write a machine that returns the previous input, and use it to compute the
+   difference between each input and the one before.
 7. Write `loop`: it takes a machine whose input and output both have an additional
    component, and sends this output back to the input. Why is this impossible without
    a delay? Add an initial value, and define it.

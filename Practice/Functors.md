@@ -160,7 +160,9 @@ A class is a structure, so it can extend other classes.
    `pure x` be? Prove that no list is correct.
 5. Define `Stream α` as `Nat → α`, and write the `seq` of question 4 for streams.
    You already wrote this instance under another name. Which one?
-6. Write a function that transposes an infinite matrix, using this instance.
+6. Take a finite list of streams. Turn it into a stream of lists: the first list
+   contains the first element of each stream, and so on. Use recursion on the list,
+   and only `pure`, `map` and `seq` for the streams.
 7. Fix a type `α`, and try to write `pure` for the pairs `α × β`. What is missing?
    Write the instance when `α` is a monoid. Which type of the sheet on monads is a
    special case?
@@ -186,10 +188,11 @@ written for that purpose. Here, `seq` does it.
    - the year is a number between 1900 and the current year, which is a parameter
      of the type;
    - the rating is a number between 1000 and 3000.
-6. Write a validator for each field, then combine them with `pure` and `seq`. You
-   shouldn't need `match` in the last step.
-7. For the year, the second check needs the result of the first. Write a function
-   `andThen` for `Validate`, and use it there.
+6. The year and the rating need two checks: the text is a number, then this number
+   is in the right range. The second check needs the result of the first. Write a
+   function `andThen` for `Validate`, then a validator for each of the three fields.
+7. Combine the three validators with `pure` and `seq`. You shouldn't need `match`.
+   Why is `andThen` not the right tool here?
 8. Test a form with an empty name, `abc` as the year and 5000 as the rating.
    Predict the number of errors first.
 

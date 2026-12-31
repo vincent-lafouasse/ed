@@ -283,15 +283,15 @@ Place them column by column.
 
 ## Part 4. What `do` does for you
 
-In this part, first write each program with the notation, then write it again
-without it. The second version may only use `bind`, `pure` and transformers.
+When a question asks you to write a program again without the notation, use only
+`bind`, `pure` and transformers.
 
 ### Problem 15. Conditions and early return
 
 1. Write an action that prints a warning if a list is empty, with an `if` that has
    no `else`. What does Lean put in the missing branch? What must the type of the
    other branch be?
-2. Write it again with `unless`.
+2. Write it again with `unless`, then without either notation.
 3. Write a function that returns the first element of a list that satisfies a
    condition. Write it with recursion and `return`.
 4. `return` stops the current `do` block. Which transformer can do this? What is
@@ -316,7 +316,8 @@ without it. The second version may only use `bind`, `pure` and transformers.
    the first negative one.
 5. Now do `continue`: print the elements that aren't negative. Where do you put the
    `OptionT` this time?
-6. Write a loop that uses both. How many transformers do you need?
+6. Combine the two: skip the negative elements, and stop at the first zero. How
+   many transformers do you need?
 7. Switch to Lean's `ForM`. With `ForM.forIn`, give your trees an instance of
    `ForIn`. Rewrite questions 4 to 6 with `for`, `break` and `continue`.
 8. Write a `for` loop over two lists of different lengths at the same time. When
@@ -363,8 +364,9 @@ without it. The second version may only use `bind`, `pure` and transformers.
 
 1. Rewrite the program of Problem 1 with everything you saw: `for`, `continue`,
    `unless`, `return`.
-2. Rewrite a chain of three or four function calls with `|>`, then with `|>.`. When
-   does the second one not work?
+2. Between reading a directory and printing it, your program transforms the list of
+   entries: it sorts it, and removes the hidden ones. Write these steps as a single
+   chain with `|>`, then with `|>.`. Which functions can't be used with the second?
 3. Compare the first version of the program with the last one. Which changes made
    it easier to read? Did any make it harder?
 

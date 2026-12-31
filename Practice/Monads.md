@@ -37,8 +37,14 @@ repeated part and move it into a function. That function will turn out to be
    `Option α` and a function that says what to do with the `α`.
 4. Rewrite the function of question 1 with `andThen`.
 5. Declare an infix operator for `andThen`, and rewrite the function with it. The
-   chain should need no parentheses. Is your operator left or right associative?
-   Try the other one, and explain what happens.
+   chain should need no parentheses.
+6. In question 1, no lookup needs the result of another one. Here, they do. Each
+   element of a `List Nat` is the index of the next element to visit. Start at
+   index 0, and return the element you reach after three more hops, or `none` if
+   an index is outside the list. For `[2, 0, 3, 1]`, the result is 0.
+7. Each hop only needs the result of the one before. Write question 6 with your
+   operator and without any `λ`. Several operators now follow each other: must
+   yours be left or right associative? Try the other one, and explain the error.
 
 ### Problem 2. `Except`
 
@@ -246,8 +252,9 @@ associates names with functions `Int → Int → Int`.
 4. Write `read`, which returns the environment.
 5. Write the function that applies a special operator: it looks up the name in the
    environment, and returns 0 if it isn't there.
-6. Without changing the evaluator, compute max(5 + 4, 3 × 2), in an environment
-   that contains `max` and `mod`.
+6. Without changing the evaluator, compute max(5 + 4, mod(17, 10)), in an
+   environment that contains `max` and `mod`. Then remove `mod` from the
+   environment, and predict the result.
 7. Prove the three laws.
 8. Compare `Reader` and `State`. Write a function that turns a `Reader ρ α` into a
    `State ρ α`. Prove that it is compatible with `pure` and `bind`.

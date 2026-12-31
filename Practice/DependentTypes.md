@@ -54,9 +54,8 @@ for a wrong function with the same type.
    What is the result for a matrix with no row and three columns?
 7. Write the product of two matrices of numbers. Which mistakes are now
    impossible?
-8. Write a function that has the type of `reverse`, compiles, and doesn't reverse
-   the vector. Which property would you have to prove to be sure that yours is
-   correct?
+8. Take the wrong function you found for `reverse`. Which properties could you state
+   that your `reverse` satisfies, and that no wrong function does?
 
 ### Problem 3. `Fin`
 
