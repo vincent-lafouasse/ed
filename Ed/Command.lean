@@ -163,9 +163,9 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
 
 -- command resolution -----------------------------------
 
-def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
-  if len ≠ 0 then
-    .error (.unexpectedNumAddresses len)
+def Command.withoutAddress (addrs : Address.Chain) (ctor : Command) : Except Error Command :=
+  if addrs.length ≠ 0 then
+    .error (.unexpectedNumAddresses addrs.length)
   else
     .ok ctor
 
@@ -205,11 +205,11 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat 
   | .currCurr => (ctx.currentLine, ctx.currentLine)
   | .all => (1, ctx.lastLine)
 
-def Command.make1 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
+def Command.onLine (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
   let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
   checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
 
-def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
+def Command.onRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
   let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
   checkRange ctx first last rejectZero
     |>.map λ () => ctor first last
@@ -217,13 +217,12 @@ def Command.make2 (ctx : Address.Context) (addrs : Address.Chain) (default : Def
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs
   let suffix := raw.suffix
-  let len := raw.addrs.length
   match raw.kind with
-  | .print => make2 ctx addrs .currCurr (.print suffix) true
-  | .null => make1 ctx addrs .currSucc .null true
-  | .quit => make0 len .quit
-  | .forceQuit => make0 len .forceQuit
-  | .lineNumber => make1 ctx addrs .last (.lineNumber suffix) false
+  | .print => onRange ctx addrs .currCurr (.print suffix) true
+  | .null => onLine ctx addrs .currSucc .null true
+  | .quit => withoutAddress addrs .quit
+  | .forceQuit => withoutAddress addrs .forceQuit
+  | .lineNumber => onLine ctx addrs .last (.lineNumber suffix) false
   | kind => throw (.unimplemented kind)
 
 public def Command.parse (context : Address.Context) (input : My.ByteSlice) :
