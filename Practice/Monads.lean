@@ -8,8 +8,6 @@ namespace My
 public class Bind' (m : Type → Type) where
   bind' {α β} : m α → (α → m β) → m β
 
-export Bind' (bind')
-
 infixl:55 " >>=' " => Bind'.bind'
 
 public inductive Maybe (α : Type)
