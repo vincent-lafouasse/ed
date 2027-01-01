@@ -396,12 +396,12 @@ def collatz (start nSteps : Nat) : WithLog Nat Nat :=
 
 -- p4
 
-def ticket : Nat → (Nat × Nat) := λ n => (n, n + 1)
+def boringTicket : Nat → (Nat × Nat) := λ n => (n, n + 1)
 
 def boringThreeTickets (n : Nat) : (Nat × Nat × Nat) × Nat :=
-  let (n1, next) := ticket n
-  let (n2, next) := ticket next
-  let (n3, next) := ticket next
+  let (n1, next) := boringTicket n
+  let (n2, next) := boringTicket next
+  let (n3, next) := boringTicket next
   ((n1, n2, n3), next)
 
 def State (σ α : Type) : Type := σ → α × σ
@@ -417,5 +417,7 @@ def State.bind' {σ α β} (x : State σ α) (f : α → State σ β) : State σ
 instance {σ} : Monad' (State σ) where
   bind' := State.bind'
   pure' := State.ok
+
+def ticket : State Nat Nat := boringTicket
 
 end My
