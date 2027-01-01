@@ -110,6 +110,8 @@ def follow (xs : List Nat) : Maybe Nat :=
 
 #guard follow [2, 0, 3, 1] matches .just 0
 
+-- problem 2 ------------------------------------------------------------------
+
 public inductive Result (ε : Type) (α : Type)
   | ok (val : α)
   | err (err : ε)
@@ -120,5 +122,14 @@ instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
     | .ok val1, .ok val2 => val1 == val2
     | .err err1, .err err2 => err1 == err2
     | _, _ => false
+
+-- i refuse to use String as an error type
+structure AccessFailure where
+  requested : Nat
+  actualSize : Nat
+
+instance : ToString AccessFailure where
+  toString err :=
+    s!"Cannot access index {err.requested} on collection of size {err.actualSize}"
 
 end My
