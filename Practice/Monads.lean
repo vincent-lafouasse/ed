@@ -488,8 +488,8 @@ def Expression.evaluate (expr : Expr) : Option Int :=
   match expr with
   | .atom n => .some n
   | .binary op left right =>
-    match left.evaluate, right.evaluate with
-    | .some l, .some r => op.fn l r
-    | _, _ => .none
+    left.evaluate >>= λ l =>
+    right.evaluate >>= λ r =>
+    op.fn l r
 
 end My
