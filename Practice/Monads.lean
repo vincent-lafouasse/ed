@@ -363,11 +363,10 @@ def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
 def _root_.List.sumElemsAndLogEvens (xs : List Nat) : WithLog Nat Nat :=
   match xs with
   | [] => pure' 0
-  | val :: rest => rest.sumElemsAndLogEvens
-    >>=' λ sum => if val % 2 == 0 then
-        WithLog.save val >>=' λ () => pure' (sum + val)
-     else
-       pure' (sum + val)
+  | val :: rest =>
+    (if val % 2 == 0 then WithLog.save val else WithLog.ok ())
+      >>=' λ () => rest.sumElemsAndLogEvens
+      >>=' λ sum => pure' (sum + val)
 
 #guard List.sumElemsAndLogEvens [] matches { logs := #[], val := 0 }
 #guard List.sumElemsAndLogEvens [3] matches { logs := #[], val := 3 }
