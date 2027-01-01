@@ -57,22 +57,22 @@ public partial def parseInteger (s : My.ByteSlice) : My.ByteSlice × Option Nat 
     (s, .none)
 where go (s : My.ByteSlice) (acc : Nat) :=
   match s.front? with
-  | none => (s, .some acc)
-  | some c =>
-    if let some i := asciiDigitToNat c
+  | .none => (s, .some acc)
+  | .some c =>
+    if let .some i := asciiDigitToNat c
     then go s.popFront (10 * acc + i)
     else (s, .some acc)
 
 def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
-  | some '.' => pure (.current, s.popFront)
-  | some '$' => pure (.last, s.popFront)
-  | some '\'' => do
-    let some mark := s.popFront.front? | throw (.absentMark)
+  | .some '.' => pure (.current, s.popFront)
+  | .some '$' => pure (.last, s.popFront)
+  | .some '\'' => do
+    let .some mark := s.popFront.front? | throw (.absentMark)
     mark.isLower
       |>.thenSome (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
-  | some '/' | some '?' => throw .unimplementedSearch
+  | .some '/' | .some '?' => throw .unimplementedSearch
   | _ =>
     return if let (s, .some i) := parseInteger s
     then (.absolute i, s)
@@ -80,8 +80,8 @@ def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
 
 def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
   match s.front? <&> Char.ofUInt8 with
-  | some '+' => (s.popFront, .some 1)
-  | some '-' => (s.popFront, .some (-1))
+  | .some '+' => (s.popFront, .some 1)
+  | .some '-' => (s.popFront, .some (-1))
   | _ => (s, .none)
 
 def skipWhitespace (s : My.ByteSlice) := s.dropWhile UInt8.isWhitespace
@@ -114,9 +114,9 @@ public inductive Separator
 
 def Separator.parse (c : UInt8) : Option Address.Separator :=
   match Char.ofUInt8 c with
-  | ',' => pure .comma
-  | ';' => pure .semicolon
-  | _ => none
+  | ',' => .some .comma
+  | ';' => .some .semicolon
+  | _ => .none
 
 public inductive Chain
   | chained (addr : Address) (sep : Separator) (rest : Chain)
@@ -162,7 +162,7 @@ def resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
   | .current => some ctx.currentLine
   | .last => some ctx.lastLine
-  | .implied => none
+  | .implied => .none
   | .absolute n => some n
   | .search _dir _re => some 670002 -- dummy
   | .offset base n => resolve base ctx |>.map (addOffset n)
@@ -181,6 +181,6 @@ public def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) 
     match h : addrs.size with
     | n + 2 => .some (addrs[n], addrs[n + 1])
     | n + 1 => .some (addrs[n], addrs[n])
-    | 0 => none
+    | 0 => .none
 
 end Address
