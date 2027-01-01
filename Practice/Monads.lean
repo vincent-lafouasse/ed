@@ -381,20 +381,20 @@ def _root_.List.sumElemsAndLogEvens (xs : List Nat) : WithLog Nat Nat :=
 #guard List.sumElemsAndLogEvens [1, 2, 3, 4, 5, 6] matches { logs := [2, 4, 6], val := 21 }
 #guard List.sumElemsAndLogEvens [6, 1, 2, 2, 4] matches { logs := [6, 2, 2, 4], val := 15 }
 
-def step (n : Nat) : WithLog Nat Nat :=
+def collatzStep (n : Nat) : WithLog Nat Nat :=
   WithLog.save n >>=' λ () =>
     pure' (if n % 2 == 0 then n / 2 else 3 * n + 1)
 
-#guard step 6 matches { logs := [6], val := 3 }
-#guard step 3 matches { logs := [3], val := 10 }
-#guard step 1 matches { logs := [1], val := 4 }
-#guard step 0 matches { logs := [0], val := 0 }
+#guard collatzStep 6 matches { logs := [6], val := 3 }
+#guard collatzStep 3 matches { logs := [3], val := 10 }
+#guard collatzStep 1 matches { logs := [1], val := 4 }
+#guard collatzStep 0 matches { logs := [0], val := 0 }
 
 def collatz (start nSteps : Nat) : WithLog Nat Nat :=
   if nSteps = 0 then
     pure' start
   else
-    collatz start (nSteps - 1) >>=' step
+    collatz start (nSteps - 1) >>=' collatzStep
 
 #guard collatz 6 0 matches { logs := [], val := 6 }
 #guard collatz 6 1 matches { logs := [6], val := 3 }
