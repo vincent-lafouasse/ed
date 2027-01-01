@@ -360,4 +360,21 @@ def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
       >>=' λ rightSum =>
         pure' (leftSum + val + rightSum)
 
+def _root_.List.sumElemsAndLogEvens (xs : List Nat) : WithLog Nat Nat :=
+  match xs with
+  | [] => pure' 0
+  | val :: rest => rest.sumElemsAndLogEvens
+    >>=' λ sum => if val % 2 == 0 then
+        WithLog.save val >>=' λ () => pure' (sum + val)
+     else
+       pure' (sum + val)
+
+#guard List.sumElemsAndLogEvens [] matches { logs := #[], val := 0 }
+#guard List.sumElemsAndLogEvens [3] matches { logs := #[], val := 3 }
+#guard List.sumElemsAndLogEvens [4] matches { logs := #[4], val := 4 }
+#guard List.sumElemsAndLogEvens [0] matches { logs := #[0], val := 0 }
+#guard List.sumElemsAndLogEvens [1, 3, 5] matches { logs := #[], val := 9 }
+#guard List.sumElemsAndLogEvens [1, 2, 3, 4, 5, 6] matches { logs := #[2, 4, 6], val := 21 }
+#guard List.sumElemsAndLogEvens [6, 1, 2, 2, 4] matches { logs := #[6, 2, 2, 4], val := 15 }
+
 end My
