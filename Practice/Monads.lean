@@ -357,6 +357,7 @@ def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
     left.sumAndList'
       >>=' λ leftSum => WithLog.save val
       >>=' λ () => right.sumAndList'
-      >>=' λ rightSum => sorry
+      >>=' λ rightSum =>
+        pure' (leftSum + val + rightSum)
 
 end My
