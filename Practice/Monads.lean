@@ -266,7 +266,9 @@ def Tree.height {α} (tree : Tree α) : Nat :=
 #guard t3.height == 3
 
 def Tree.contains {α} [BEq α] (tree : Tree α) (wanted : α) : Bool :=
-  sorry
+  match tree with
+  | .nil => false
+  | .branch val left right => val == wanted || left.contains wanted || right.contains wanted
 
 #guard !null.contains 3
 #guard t3.contains 5
