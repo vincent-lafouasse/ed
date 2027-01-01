@@ -597,7 +597,11 @@ where go xs n acc :=
 #guard m2.take 7 == [4, 3]
 
 def Many.takeAll (xs : Many α) : List α :=
-  []
+  go xs [] |> List.reverse
+where go xs acc :=
+  match xs with
+  | .empty => acc
+  | .val x rest => go rest.get (x :: acc)
 
 #guard m0.takeAll == []
 #guard m1.takeAll == [3]
