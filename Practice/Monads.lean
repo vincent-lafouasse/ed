@@ -483,12 +483,12 @@ def BinOp.fn (op : BinOp) : Int → Int → Option Int :=
   | .times => (· * ·)
   | .div => λ a b => if b = 0 then .none else .some (a / b)
 
-def Expression.evaluate (expr : Expr) : Option Int :=
+def Expression.evaluateOpt (expr : Expr) : Option Int :=
   match expr with
   | .atom n => .some n
   | .binary op left right =>
-    left.evaluate >>= λ l =>
-    right.evaluate >>= λ r =>
+    left.evaluateOpt >>= λ l =>
+    right.evaluateOpt >>= λ r =>
     op.fn l r
 
 @[inline]
@@ -512,12 +512,12 @@ instance : ToString DivisionByZeroErr where
 def BinOp.fn' (op : BinOp) (l r : Int) : Except DivisionByZeroErr Int :=
   op.fn l r |>.okOr { dividend := l }
 
-def Expression.evaluate' (expr : Expr) : Except DivisionByZeroErr Int :=
+def Expression.evaluateRes (expr : Expr) : Except DivisionByZeroErr Int :=
   match expr with
   | .atom n => .ok n
   | .binary op left right =>
-    left.evaluate' >>= λ l =>
-    right.evaluate' >>= λ r =>
+    left.evaluateRes >>= λ l =>
+    right.evaluateRes >>= λ r =>
     op.fn' l r
 
 end My
