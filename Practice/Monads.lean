@@ -583,7 +583,12 @@ def Many.fromList (xs : List α) : Many α :=
   | .empty => false
 
 def Many.take (xs : Many α) (n : Nat) : List α :=
-  []
+  go xs n [] |> List.reverse
+where go xs n acc :=
+  if n = 0 then acc else
+    match xs with
+    | .empty => acc
+    | .val x rest => go rest.get (n - 1) (x :: acc)
 
 #guard m0.take 2 == []
 #guard m2.take 0 == []
