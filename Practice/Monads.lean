@@ -19,11 +19,50 @@ public inductive Maybe (α : Type)
   | just : α → Maybe α
   | nothing : Maybe α
 
+def Maybe.bind' {α β} (maybe : Maybe α) (fallible : α → Maybe β) :=
+    match maybe with
+    | .just x => fallible x
+    | .nothing => .nothing
+
+instance : Bind' Maybe where
+  bind' := Maybe.bind'
+
 def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   if in_bounds : i < xs.length then
     .just (xs[i]'in_bounds)
   else
     .nothing
+
+public inductive Result (ε : Type) (α : Type)
+  | ok (val : α)
+  | err (err : ε)
+
+def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β) :=
+    match res with
+    | .ok x => fallible x
+    | .err e => .err e
+
+instance {ε} : Bind' (Result ε) where
+  bind' := Result.bind'
+
+instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
+  beq e1 e2 :=
+    match e1, e2 with
+    | .ok val1, .ok val2 => val1 == val2
+    | .err err1, .err err2 => err1 == err2
+    | _, _ => false
+
+@[inline]
+public def Maybe.okOr (err : ε) (opt : Maybe α) : Result ε α :=
+  match opt with
+  | .just val => .ok val
+  | .nothing => .err err
+
+@[inline]
+public def Maybe.okOrElse (g : Thunk ε) (opt : Maybe α) : Result ε α :=
+  match opt with
+  | .just val => .ok val
+  | .nothing => .err g.get
 
 -- problem 1 ------------------------------------------------------------------
 
@@ -57,14 +96,6 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
 -- bind is sequencing WITH data dependence from the first step.
 
 -- 3.
-
-def Maybe.bind' {α β} (maybe : Maybe α) (fallible : α → Maybe β) :=
-    match maybe with
-    | .just x => fallible x
-    | .nothing => .nothing
-
-instance : Bind' Maybe where
-  bind' := Maybe.bind'
 
 def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
   xs.tryGet 0
@@ -118,17 +149,6 @@ def follow (xs : List Nat) : Maybe Nat :=
 
 -- problem 2 ------------------------------------------------------------------
 
-public inductive Result (ε : Type) (α : Type)
-  | ok (val : α)
-  | err (err : ε)
-
-instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
-  beq e1 e2 :=
-    match e1, e2 with
-    | .ok val1, .ok val2 => val1 == val2
-    | .err err1, .err err2 => err1 == err2
-    | _, _ => false
-
 -- i refuse to use String as an error type
 structure AccessFailure where
   requested : Nat
@@ -141,18 +161,6 @@ def AccessFailure.mk' {requested actualSize : Nat} (wellFormed : actualSize ≤ 
 instance : ToString AccessFailure where
   toString err :=
     s!"Cannot access index {err.requested} on collection of size {err.actualSize}"
-
-@[inline]
-public def Maybe.okOr (err : ε) (opt : Maybe α) : Result ε α :=
-  match opt with
-  | .just val => .ok val
-  | .nothing => .err err
-
-@[inline]
-public def Maybe.okOrElse (g : Thunk ε) (opt : Maybe α) : Result ε α :=
-  match opt with
-  | .just val => .ok val
-  | .nothing => .err g.get
 
 -- eh maybe later
 theorem tryGet_fails_if_out_of_bounds {α} {xs : List α} {i : Nat} : (xs.tryGet i) matches .nothing ↔ i >= xs.length := by
@@ -189,16 +197,6 @@ def get1357ResBoring {α} (xs : List α) : Result AccessFailure (α × α × α 
         match xs.tryGetResult 6 with
         | .err e => .err e
         | .ok seventh => .ok (first, third, fifth, seventh)
-
-def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β) :=
-    match res with
-    | .ok x => fallible x
-    | .err e => .err e
-
--- no difference, the failure path shortcircuits, just with a different value shape
-
-instance {ε} : Bind' (Result ε) where
-  bind' := Result.bind'
 
 def get1357ResultBind {α} (xs : List α) : Result AccessFailure (α × α × α × α) :=
   xs.tryGetResult 0
