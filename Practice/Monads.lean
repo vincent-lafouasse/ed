@@ -1,5 +1,8 @@
 module
 
+import Base.Order
+import Base.Nat
+
 namespace My
 
 public inductive Maybe (α : Type)
@@ -127,7 +130,10 @@ instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
 structure AccessFailure where
   requested : Nat
   actualSize : Nat
-  wellFormed : requested >= actualSize
+  wellFormed : actualSize ≤ requested
+
+def AccessFailure.mk' {requested actualSize : Nat} (wellFormed : actualSize ≤ requested) : AccessFailure :=
+  { requested, actualSize, wellFormed }
 
 instance : ToString AccessFailure where
   toString err :=
@@ -158,6 +164,7 @@ def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailur
   if in_bounds : i < xs.length then
     .ok (xs[i]'in_bounds)
   else
-    sorry
+    have outOfBounds : xs.length ≤ i := le_of_not_lt in_bounds
+    .err (AccessFailure.mk' outOfBounds)
 
 end My
