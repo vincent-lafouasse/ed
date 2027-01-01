@@ -326,4 +326,15 @@ def Tree.sumAndList (tree : Tree Nat) : Nat × List Nat :=
     let (sumR, listR) := right.sumAndList
     (val + sumL + sumR, listL ++ [val] ++ listR)
 
+structure WithLog (ω α : Type) where
+  logs : List ω
+  val : α
+
+def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β) : WithLog ω β :=
+  let nextLogged := f logged.val
+  WithLog.mk (logged.logs.append nextLogged.logs) nextLogged.val
+
+instance {ω} : Bind' (WithLog ω) where
+  bind' := WithLog.bind'
+
 end My
