@@ -15,6 +15,8 @@ public class Bind' (m : Type → Type) where
 
 infixl:55 " >>=' " => Bind'.bind'
 
+public class Monad' (m : Type → Type) extends Pure' m, Bind' m where
+
 public inductive Maybe (α : Type)
   | just : α → Maybe α
   | nothing : Maybe α
@@ -24,10 +26,8 @@ def Maybe.bind' {α β} (maybe : Maybe α) (fallible : α → Maybe β) :=
     | .just x => fallible x
     | .nothing => .nothing
 
-instance : Bind' Maybe where
+instance : Monad' Maybe where
   bind' := Maybe.bind'
-
-instance : Pure' Maybe where
   pure' := Maybe.just
 
 def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
@@ -45,10 +45,8 @@ def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β
     | .ok x => fallible x
     | .err e => .err e
 
-instance {ε} : Bind' (Result ε) where
+instance {ε} : Monad' (Result ε) where
   bind' := Result.bind'
-
-instance {ε} : Pure' (Result ε) where
   pure' := Result.ok
 
 @[inline]
