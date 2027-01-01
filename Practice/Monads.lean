@@ -550,6 +550,33 @@ def Many.union (left right : Many α) : Many α :=
   | .empty => right
   | .val x rest => .val x (.mk λ () => rest.get.union right)
 
+def Many.fromList (xs : List α) : Many α :=
+  .empty
+
+def Many.take (xs : Many α) (n : Nat) : List α :=
+  []
+
+def Many.takeAll (xs : Many α) : List α :=
+  []
+
+#guard (Many.empty : Many Nat).takeAll == []
+#guard (Many.one 3).takeAll == [3]
+
+#guard (Many.fromList ([] : List Nat)).takeAll == []
+#guard (Many.fromList [1, 2, 3]).takeAll == [1, 2, 3]
+#guard (Many.fromList [2, 2, 1]).takeAll == [2, 2, 1]
+
+#guard (Many.fromList [1, 2, 3]).take 0 == []
+#guard (Many.fromList [1, 2, 3]).take 2 == [1, 2]
+#guard (Many.fromList [1, 2, 3]).take 3 == [1, 2, 3]
+#guard (Many.fromList [1, 2, 3]).take 7 == [1, 2, 3]
+#guard (Many.empty : Many Nat).take 2 == []
+
+#guard ((Many.fromList [1, 2]).union (Many.fromList [3, 4])).takeAll == [1, 2, 3, 4]
+#guard ((Many.fromList [1, 2]).union (Many.fromList [3, 4])).take 3 == [1, 2, 3]
+#guard ((Many.fromList [1, 2]).union .empty).takeAll == [1, 2]
+#guard (Many.empty.union (Many.fromList [1, 2])).takeAll == [1, 2]
+
 end p11
 
 end My
