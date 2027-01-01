@@ -6,9 +6,11 @@ import Base.Nat
 namespace My
 
 public class Bind' (m : Type → Type) where
-  bind {α β} : m α → (α → m β) → m β
+  bind' {α β} : m α → (α → m β) → m β
 
-infixl:55 " >>=' " => Bind'.bind
+export Bind' (bind')
+
+infixl:55 " >>=' " => Bind'.bind'
 
 public inductive Maybe (α : Type)
   | just : α → Maybe α
@@ -60,17 +62,21 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
 -- bind is sequencing WITH data dependence from the first step.
 
 -- 3.
-public def Maybe.andThen {α} {β} (maybe : Maybe α) (fallible : α → Maybe β) : Maybe β :=
-  match maybe with
-  | .just x => fallible x
-  | .nothing => .nothing
+
+def Maybe.bind' {α β} (maybe : Maybe α) (fallible : α → Maybe β) :=
+    match maybe with
+    | .just x => fallible x
+    | .nothing => .nothing
+
+instance : Bind' Maybe where
+  bind' := Maybe.bind'
 
 def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
   xs.tryGet 0
-    |>.andThen λ first => xs.tryGet 2
-      |>.andThen λ third => xs.tryGet 4
-        |>.andThen λ fifth => xs.tryGet 6
-          |>.andThen λ seventh => .just (first, third, fifth, seventh)
+    |>.bind' λ first => xs.tryGet 2
+      |>.bind' λ third => xs.tryGet 4
+        |>.bind' λ fifth => xs.tryGet 6
+          |>.bind' λ seventh => .just (first, third, fifth, seventh)
 
 #guard get1357Cool ([] : List Nat) matches .nothing
 #guard get1357Cool [1, 2, 3] matches .nothing
@@ -88,9 +94,6 @@ def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
 -- m >>= f >>= g has to be (m >>= f) >>= g
 -- m >>= (f >>= g) doesn't make sense
 -- but m >>= (f >=> g) does
-
--- will probably have to make my own Bind typeclass when i'll have other monads
-infixl:55 " >>=' " => _root_.My.Maybe.andThen
 
 -- this doesn't actually need any specific associativity because no binds are
 -- never side by side: they are nested
