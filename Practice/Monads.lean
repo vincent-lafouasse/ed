@@ -133,4 +133,19 @@ instance : ToString AccessFailure where
   toString err :=
     s!"Cannot access index {err.requested} on collection of size {err.actualSize}"
 
+@[inline]
+public def Maybe.okOr (err : ε) (opt : Maybe α) : Result ε α :=
+  match opt with
+  | .just val => .ok val
+  | .nothing => .err err
+
+@[inline]
+public def Maybe.okOrElse (g : Thunk ε) (opt : Maybe α) : Result ε α :=
+  match opt with
+  | .just val => .ok val
+  | .nothing => .err g.get
+
+def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailure α :=
+  sorry
+
 end My
