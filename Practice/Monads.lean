@@ -230,12 +230,10 @@ inductive Tree (α : Type)
   | nil
   | branch (val : α) (left right : Tree α)
 
-def Tree.sumIter (tree : Tree Nat) (acc : Nat) : Nat :=
+def Tree.sum (tree : Tree Nat) : Nat :=
   match tree with
-  | .nil => acc
-  | .branch val left right => acc + val + (sumIter left 0) + (sumIter right 0)
-
-def Tree.sum (tree : Tree Nat) : Nat := sumIter tree 0
+  | .nil => 0
+  | .branch val left right => val + left.sum + right.sum
 
 def null : Tree Nat := Tree.nil
 def t1 : Tree Nat := Tree.branch 3 null null
