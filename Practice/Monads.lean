@@ -520,4 +520,13 @@ def Expression.evaluateRes (expr : Expr) : Except DivisionByZeroErr Int :=
     right.evaluateRes >>= λ r =>
     op.fn' l r
 
+def Expression.evaluateM {m : Type → Type} [Monad m] (expr : Expr)
+  (apply : BinOp → Int → Int → m Int) : m Int :=
+  match expr with
+  | .atom n => pure n
+  | .binary op left right =>
+    left.evaluateM apply >>= λ l =>
+    right.evaluateM apply >>= λ r =>
+    apply op l r
+
 end My
