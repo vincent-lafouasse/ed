@@ -541,41 +541,62 @@ inductive Many (α : Type)
   | empty
   | val (a : α) (rest : Thunk (Many α))
 
+def m0 : Many Nat := .empty
+def m1 : Many Nat := .val 3 (.mk λ () => m0)
+def m2 : Many Nat := .val 4 (.mk λ () => m1)
+
 variable {α : Type}
 
 def Many.one (x : α) : Many α := .val x (.mk λ () => .empty)
+
+#guard Many.one 3 matches .val 3 _
+#guard match Many.one 3 with
+  | .val _ rest => (rest.get matches .empty)
+  | .empty => false
 
 def Many.union (left right : Many α) : Many α :=
   match left with
   | .empty => right
   | .val x rest => .val x (.mk λ () => rest.get.union right)
 
+#guard m0.union m0 matches .empty
+#guard m0.union m1 matches .val 3 _
+#guard m1.union m0 matches .val 3 _
+#guard m2.union m1 matches .val 4 _
+#guard match m1.union m2 with
+  | .val _ rest => (rest.get matches .val 4 _)
+  | .empty => false
+#guard match m1.union m0 with
+  | .val _ rest => (rest.get matches .empty)
+  | .empty => false
+
 def Many.fromList (xs : List α) : Many α :=
   .empty
+
+#guard Many.fromList ([] : List Nat) matches .empty
+#guard Many.fromList [3] matches .val 3 _
+#guard match Many.fromList [3] with
+  | .val _ rest => (rest.get matches .empty)
+  | .empty => false
+#guard match Many.fromList [4, 3] with
+  | .val _ rest => (rest.get matches .val 3 _)
+  | .empty => false
 
 def Many.take (xs : Many α) (n : Nat) : List α :=
   []
 
+#guard m0.take 2 == []
+#guard m2.take 0 == []
+#guard m2.take 1 == [4]
+#guard m2.take 2 == [4, 3]
+#guard m2.take 7 == [4, 3]
+
 def Many.takeAll (xs : Many α) : List α :=
   []
 
-#guard (Many.empty : Many Nat).takeAll == []
-#guard (Many.one 3).takeAll == [3]
-
-#guard (Many.fromList ([] : List Nat)).takeAll == []
-#guard (Many.fromList [1, 2, 3]).takeAll == [1, 2, 3]
-#guard (Many.fromList [2, 2, 1]).takeAll == [2, 2, 1]
-
-#guard (Many.fromList [1, 2, 3]).take 0 == []
-#guard (Many.fromList [1, 2, 3]).take 2 == [1, 2]
-#guard (Many.fromList [1, 2, 3]).take 3 == [1, 2, 3]
-#guard (Many.fromList [1, 2, 3]).take 7 == [1, 2, 3]
-#guard (Many.empty : Many Nat).take 2 == []
-
-#guard ((Many.fromList [1, 2]).union (Many.fromList [3, 4])).takeAll == [1, 2, 3, 4]
-#guard ((Many.fromList [1, 2]).union (Many.fromList [3, 4])).take 3 == [1, 2, 3]
-#guard ((Many.fromList [1, 2]).union .empty).takeAll == [1, 2]
-#guard (Many.empty.union (Many.fromList [1, 2])).takeAll == [1, 2]
+#guard m0.takeAll == []
+#guard m1.takeAll == [3]
+#guard m2.takeAll == [4, 3]
 
 end p11
 
