@@ -12,6 +12,7 @@ def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   else
     .nothing
 
+-- i prefer `matches` but sure
 instance {α} [BEq α] : BEq (Maybe α) where
   beq m1 m2 :=
     match m1, m2 with
@@ -36,10 +37,10 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
         | .nothing => .nothing
         | .just seventh => .just (first, third, fifth, seventh)
 
-#guard getFirstThirdFifthSeventhManual ([] : List Nat) == .nothing
-#guard getFirstThirdFifthSeventhManual [1, 2, 3] == .nothing
-#guard getFirstThirdFifthSeventhManual [1, 2, 3, 4, 5, 6] == .nothing
-#guard getFirstThirdFifthSeventhManual [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
+#guard getFirstThirdFifthSeventhManual ([] : List Nat) matches .nothing
+#guard getFirstThirdFifthSeventhManual [1, 2, 3] matches .nothing
+#guard getFirstThirdFifthSeventhManual [1, 2, 3, 4, 5, 6] matches .nothing
+#guard getFirstThirdFifthSeventhManual [1, 2, 3, 4, 5, 6, 7] matches .just (1, 3, 5, 7)
 
 -- 2.
 -- try a fallible operation. if that worked, _and then_ (and only then), if
@@ -63,10 +64,10 @@ def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
         |>.andThen λ fifth => xs.tryGet 6
           |>.andThen λ seventh => .just (first, third, fifth, seventh)
 
-#guard get1357Cool ([] : List Nat) == .nothing
-#guard get1357Cool [1, 2, 3] == .nothing
-#guard get1357Cool [1, 2, 3, 4, 5, 6] == .nothing
-#guard get1357Cool [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
+#guard get1357Cool ([] : List Nat) matches .nothing
+#guard get1357Cool [1, 2, 3] matches .nothing
+#guard get1357Cool [1, 2, 3, 4, 5, 6] matches .nothing
+#guard get1357Cool [1, 2, 3, 4, 5, 6, 7] matches .just (1, 3, 5, 7)
 
 def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
   xs[0]?
@@ -92,10 +93,10 @@ def get1357Coolest {α} (xs : List α) : Maybe (α × α × α × α) :=
         >>=' λ fifth => xs.tryGet 6
           >>=' λ seventh => .just (first, third, fifth, seventh)
 
-#guard get1357Coolest ([] : List Nat) == .nothing
-#guard get1357Coolest [1, 2, 3] == .nothing
-#guard get1357Coolest [1, 2, 3, 4, 5, 6] == .nothing
-#guard get1357Coolest [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
+#guard get1357Coolest ([] : List Nat) matches .nothing
+#guard get1357Coolest [1, 2, 3] matches .nothing
+#guard get1357Coolest [1, 2, 3, 4, 5, 6] matches .nothing
+#guard get1357Coolest [1, 2, 3, 4, 5, 6, 7] matches .just (1, 3, 5, 7)
 
 def follow (xs : List Nat) : Maybe Nat :=
   .just 0
@@ -104,6 +105,6 @@ def follow (xs : List Nat) : Maybe Nat :=
     >>=' xs.tryGet
     >>=' xs.tryGet
 
-#guard follow [2, 0, 3, 1] == .just 0
+#guard follow [2, 0, 3, 1] matches .just 0
 
 end My
