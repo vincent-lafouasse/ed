@@ -539,16 +539,16 @@ section p11
 
 inductive Many (α : Type)
   | empty
-  | val (a : α) (rest : Unit → Many α)
+  | val (a : α) (rest : Thunk (Many α))
 
 variable {α : Type}
 
-def one (x : α) : Many α := .val x (λ () => .empty)
+def Many.one (x : α) : Many α := .val x (.mk λ () => .empty)
 
-def union (left right : Many α) : Many α :=
+def Many.union (left right : Many α) : Many α :=
   match left with
   | .empty => right
-  | .val x rest => sorry
+  | .val x rest => .val x (.mk λ () => rest.get.union right)
 
 end p11
 
