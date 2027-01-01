@@ -80,6 +80,16 @@ repeated part and move it into a function. That function will turn out to be
 7. Rewrite questions 1 and 2 with `andThen`, `save` and `ok`.
 8. Change the tree function so that it visits the right subtree first. Do it for
    both versions, and compare the amount of work.
+9. Write `step`, which takes a natural number `n`, logs it, and returns `n / 2` if
+   `n` is even, or `3 × n + 1` if it is odd. Then write a function that takes a
+   number and applies `step` to it three times in a row, with `andThen`.
+
+   For example, starting from 6:
+   - the first step logs 6 and returns 3;
+   - the second logs 3 and returns 10;
+   - the third logs 10 and returns 5, so the result is 5 and the log is 6, 3, 10.
+10. In question 7, no step uses the result of an earlier step to choose what to log.
+    Is this also true in question 9?
 
 ### Problem 4. `State`
 
