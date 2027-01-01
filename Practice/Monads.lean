@@ -337,8 +337,8 @@ def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β)
 instance {ω} : Bind' (WithLog ω) where
   bind' := WithLog.bind'
 
-def WithLog.save {ω α} (logs : WithLog ω α) (item : ω) : WithLog ω α :=
-  {logs with logs := logs.logs.push item}
+def WithLog.save {ω} (item : ω) : WithLog ω Unit :=
+  {logs := #[item], val := ()}
 
 -- thats `pure` probably
 def WithLog.ok {ω α} (val : α) : WithLog ω α :=
