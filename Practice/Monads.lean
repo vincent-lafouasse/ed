@@ -105,6 +105,9 @@ def follow (xs : List Nat) : Maybe Nat :=
     >>=' xs.tryGet
     >>=' xs.tryGet
 
+-- this would break under right assoc because `m >>= f >>= g`
+-- would be `m >>= (f >>= g)` which makes no sense
+
 #guard follow [2, 0, 3, 1] matches .just 0
 
 end My
