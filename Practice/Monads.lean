@@ -351,4 +351,9 @@ def WithLog.ok {ω α} (val : α) : WithLog ω α :=
 instance {ω} : Pure' (WithLog ω) where
   pure' := WithLog.ok
 
+def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
+  match tree with
+  | .nil => pure' 0
+  | .branch val left right => sorry
+
 end My
