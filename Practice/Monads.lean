@@ -297,7 +297,12 @@ def Tree.toList {α} (tree : Tree α) : List α :=
 #guard t3.toList == [3, 5, 3, 4]
 
 def Tree.sizeAndSum (tree : Tree Nat) : Nat × Nat :=
-  sorry
+  match tree with
+  | .nil => (0, 0)
+  | .branch val left right =>
+    let (lSize, lSum) := left.sizeAndSum
+    let (rSize, rSum) := right.sizeAndSum
+    (1 + lSize + rSize, val + lSum + rSum)
 
 #guard null.sizeAndSum == (0, 0)
 #guard t1.sizeAndSum == (1, 3)
