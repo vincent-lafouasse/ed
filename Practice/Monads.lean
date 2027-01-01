@@ -571,9 +571,7 @@ def Many.union (left right : Many α) : Many α :=
   | .empty => false
 
 def Many.fromList (xs : List α) : Many α :=
-  match xs with
-  | [] => .empty
-  | x :: rest => .val x (.mk λ () => fromList rest)
+  xs.reverse.foldl (λ acc x => .val x (.mk λ () => acc)) .empty
 
 #guard Many.fromList ([] : List Nat) matches .empty
 #guard Many.fromList [3] matches .val 3 _
