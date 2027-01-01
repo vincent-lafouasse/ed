@@ -256,7 +256,9 @@ def Tree.size {α} (tree : Tree α) : Nat :=
 #guard t3.size == 4
 
 def Tree.height {α} (tree : Tree α) : Nat :=
-  sorry
+  match tree with
+  | .nil => 0
+  | .branch _ left right => 1 + max left.height right.height
 
 #guard null.height == 0
 #guard t1.height == 1
