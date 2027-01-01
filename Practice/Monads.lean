@@ -404,4 +404,18 @@ def threeTickets (n : Nat) : (Nat × Nat × Nat) × Nat :=
   let (n3, next) := ticket next
   ((n1, n2, n3), next)
 
+def State (σ α : Type) : Type := σ → α × σ
+
+def State.ok {α σ} (val : α) : State σ α :=
+  λ state => (val, state)
+
+def State.bind' {σ α β} (x : State σ α) (f : α → State σ β) : State σ β :=
+  λ state =>
+    let (a, next) := x state
+    (f a) next
+
+instance {σ} : Monad' (State σ) where
+  bind' := State.bind'
+  pure' := State.ok
+
 end My
