@@ -315,7 +315,7 @@ def Tree.fold {Val Acc} (tree : Tree Val) (accOfNil : Acc) (combine : Val → (o
   | .branch val left right =>
     let l := left.fold accOfNil combine
     let r := right.fold accOfNil combine
-    combine val l r
+    combine val (ofLeft := l) (ofRight := r)
 
 #guard null.sizeAndSum == (0, 0)
 #guard t1.sizeAndSum == (1, 3)
