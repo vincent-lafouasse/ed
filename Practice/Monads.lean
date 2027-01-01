@@ -204,6 +204,6 @@ def get1357ResultBind {α} (xs : List α) : Result AccessFailure (α × α × α
 
 -- if 3 and 5 are missing, the 5 check never runs because bind short circuits after the 3 failure
 
-#guard get1357ResultBind [1, 2] matches .err {requested := 2, actualSize := 2, ..}
+#guard get1357ResultBind [1] matches .err {requested := 2, actualSize := 1, ..}
 
 end My
