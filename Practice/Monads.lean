@@ -5,6 +5,11 @@ import Base.Nat
 
 namespace My
 
+public class Pure' (m : Type → Type) where
+  pure' {α} : α → m α
+
+export Pure' (pure')
+
 public class Bind' (m : Type → Type) where
   bind' {α β} : m α → (α → m β) → m β
 
@@ -340,8 +345,10 @@ instance {ω} : Bind' (WithLog ω) where
 def WithLog.save {ω} (item : ω) : WithLog ω Unit :=
   {logs := #[item], val := ()}
 
--- thats `pure` probably
 def WithLog.ok {ω α} (val : α) : WithLog ω α :=
   {logs := #[], val}
+
+instance {ω} : Pure' (WithLog ω) where
+  pure' := WithLog.ok
 
 end My
