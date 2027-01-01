@@ -483,7 +483,6 @@ def BinOp.fn (op : BinOp) : Int → Int → Option Int :=
   | .times => (· * ·)
   | .div => λ a b => if b = 0 then .none else .some (a / b)
 
-
 def Expression.evaluate (expr : Expr) : Option Int :=
   match expr with
   | .atom n => .some n
@@ -491,5 +490,34 @@ def Expression.evaluate (expr : Expr) : Option Int :=
     left.evaluate >>= λ l =>
     right.evaluate >>= λ r =>
     op.fn l r
+
+@[inline]
+public def _root_.Option.okOrElse (g : Thunk ε) (opt : Option α) : Except ε α :=
+  match opt with
+  | .some val => .ok val
+  | .none => .error g.get
+
+@[inline]
+public def _root_.Option.okOr (e : ε) (opt : Option α) : Except ε α :=
+  match opt with
+  | .some val => .ok val
+  | .none => .error e
+
+structure DivisionByZeroErr where
+  dividend : Int
+
+instance : ToString DivisionByZeroErr where
+  toString e := s!"Attempted division of {e.dividend} by 0"
+
+def BinOp.fn' (op : BinOp) (l r : Int) : Except DivisionByZeroErr Int :=
+  op.fn l r |>.okOr { dividend := l }
+
+def Expression.evaluate' (expr : Expr) : Except DivisionByZeroErr Int :=
+  match expr with
+  | .atom n => .ok n
+  | .binary op left right =>
+    left.evaluate' >>= λ l =>
+    right.evaluate' >>= λ r =>
+    op.fn' l r
 
 end My
