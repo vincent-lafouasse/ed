@@ -228,6 +228,6 @@ where go xs sumAcc evensAcc :=
 
 inductive Tree
   | leaf (val : Nat)
-  | subtree (left : Tree) (right : Tree)
+  | branch (left : Tree) (right : Tree)
 
 end My
