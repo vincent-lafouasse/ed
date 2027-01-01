@@ -420,9 +420,36 @@ instance {σ} : Monad' (State σ) where
 
 def ticket : State Nat Nat := boringTicket
 
-def ticketMul : State Nat Nat :=
+def ticketMul1 : State Nat Nat :=
   λ n =>
     let (drawn, next) := ticket n
     (drawn * 10, next)
+
+#guard ticketMul1 5 == (50, 6)
+
+def ticketMul2 : State Nat Nat :=
+  λ n =>
+    let (drawn, next) := ticket n
+    State.ok (10 * drawn) <| next
+
+#guard ticketMul2 5 == (50, 6)
+
+def ticketMul3 : State Nat Nat :=
+  λ n =>
+    let (drawn, next) := ticket n
+    let f drawn := State.ok (10 * drawn)
+    (f drawn) next
+
+#guard ticketMul3 5 == (50, 6)
+
+def ticketMul : State Nat Nat :=
+  ticket >>=' λ drawn => State.ok (10 * drawn)
+
+#guard ticketMul 5 == (50, 6)
+
+def ticketMul' : State Nat Nat :=
+  ticket >>=' State.ok ∘ (· * 10)
+
+#guard ticketMul' 5 == (50, 6)
 
 end My
