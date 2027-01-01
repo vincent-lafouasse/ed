@@ -167,4 +167,10 @@ def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailur
     have outOfBounds : xs.length ≤ i := le_of_not_lt in_bounds
     .err (AccessFailure.mk' outOfBounds)
 
+#guard ([] : List Nat).tryGetResult 0 matches .err {requested := 0, actualSize := 0, ..}
+#guard [1, 2, 3].tryGetResult 0 matches .ok 1
+#guard [1, 2, 3].tryGetResult 2 matches .ok 3
+#guard [1, 2, 3].tryGetResult 3 matches .err {requested := 3, actualSize := 3, ..}
+#guard [1, 2, 3].tryGetResult 7 matches .err {requested := 7, actualSize := 3, ..}
+
 end My
