@@ -153,7 +153,11 @@ theorem tryGet_fails_if_out_of_bounds {α} {xs : List α} {i : Nat} : (xs.tryGet
   · intro outOfBounds
     sorry
 
+-- small amount of duplication but i'll live
 def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailure α :=
-  sorry
+  if in_bounds : i < xs.length then
+    .ok (xs[i]'in_bounds)
+  else
+    sorry
 
 end My
