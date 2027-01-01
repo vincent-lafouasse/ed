@@ -93,23 +93,68 @@ repeated part and move it into a function. That function will turn out to be
 
 ### Problem 4. `State`
 
-The goal is to number the nodes of a binary tree 0, 1, 2… in the order left
-subtree, node, right subtree. The result is a tree of the same shape, where each
-node holds its number and its old value.
+A ticket machine gives the numbers 5, 6, 7… one at a time. In C, it would be a
+global counter. Here, the counter has to be passed around.
 
-1. Write it with a recursive helper that takes the next available number. What
-   must the helper return, besides the new tree?
-2. Suppose you pass the wrong number to the call on the right subtree. Does the
-   program still typecheck?
-3. Define `State σ α`: a function that takes the current state, of type `σ`, and
-   returns the new state together with a result of type `α`.
-4. Write `get`, which returns the current state as its result and doesn't change
-   it.
-5. Write `set`, which replaces the state.
-6. Write `ok`, which returns a given value and doesn't change the state.
-7. Write `andThen` for `State`.
-8. Rewrite the numbering with these four functions. Can you still make the
-   mistake of question 2?
+**By hand.** There is no monad in this part.
+
+1. Write `ticket`. It takes the next free number, and returns a pair: the number you
+   get, and the new next free number. From 5, it returns `(5, 6)`.
+2. Write `threeTickets`. It takes the next free number, calls `ticket` three times,
+   and returns the three numbers, and the new next free number. From 5, it returns
+   `((5, 6, 7), 8)`. Don't use `+`: only `ticket` can count.
+3. In `threeTickets`, give the third call the same number as the second one. Does it
+   still compile? What does it return?
+
+**With `andThen`.** The goal is to never write the intermediate counters again.
+
+4. `ticket` and `threeTickets` both have a type of the form
+   `Nat → (something × Nat)`. Define `State σ α`, the type `σ → α × σ`. It is a
+   function that is waiting for a counter. Write the type of `ticket` with it.
+5. Write `ok`, which takes a value and returns a `State σ α`. It gives this value
+   back, and doesn't change the counter.
+6. Write `andThen`. It takes a `State σ α` and a function `α → State σ β`, and
+   returns a `State σ β`. This result is a function too, so start by taking a
+   counter. Then there are two things to run, one after the other. Which counter
+   does each one receive?
+7. Write a program that takes one ticket and returns it multiplied by 10, with
+   `ticket`, `andThen` and `ok`. From 5, it returns `(50, 6)`.
+8. Rewrite `threeTickets` with `ticket`, `andThen` and `ok`. Can you still make the
+   mistake of question 3?
+
+**Any state.** `ticket` is only one way to use the counter.
+
+9. Write `get`. It returns the current state as its result, and doesn't change it.
+10. Write `set`. It takes a new state, and replaces the current one with it. What
+    result does it return?
+11. Rewrite `ticket` with `get`, `set`, `andThen` and `ok`.
+
+**Numbering.** Use `ticket`, `andThen` and `ok`. You shouldn't see any counter.
+
+12. Number the elements of a list. From 5, `[a, b, c]` becomes
+    `[(5, a), (6, b), (7, c)]`, and the next free number is 8.
+13. Number the nodes of a binary tree. A node takes its ticket first, then you number
+    its left subtree, then its right subtree. The result is a tree of the same
+    shape. From 0:
+
+    ```
+          a                 a0
+         / \               /  \
+        b   c     →      b1    c3
+       /                /
+      d                d2
+    ```
+14. Change the order: the left subtree first, then the node, then the right subtree.
+    Which lines did you have to move? From 0, the same tree becomes:
+
+    ```
+          a2
+         /  \
+       b1    c3
+      /
+    d0
+    ```
+15. \* Write question 14 again by hand, without `State`. Compare the two versions.
 
 ### Problem 5. Comparison
 
