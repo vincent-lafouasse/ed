@@ -607,6 +607,9 @@ where go xs acc :=
 #guard m1.takeAll == [3]
 #guard m2.takeAll == [4, 3]
 
+instance : Pure' Many where
+  pure' := Many.one
+
 end p11
 
 end My
