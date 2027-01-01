@@ -110,4 +110,15 @@ def follow (xs : List Nat) : Maybe Nat :=
 
 #guard follow [2, 0, 3, 1] matches .just 0
 
+public inductive Result (ε : Type) (α : Type)
+  | ok (val : α)
+  | err (err : ε)
+
+instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
+  beq e1 e2 :=
+    match e1, e2 with
+    | .ok val1, .ok val2 => val1 == val2
+    | .err err1, .err err2 => err1 == err2
+    | _, _ => false
+
 end My
