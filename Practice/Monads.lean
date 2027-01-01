@@ -277,7 +277,9 @@ def Tree.contains {α} [BEq α] (tree : Tree α) (wanted : α) : Bool :=
 #guard !t3.contains 7
 
 def Tree.mirror {α} (tree : Tree α) : Tree α :=
-  sorry
+  match tree with
+  | .nil => .nil
+  | .branch val left right => .branch val right.mirror left.mirror
 
 #guard null.mirror matches .nil
 #guard t1.mirror matches .branch 3 .nil .nil
