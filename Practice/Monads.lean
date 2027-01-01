@@ -226,8 +226,8 @@ where go xs sumAcc evensAcc :=
 #guard sumAndFilterEvens [1, 2, 3, 4, 5, 6] matches (21, [2, 4, 6])
 #guard sumAndFilterEvens [6, 1, 2, 2, 4] matches (15, [6, 2, 2, 4])
 
-inductive Tree
-  | leaf (val : Nat)
-  | branch (left : Tree) (right : Tree)
+inductive BinaryTree (α : Type)
+  | nil
+  | branch (val : α) (left right : BinaryTree α)
 
 end My
