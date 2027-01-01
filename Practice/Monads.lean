@@ -304,6 +304,15 @@ def Tree.sizeAndSum (tree : Tree Nat) : Nat × Nat :=
     let (rSize, rSum) := right.sizeAndSum
     (1 + lSize + rSize, val + lSum + rSum)
 
+def Tree.fold {Acc} (tree : Tree Nat) (accOfVal : Nat -> Acc) (accOfNil : Acc) (combine : (ofVal : Acc) → (ofLeft : Acc) → (ofRight : Acc) → Acc) : Acc :=
+  match tree with
+  | .nil => accOfNil
+  | .branch val left right =>
+    let v := accOfVal val
+    let l := left.fold accOfVal accOfNil combine
+    let r := right.fold accOfVal accOfNil combine
+    combine v l r
+
 #guard null.sizeAndSum == (0, 0)
 #guard t1.sizeAndSum == (1, 3)
 #guard t2.sizeAndSum == (2, 7)
