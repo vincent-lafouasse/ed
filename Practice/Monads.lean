@@ -247,14 +247,19 @@ def t3 : Tree Nat := Tree.branch 5 t1 t2
 #guard t2.sum == 7
 #guard t3.sum == 15
 
+def Tree.size {α} (tree : Tree α) : Nat :=
+  match tree with
+  | .nil => 0
+  | .branch _ left right => 1 + left.size + right.size
+
+#guard null.size == 0
+#guard t1.size == 1
+#guard t2.size == 2
+#guard t3.size == 4
+
 inductive TraversalOrder
   | infix
   | prefix
   | postfix
-
-def Tree.fold {Val Acc : Type} (tree : Tree Val) (init : Acc) (accumulate : Acc → Tree Val → Acc) (combine : Val → Acc → Acc → Acc) : Acc :=
-  match tree with
-  | .nil => init
-  | .branch val left right => sorry
 
 end My
