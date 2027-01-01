@@ -452,4 +452,44 @@ def ticketMul' : State Nat Nat :=
 
 #guard ticketMul' 5 == (50, 6)
 
+-- p9
+
+inductive Expression (BinaryOp : Type)
+  | atom (n : Int)
+  | binary (op : BinaryOp) (left right : Expression BinaryOp)
+
+inductive BinOp
+  | plus
+  | minus
+  | times
+  | div
+
+abbrev Expr := Expression BinOp
+
+def anExpression : Expr :=
+  .binary .div (.atom 14)
+    (.binary .minus (.atom 45)
+      (.binary .times (.atom 5) (.atom 9)))
+
+-- weird but the only reasonable choice that conserves totality without adding
+-- friction with Option
+#guard 14 / 0 == 0
+#guard 1 - 5 == 0
+
+def BinOp.fn (op : BinOp) : Int → Int → Option Int :=
+  match op with
+  | .plus => (· + ·)
+  | .minus => (· - ·)
+  | .times => (· * ·)
+  | .div => λ a b => if b = 0 then .none else .some (a / b)
+
+
+def Expression.evaluate (expr : Expr) : Option Int :=
+  match expr with
+  | .atom n => .some n
+  | .binary op left right =>
+    match left.evaluate, right.evaluate with
+    | .some l, .some r => op.fn l r
+    | _, _ => .none
+
 end My
