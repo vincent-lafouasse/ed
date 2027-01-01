@@ -50,18 +50,18 @@ def asciiDigitToNat (c : UInt8) : Option Nat :=
   c.isDigit.thenSome (c - '0'.toUInt8).toNat
 
 -- COWARD parseInteger
-public partial def parseInteger (s : My.ByteSlice) : My.ByteSlice × Option Nat :=
+public partial def parseInteger (s : My.ByteSlice) : Option Nat × My.ByteSlice :=
   if s.front?.filter UInt8.isDigit |>.isSome then
     go s 0
   else
-    (s, .none)
+    (.none, s)
 where go (s : My.ByteSlice) (acc : Nat) :=
   match s.front? with
-  | .none => (s, .some acc)
+  | .none => (.some acc, s)
   | .some c =>
     if let .some i := asciiDigitToNat c
     then go s.popFront (10 * acc + i)
-    else (s, .some acc)
+    else (.some acc, s)
 
 def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
@@ -74,15 +74,15 @@ def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
       |>.okOr (.invalidMark mark)
   | .some '/' | .some '?' => .error .unimplementedSearch
   | _ =>
-    if let (s, .some i) := parseInteger s
+    if let (.some i, s) := parseInteger s
     then .ok (.absolute i, s)
     else .ok (.implied, s)
 
-def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
+def parseSign (s : My.ByteSlice) : Option Int × My.ByteSlice :=
   match s.front? <&> Char.ofUInt8 with
-  | .some '+' => (s.popFront, .some 1)
-  | .some '-' => (s.popFront, .some (-1))
-  | _ => (s, .none)
+  | .some '+' => (.some 1, s.popFront)
+  | .some '-' => (.some (-1), s.popFront)
+  | _ => (.none, s)
 
 def skipWhitespace (s : My.ByteSlice) := s.dropWhile UInt8.isWhitespace
 
@@ -92,8 +92,8 @@ public partial def parse (s : My.ByteSlice) : Except Error (Address × My.ByteSl
   go base s
 where go (base : Address) (s : My.ByteSlice) := do
   let s := skipWhitespace s
-  let (s, sign) := parseSign s
-  let (s, i) := parseInteger s
+  let (sign, s) := parseSign s
+  let (i, s) := parseInteger s
   let off : Option Int := match sign, i with
   | .some sign, .some i => .some (sign * (i : Int))
   | .none, .some i => .some (i : Int)

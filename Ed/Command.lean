@@ -155,10 +155,10 @@ def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray)
     |>.okOr (.unknownCommand input.toByteArray)
 
 def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
-  let (addrs, on_command) ← Address.Chain.parse input |>.mapError .ofAddrError
-  let command_str := on_command.takeWhile (Combinator.not UInt8.isWhitespace)
-  let (kind, command_rest) ← Kind.parse command_str
-  unless command_rest.isEmpty do throw (.unknownCommand command_str.toByteArray)
+  let (addrs, rest) ← Address.Chain.parse input |>.mapError .ofAddrError
+  let commandStr := rest.takeWhile (Combinator.not UInt8.isWhitespace)
+  let (kind, commandRest) ← Kind.parse commandStr
+  unless commandRest.isEmpty do throw (.unknownCommand commandStr.toByteArray)
   pure { kind, addrs }
 
 -- command resolution -----------------------------------
