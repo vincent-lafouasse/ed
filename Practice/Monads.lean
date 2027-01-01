@@ -171,4 +171,12 @@ def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailur
 #guard [1, 2, 3].tryGetResult 3 matches .err {requested := 3, actualSize := 3, ..}
 #guard [1, 2, 3].tryGetResult 7 matches .err {requested := 7, actualSize := 3, ..}
 
+def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β) :=
+    match res with
+    | .ok x => fallible x
+    | .err e => .err e
+
+instance {ε} : Bind' (Result ε) where
+  bind' := Result.bind'
+
 end My
