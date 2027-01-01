@@ -226,11 +226,28 @@ where go xs sumAcc evensAcc :=
 #guard sumAndFilterEvens [1, 2, 3, 4, 5, 6] matches (21, [2, 4, 6])
 #guard sumAndFilterEvens [6, 1, 2, 2, 4] matches (15, [6, 2, 2, 4])
 
-inductive BinaryTree (α : Type)
+inductive Tree (α : Type)
   | nil
-  | branch (val : α) (left right : BinaryTree α)
+  | branch (val : α) (left right : Tree α)
 
-def BinaryTree.traverse {α β} (tree : BinaryTree α) (init : β) (accumulate : β → α → BinaryTree α → BinaryTree α → β) : β :=
+def Tree.sumIter (tree : Tree Nat) (acc : Nat) : Nat :=
+  match tree with
+  | .nil => acc
+  | .branch val left right => acc + val + (sumIter left 0) + (sumIter right 0)
+
+def Tree.sum (tree : Tree Nat) : Nat := sumIter tree 0
+
+def null : Tree Nat := Tree.nil
+def t1 : Tree Nat := Tree.branch 3 null null
+def t2 : Tree Nat := Tree.branch 4 t1 null
+def t3 : Tree Nat := Tree.branch 5 t1 t2
+
+#guard null.sum == 0
+#guard t1.sum == 3
+#guard t2.sum == 7
+#guard t3.sum == 15
+
+def Tree.traverse {α β} (tree : Tree α) (init : β) (accumulate : β → α → Tree α → Tree α → β) : β :=
   match tree with
   | .nil => init
   | .branch val left right => sorry
