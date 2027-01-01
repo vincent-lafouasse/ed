@@ -611,9 +611,9 @@ instance : Pure' Many where
   pure' := Many.one
 
 def Many.bind' {α β} (xs : Many α) (f : α → Many β) : Many β :=
-    match xs with
-    | .empty => .empty
-    | .val x rest => (f x).union (rest.get.bind' f)
+  match xs with
+  | .empty => .empty
+  | .val x rest => (f x).union (rest.get.bind' f)
 
 instance : Bind' Many where
   bind' := Many.bind'
