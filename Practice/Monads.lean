@@ -82,7 +82,7 @@ def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
 -- but m >>= (f >=> g) does
 
 -- will probably have to make my own Bind typeclass when i'll have other monads
-infixl:55 " >>='" => _root_.My.Maybe.andThen
+infixl:55 " >>=' " => _root_.My.Maybe.andThen
 
 -- this doesn't actually need any specific associativity because no binds are
 -- never side by side: they are nested
