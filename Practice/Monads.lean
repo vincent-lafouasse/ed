@@ -394,4 +394,14 @@ def collatz (start nSteps : Nat) : WithLog Nat Nat :=
 #guard collatz 6 8 matches { logs := [6, 3, 10, 5, 16, 8, 4, 2], val := 1 }
 #guard collatz 1 3 matches { logs := [1, 4, 2], val := 1 }
 
+-- p4
+
+def ticket : Nat → (Nat × Nat) := λ n => (n, n + 1)
+
+def threeTickets (n : Nat) : (Nat × Nat × Nat) × Nat :=
+  let (n1, next) := ticket n
+  let (n2, next) := ticket next
+  let (n3, next) := ticket next
+  ((n1, n2, n3), next)
+
 end My
