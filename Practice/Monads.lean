@@ -27,6 +27,9 @@ def Maybe.bind' {α β} (maybe : Maybe α) (fallible : α → Maybe β) :=
 instance : Bind' Maybe where
   bind' := Maybe.bind'
 
+instance : Pure' Maybe where
+  pure' := Maybe.just
+
 def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   if in_bounds : i < xs.length then
     .just (xs[i]'in_bounds)
@@ -44,6 +47,9 @@ def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β
 
 instance {ε} : Bind' (Result ε) where
   bind' := Result.bind'
+
+instance {ε} : Pure' (Result ε) where
+  pure' := Result.ok
 
 @[inline]
 public def Maybe.okOr (err : ε) (opt : Maybe α) : Result ε α :=
