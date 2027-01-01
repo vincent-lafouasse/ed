@@ -10,7 +10,7 @@ public import Tests.Roadmap
 open TestSuite
 
 public def parserSuite [ToString α] [ToString β] (run : α → β) (table : List (α × β))
-    (context : Option String := none) : TestSuite α β where
+    (context : Option String := .none) : TestSuite α β where
   checker := {
     run
     report := λ case actual =>
@@ -22,7 +22,7 @@ public def parserSuite [ToString α] [ToString β] (run : α → β) (table : Li
   cases := table.map λ (input, expected) => { name := s!"`{input}`", input, expected }
 
 public def parserGroups [ToString α] [ToString β] (run : α → β)
-    (groups : List (Group (List (α × β)))) (context : Option String := none) :
+    (groups : List (Group (List (α × β)))) (context : Option String := .none) :
     List (Group (TestSuite α β)) :=
   groups.map ((parserSuite run · context) <$> ·)
 

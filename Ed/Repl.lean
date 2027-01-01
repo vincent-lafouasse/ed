@@ -12,7 +12,7 @@ public partial def Repl.run (state : State) : IO UInt32 := do
   (← IO.getStdout).flush
   let line ← Input.readlineBytes (← IO.getStdin)
   let trim := My.ByteSlice.dropEndWhile UInt8.isWhitespace
-  let some line := line.map trim |>.get? | return 0
+  let .some line := line.map trim |>.get? | return 0
   match Command.parse state.context line with
   | .ok .quit => return 0
   | .ok command => run (← command.execute state)

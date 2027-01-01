@@ -121,15 +121,15 @@ def pop (s : ByteSlice) : ByteSlice :=
 
 def front? (s : ByteSlice) : Option UInt8 :=
   if ok : 0 < s.size then
-    s[0]'ok
+    .some (s[0]'ok)
   else
-    none
+    .none
 
 def back? (s : ByteSlice) : Option UInt8 :=
   if non_empty : s.size ≠ 0 then
-    s[s.size.pred]'(My.Nat.pred_lt non_empty)
+    .some (s[s.size.pred]'(My.Nat.pred_lt non_empty))
   else
-    none
+    .none
 
 -- COWARD front?_eq_getElem?
 theorem front?_eq_getElem? (s : ByteSlice) : s.front? = s[0]? :=

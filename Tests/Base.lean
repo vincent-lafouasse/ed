@@ -52,12 +52,12 @@ def negatedPredicate := parserSuite (Combinator.not id) [
   (false, true)]
 
 def someWhenTrue := parserSuite (Bool.thenSome 1) [
-  (true, some 1),
-  (false, none)]
+  (true, .some 1),
+  (false, .none)]
 
 def lazilySomeWhenTrue := parserSuite (Bool.then (Thunk.mk λ () => 1)) [
-  (true, some 1),
-  (false, none)]
+  (true, .some 1),
+  (false, .none)]
 
 def errorWhenFalse := parserSuite (Bool.okOr "wrong") [
   (true, .ok ()),
@@ -68,11 +68,11 @@ def lazyErrorWhenFalse := parserSuite (Bool.okOrElse (Thunk.mk λ () => "wrong")
   (false, .error "wrong")]
 
 def errorWhenNone := parserSuite (Option.okOr "missing") [
-  (some 1, .ok 1),
-  (none, .error "missing")]
+  (.some 1, .ok 1),
+  (.none, .error "missing")]
 
 def lazyErrorWhenNone := parserSuite (Option.okOrElse (Thunk.mk λ () => "missing")) [
-  (some 1, .ok 1),
-  (none, .error "missing")]
+  (.some 1, .ok 1),
+  (.none, .error "missing")]
 
 end Tests

@@ -57,7 +57,7 @@ def toText (lines : List String) : String :=
 
 def expected (session : Session) : Observation where
   prints := if session.endsAtPrompt then "\n".intercalate session.prints else toText session.prints
-  leaves := if session.leavesNothing then none else some (toText session.leaves)
+  leaves := if session.leavesNothing then .none else .some (toText session.leaves)
   stderr := if session.diagnoses then .anything else .nothing
   succeeds := session.succeeds || !session.checksExit
   finishes := true
@@ -103,8 +103,8 @@ def spawn (ed work home : System.FilePath) (session : Session) :
   IO.Process.spawn {
     cmd := argv[0]!
     args := argv.drop 1
-    cwd := work
-    env := #[("HOME", some home.toString), ("LC_ALL", some "C")]
+    cwd := .some work
+    env := #[("HOME", .some home.toString), ("LC_ALL", .some "C")]
     stdin := .piped
     stdout := .piped
     stderr := .piped
@@ -114,14 +114,15 @@ def spawn (ed work home : System.FilePath) (session : Session) :
 def waitOrKill {cfg : IO.Process.StdioConfig} (child : IO.Process.Child cfg) :
     IO (Option UInt32) := do
   for _ in [0:secondsAllowed * 100] do
-    if let some exitCode ← child.tryWait then return some exitCode
+    if let .some exitCode ← child.tryWait then return .some exitCode
     IO.sleep 10
   child.kill
   discard child.wait
-  pure none
+  pure .none
 
 def filtered (command : String) (output : ByteArray) : IO String := do
-  let { stdout, .. } ← IO.Process.binOutput { cmd := "sh", args := #["-c", command] } output
+  let { stdout, .. } ←
+    IO.Process.binOutput { cmd := "sh", args := #["-c", command] } (.some output)
   pure (String.fromUTF8Lossy stdout)
 
 def observe (ed : System.FilePath) (session : Session) : IO Observation :=
@@ -141,9 +142,9 @@ def observe (ed : System.FilePath) (session : Session) : IO Observation :=
     let diagnostic ← IO.ofExcept stderr.get
     pure {
       prints := ← filtered session.filter (← IO.ofExcept stdout.get)
-      leaves := ← if ← left.pathExists then some <$> IO.FS.readFile left else pure none
+      leaves := ← if ← left.pathExists then .some <$> IO.FS.readFile left else pure .none
       stderr := if diagnostic.isEmpty then .nothing else .text (String.fromUTF8Lossy diagnostic)
-      succeeds := exitCode == some 0 || !session.checksExit
+      succeeds := exitCode == .some 0 || !session.checksExit
       finishes := exitCode.isSome
     }
 

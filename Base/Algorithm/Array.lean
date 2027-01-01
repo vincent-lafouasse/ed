@@ -49,11 +49,11 @@ where
   go (i : Nat) :=
     if inBounds : i < xs.size then
       if pred (xs[i]'inBounds) then
-        some xs[i]
+        .some xs[i]
       else
         go (i + 1)
     else
-      none
+      .none
   termination_by xs.size - i
   decreasing_by exact My.Nat.sub_lt_sub_left (My.Nat.lt_succ i) inBounds
 

@@ -478,9 +478,9 @@ def anExpression : Expr :=
 
 def BinOp.fn (op : BinOp) : Int → Int → Option Int :=
   match op with
-  | .plus => (· + ·)
-  | .minus => (· - ·)
-  | .times => (· * ·)
+  | .plus => λ a b => .some (a + b)
+  | .minus => λ a b => .some (a - b)
+  | .times => λ a b => .some (a * b)
   | .div => λ a b => if b = 0 then .none else .some (a / b)
 
 def Expression.evaluateOpt (expr : Expr) : Option Int :=

@@ -65,18 +65,18 @@ where go (s : My.ByteSlice) (acc : Nat) :=
 
 def parseBase (s : My.ByteSlice) : Except Error (Address × My.ByteSlice) :=
   match s.front? <&> Char.ofUInt8 with
-  | .some '.' => pure (.current, s.popFront)
-  | .some '$' => pure (.last, s.popFront)
+  | .some '.' => .ok (.current, s.popFront)
+  | .some '$' => .ok (.last, s.popFront)
   | .some '\'' => do
     let .some mark := s.popFront.front? | throw (.absentMark)
     mark.isLower
       |>.thenSome (marked mark, s.drop 2)
       |>.okOr (.invalidMark mark)
-  | .some '/' | .some '?' => throw .unimplementedSearch
+  | .some '/' | .some '?' => .error .unimplementedSearch
   | _ =>
-    return if let (s, .some i) := parseInteger s
-    then (.absolute i, s)
-    else (.implied, s)
+    if let (s, .some i) := parseInteger s
+    then .ok (.absolute i, s)
+    else .ok (.implied, s)
 
 def parseSign (s : My.ByteSlice) : My.ByteSlice × Option Int :=
   match s.front? <&> Char.ofUInt8 with
@@ -95,9 +95,9 @@ where go (base : Address) (s : My.ByteSlice) := do
   let (s, sign) := parseSign s
   let (s, i) := parseInteger s
   let off : Option Int := match sign, i with
-  | .some sign, .some i => sign * (i : Int)
-  | .none, .some i => (i : Int)
-  | .some sign, .none => sign
+  | .some sign, .some i => .some (sign * (i : Int))
+  | .none, .some i => .some (i : Int)
+  | .some sign, .none => .some sign
   | .none, .none => .none
   match off with
   | .some i =>
@@ -160,13 +160,13 @@ def addOffset (off : Int) (n : Nat) : Nat :=
 
 def resolve (addr : Address) (ctx : Context) : Option Nat :=
   match addr with
-  | .current => some ctx.currentLine
-  | .last => some ctx.lastLine
+  | .current => .some ctx.currentLine
+  | .last => .some ctx.lastLine
   | .implied => .none
-  | .absolute n => some n
-  | .search _dir _re => some 670002 -- dummy
+  | .absolute n => .some n
+  | .search _dir _re => .some 670002 -- dummy
   | .offset base n => resolve base ctx |>.map (addOffset n)
-  | .marked _mark => some 670004 -- dummy
+  | .marked _mark => .some 670004 -- dummy
 
 def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
   match chain with

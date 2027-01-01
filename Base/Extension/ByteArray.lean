@@ -5,14 +5,14 @@ public import Base.Order
 @[expose] public section
 
 def ByteArray.ofStringIfAscii? (str : String) : Option ByteArray :=
-  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
+  if str.all (λ (c : Char) => c.toNat < 128) then .some str.toUTF8 else .none
 
 -- icky allocation but i really can't be bothered
 instance : Repr ByteArray where
   reprPrec b _prec :=
     match String.fromUTF8? b with
-    | some text => repr text
-    | none => repr b.toList
+    | .some text => repr text
+    | .none => repr b.toList
 
 -- COWARD LinearOrder
 /--

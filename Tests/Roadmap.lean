@@ -109,7 +109,7 @@ def lastStep (group : Group α) : Nat :=
 end Group
 
 public structure Selection where
-  ed : Option String := none
+  ed : Option String := .none
   steps : List Step := []
   withCompliance : Bool := false
 
@@ -120,11 +120,11 @@ public def parse (args : List String) : Except String Selection :=
 where go (args : List String) (selection : Selection) : Except String Selection := do
   match args with
   | [] => return selection
-  | "--ed" :: ed :: rest => go rest { selection with ed }
+  | "--ed" :: ed :: rest => go rest { selection with ed := .some ed }
   | ["--ed"] => throw "--ed needs a path"
   | "--compliance" :: rest => go rest { selection with withCompliance := true }
   | arg :: rest =>
-    let some step := Step.all.find? (·.name == arg)
+    let .some step := Step.all.find? (·.name == arg)
       | throw s!"unknown step `{arg}`, expected one of: {", ".intercalate (Step.all.map Step.name)}"
     go rest { selection with steps := selection.steps ++ [step] }
 

@@ -55,7 +55,7 @@ structure Command.Raw where
   kind : Kind
   addrs : Address.Chain
   argument : ByteArray := ByteArray.empty
-  suffix : Option Suffix := none
+  suffix : Option Suffix := .none
   deriving Repr
 
 public inductive Command where
@@ -108,45 +108,45 @@ public inductive Command.Error
 
 def Command.Kind.recognise (c : Option UInt8) : Option Command.Kind :=
   match c <&> Char.ofUInt8 with
-  | none => .some null
-  | some 'a' => .some .append
-  | some 'c' => .some .change
-  | some 'd' => .some .delete
-  | some 'e' => .some .edit
-  | some 'E' => .some .forceEdit
-  | some 'f' => .some .filename
-  | some 'g' => .some .global
-  | some 'G' => .some .interactiveGlobal
-  | some 'h' => .some .help
-  | some 'H' => .some .helpMode
-  | some 'i' => .some .insert
-  | some 'j' => .some .join
-  | some 'k' => .some .mark
-  | some 'l' => .some .list
-  | some 'm' => .some .move
-  | some 'n' => .some .number
-  | some 'p' => .some .print
-  | some 'P' => .some .promptMode
-  | some 'q' => .some .quit
-  | some 'Q' => .some .forceQuit
-  | some 'r' => .some .read
-  | some 's' => .some .substitute
-  | some 't' => .some .copy
-  | some 'u' => .some .undo
-  | some 'v' => .some .globalNonMatched
-  | some 'V' => .some .interactiveGlobalNonMatched
-  | some 'w' => .some .write
-  | some 'z' => .some .scroll
-  | some '=' => .some .lineNumber
-  | some '!' => .some .shell
-  | _ => none
+  | .none => .some null
+  | .some 'a' => .some .append
+  | .some 'c' => .some .change
+  | .some 'd' => .some .delete
+  | .some 'e' => .some .edit
+  | .some 'E' => .some .forceEdit
+  | .some 'f' => .some .filename
+  | .some 'g' => .some .global
+  | .some 'G' => .some .interactiveGlobal
+  | .some 'h' => .some .help
+  | .some 'H' => .some .helpMode
+  | .some 'i' => .some .insert
+  | .some 'j' => .some .join
+  | .some 'k' => .some .mark
+  | .some 'l' => .some .list
+  | .some 'm' => .some .move
+  | .some 'n' => .some .number
+  | .some 'p' => .some .print
+  | .some 'P' => .some .promptMode
+  | .some 'q' => .some .quit
+  | .some 'Q' => .some .forceQuit
+  | .some 'r' => .some .read
+  | .some 's' => .some .substitute
+  | .some 't' => .some .copy
+  | .some 'u' => .some .undo
+  | .some 'v' => .some .globalNonMatched
+  | .some 'V' => .some .interactiveGlobalNonMatched
+  | .some 'w' => .some .write
+  | .some 'z' => .some .scroll
+  | .some '=' => .some .lineNumber
+  | .some '!' => .some .shell
+  | _ => .none
 
 def Command.Suffix.parse (c : UInt8) : Option Suffix :=
   match Char.ofUInt8 c with
-  | 'p' => pure .print
-  | 'l' => pure .list
-  | 'n' => pure .number
-  | _ => none
+  | 'p' => .some .print
+  | 'l' => .some .list
+  | 'n' => .some .number
+  | _ => .none
 
 def Command.Kind.parse (input : My.ByteSlice) : Except Error (Kind × ByteArray) :=
   input.front?
@@ -165,15 +165,15 @@ def Command.Raw.parse (input : My.ByteSlice) : Except Error Raw := do
 
 def Command.make0 (len : Nat) (ctor : Command) : Except Error Command :=
   if len ≠ 0 then
-    throw (.unexpectedNumAddresses len)
+    .error (.unexpectedNumAddresses len)
   else
-    return ctor
+    .ok ctor
 
 def Command.checkAddr (ctx : Address.Context) (addr : Nat) (rejectZero : Bool) : Except Error Unit :=
   if (rejectZero && addr == 0) || addr > ctx.lastLine then
-    throw (.lineOutOfRange addr)
+    .error (.lineOutOfRange addr)
   else
-    pure ()
+    .ok ()
 
 def Command.checkRange (ctx : Address.Context) (first : Nat) (last : Nat) (rejectZero : Bool) : Except Error Unit := do
   let () ← checkAddr ctx first rejectZero

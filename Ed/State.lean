@@ -14,7 +14,7 @@ public structure State where
 public def State.fromConfig (cfg : Config) : IO State := do
   let (buffer, file) ←
     match cfg.file with
-    | .none => pure (#[], none)
+    | .none => pure (#[], .none)
     | .some _path => throw (IO.userError "!!! FIXME: OPENING A FILE IS NOT IMPLEMENTED !!!")
   pure {
     buffer

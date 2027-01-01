@@ -19,13 +19,13 @@ public def Bool.then (f : Thunk α) (cond : Bool) : Option α :=
 @[inline]
 public def Bool.okOr (err : ε) (cond : Bool) : Except ε Unit :=
   if cond then
-    pure ()
+    .ok ()
   else
     .error err
 
 @[inline]
 public def Bool.okOrElse (g : Thunk ε) (cond : Bool) : Except ε Unit :=
   if cond then
-    pure ()
+    .ok ()
   else
     .error g.get

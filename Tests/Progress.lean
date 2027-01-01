@@ -63,7 +63,7 @@ structure Progress where
   summary : Summary := {}
   waiting : Nat := 0
   reachable : Bool
-  firstFailure : Option String := none
+  firstFailure : Option String := .none
 
 namespace Progress
 
@@ -77,7 +77,7 @@ def add (progress : Progress) (suite : Run) : IO Progress := do
       passed := progress.summary.passed + summary.passed
       total := progress.summary.total + summary.total
     }
-    firstFailure := progress.firstFailure <|> if summary.ok then none else some output
+    firstFailure := progress.firstFailure <|> if summary.ok then .none else .some output
   }
 
 def measure (tables sessions : List (Group Run)) (finished : List Stage) (stage : Stage) :
@@ -92,7 +92,7 @@ def measure (tables sessions : List (Group Run)) (finished : List Stage) (stage 
 
 def describe (current : Option Stage) (progress : Progress) : String :=
   let { stage, summary, waiting, .. } := progress
-  let isCurrent := current == some stage
+  let isCurrent := current == .some stage
   let marker := if progress.done then Ansi.green "✓" else if isCurrent then Ansi.red "→" else "·"
   let name := "".pushn ' ' (2 * stage.depth) ++ stage.name
   let count := s!"{summary.passed}/{summary.total}"
@@ -111,7 +111,7 @@ public def followRoadmap (tables sessions : List (Group Run)) : IO UInt32 := do
     let finished := roadmap.filter Progress.done |>.map Progress.stage
     roadmap := roadmap ++ [← Progress.measure tables sessions finished stage]
   let current := roadmap.find? (!·.done)
-  if let some failure := current >>= Progress.firstFailure then IO.println failure
+  if let .some failure := current >>= Progress.firstFailure then IO.println failure
   for progress in roadmap do
     IO.println (progress.describe (current.map Progress.stage))
   return if current.isNone then 0 else 1

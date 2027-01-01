@@ -82,10 +82,10 @@ instance : ToString Command.Suffix where
     | suffix => s!"{repr suffix}"
 
 def withSuffix (description : String) (suffix : Option Command.Suffix) : String :=
-  if let some suffix := suffix then s!"{description}, suffix: {suffix}" else description
+  if let .some suffix := suffix then s!"{description}, suffix: {suffix}" else description
 
 def describeFile (file : Option System.FilePath) : String :=
-  if let some file := file then s!"`{file}`" else "the remembered file"
+  if let .some file := file then s!"`{file}`" else "the remembered file"
 
 set_option match.ignoreUnusedAlts true in
 instance : ToString Command where
@@ -124,8 +124,8 @@ instance : ToString Command where
     | .interactiveGlobalNonMatched argument first last =>
       s!"interactive global non matched `{showBytes argument}` on lines {first} to {last}"
     | .write file first last => s!"write lines {first} to {last} to {describeFile file}"
-    | .scroll none suffix line => withSuffix s!"scroll a screenful from line {line}" suffix
-    | .scroll (some count) suffix line =>
+    | .scroll .none suffix line => withSuffix s!"scroll a screenful from line {line}" suffix
+    | .scroll (.some count) suffix line =>
       withSuffix s!"scroll {count} lines from line {line}" suffix
     | .lineNumber suffix line => withSuffix s!"print the number of line {line}" suffix
     | .shell command => s!"run `{command}`"
