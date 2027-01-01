@@ -145,6 +145,9 @@ public def Maybe.okOrElse (g : Thunk ε) (opt : Maybe α) : Result ε α :=
   | .just val => .ok val
   | .nothing => .err g.get
 
+theorem tryGet_fails_if_out_of_bounds {α} {xs : List α} {i : Nat} : (xs.tryGet i) matches .nothing ↔ i >= xs.length :=
+  sorry
+
 def _root_.List.tryGetResult {α} (xs : List α) (i : Nat) : Result AccessFailure α :=
   sorry
 
