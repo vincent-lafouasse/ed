@@ -36,7 +36,6 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
         | .nothing => .nothing
         | .just seventh => .just (first, third, fifth, seventh)
 
-
 #guard getFirstThirdFifthSeventhManual ([] : List Nat) == .nothing
 #guard getFirstThirdFifthSeventhManual [1, 2, 3] == .nothing
 #guard getFirstThirdFifthSeventhManual [1, 2, 3, 4, 5, 6] == .nothing
@@ -64,6 +63,11 @@ def get1357Cool {α} (xs : List α) : Maybe (α × α × α × α) :=
         |>.andThen λ fifth => xs.tryGet 6
           |>.andThen λ seventh => .just (first, third, fifth, seventh)
 
+#guard get1357Cool ([] : List Nat) == .nothing
+#guard get1357Cool [1, 2, 3] == .nothing
+#guard get1357Cool [1, 2, 3, 4, 5, 6] == .nothing
+#guard get1357Cool [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
+
 def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
   xs[0]?
     >>= λ first => xs[2]?
@@ -85,5 +89,10 @@ def get1357Coolest {α} (xs : List α) : Maybe (α × α × α × α) :=
       >>=' λ third => xs.tryGet 4
         >>=' λ fifth => xs.tryGet 6
           >>=' λ seventh => .just (first, third, fifth, seventh)
+
+#guard get1357Coolest ([] : List Nat) == .nothing
+#guard get1357Coolest [1, 2, 3] == .nothing
+#guard get1357Coolest [1, 2, 3, 4, 5, 6] == .nothing
+#guard get1357Coolest [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
 
 end My
