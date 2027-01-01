@@ -255,6 +255,47 @@ def Tree.size {α} (tree : Tree α) : Nat :=
 #guard t2.size == 2
 #guard t3.size == 4
 
+def Tree.height {α} (tree : Tree α) : Nat :=
+  sorry
+
+#guard null.height == 0
+#guard t1.height == 1
+#guard t2.height == 2
+#guard t3.height == 3
+
+def Tree.contains {α} [BEq α] (tree : Tree α) (wanted : α) : Bool :=
+  sorry
+
+#guard !null.contains 3
+#guard t3.contains 5
+#guard t2.contains 3
+#guard t3.contains 4
+#guard !t3.contains 7
+
+def Tree.mirror {α} (tree : Tree α) : Tree α :=
+  sorry
+
+#guard null.mirror matches .nil
+#guard t1.mirror matches .branch 3 .nil .nil
+#guard t2.mirror matches .branch 4 .nil (.branch 3 .nil .nil)
+#guard t3.mirror matches .branch 5 (.branch 4 .nil (.branch 3 .nil .nil)) (.branch 3 .nil .nil)
+
+def Tree.toList {α} (tree : Tree α) : List α :=
+  sorry
+
+#guard null.toList == []
+#guard t1.toList == [3]
+#guard t2.toList == [3, 4]
+#guard t3.toList == [3, 5, 3, 4]
+
+def Tree.sizeAndSum (tree : Tree Nat) : Nat × Nat :=
+  sorry
+
+#guard null.sizeAndSum == (0, 0)
+#guard t1.sizeAndSum == (1, 3)
+#guard t2.sizeAndSum == (2, 7)
+#guard t3.sizeAndSum == (4, 15)
+
 inductive TraversalOrder
   | infix
   | prefix
