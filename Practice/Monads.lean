@@ -5,6 +5,11 @@ import Base.Nat
 
 namespace My
 
+public class Bind' (m : Type → Type) where
+  bind {α β} : m α → (α → m β) → m β
+
+infixl:55 " >>=' " => Bind'.bind
+
 public inductive Maybe (α : Type)
   | just : α → Maybe α
   | nothing : Maybe α
