@@ -529,4 +529,27 @@ def Expression.evaluateM {m : Type → Type} [Monad m] (expr : Expr)
     right.evaluateM apply >>= λ r =>
     apply op l r
 
+-- p11
+
+-- 1 + (2|5) = 3|6
+-- 1 + 2/0 = ∅
+-- 90 / ((-5|5) + 5) = 90 / (10|0) = 9
+
+section p11
+
+inductive Many (α : Type)
+  | empty
+  | val (a : α) (rest : Unit → Many α)
+
+variable {α : Type}
+
+def one (x : α) : Many α := .val x (λ () => .empty)
+
+def union (left right : Many α) : Many α :=
+  match left with
+  | .empty => right
+  | .val x rest => sorry
+
+end p11
+
 end My
