@@ -45,13 +45,6 @@ def Result.bind' {α β ε} (res : Result ε α) (fallible : α → Result ε β
 instance {ε} : Bind' (Result ε) where
   bind' := Result.bind'
 
-instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
-  beq e1 e2 :=
-    match e1, e2 with
-    | .ok val1, .ok val2 => val1 == val2
-    | .err err1, .err err2 => err1 == err2
-    | _, _ => false
-
 @[inline]
 public def Maybe.okOr (err : ε) (opt : Maybe α) : Result ε α :=
   match opt with
