@@ -12,6 +12,13 @@ def _root_.List.tryGet {α} (xs : List α) (i : Nat) : Maybe α :=
   else
     .nothing
 
+instance {α} [BEq α] : BEq (Maybe α) where
+  beq m1 m2 :=
+    match m1, m2 with
+    | .just x1, .just x2 => x1 == x2
+    | .nothing, .nothing => true
+    | _, _ => false
+
 -- problem 1 ------------------------------------------------------------------
 
 -- 1.
@@ -29,10 +36,6 @@ def getFirstThirdFifthSeventhManual {α} (xs : List α) : Maybe (α × α × α 
         | .nothing => .nothing
         | .just seventh => .just (first, third, fifth, seventh)
 
-
-deriving instance BEq for Maybe
-#synth BEq (Maybe Nat)
-#print instBEqMaybe
 
 #guard getFirstThirdFifthSeventhManual ([] : List Nat) == .nothing
 #guard getFirstThirdFifthSeventhManual [1, 2, 3] == .nothing
