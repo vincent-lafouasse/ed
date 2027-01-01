@@ -127,6 +127,7 @@ instance {ε α} [BEq ε] [BEq α] : BEq (Result ε α) where
 structure AccessFailure where
   requested : Nat
   actualSize : Nat
+  wellFormed : requested >= actualSize
 
 instance : ToString AccessFailure where
   toString err :=
