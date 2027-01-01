@@ -331,21 +331,21 @@ def Tree.sumAndList (tree : Tree Nat) : Nat × List Nat :=
     (val + sumL + sumR, listL ++ [val] ++ listR)
 
 structure WithLog (ω α : Type) where
-  logs : Array ω
+  logs : List ω
   val : α
 
 def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β) : WithLog ω β :=
   let nextLogged := f logged.val
-  WithLog.mk (logged.logs.append nextLogged.logs) nextLogged.val
+  WithLog.mk (logged.logs ++ nextLogged.logs) nextLogged.val
 
 instance {ω} : Bind' (WithLog ω) where
   bind' := WithLog.bind'
 
 def WithLog.save {ω} (item : ω) : WithLog ω Unit :=
-  {logs := #[item], val := ()}
+  {logs := [item], val := ()}
 
 def WithLog.ok {ω α} (val : α) : WithLog ω α :=
-  {logs := #[], val}
+  {logs := [], val}
 
 instance {ω} : Pure' (WithLog ω) where
   pure' := WithLog.ok
@@ -360,20 +360,25 @@ def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
       >>=' λ rightSum =>
         pure' (leftSum + val + rightSum)
 
+#guard null.sumAndList' matches { logs := [], val := 0 }
+#guard t1.sumAndList' matches { logs := [3], val := 3 }
+#guard t2.sumAndList' matches { logs := [3, 4], val := 7 }
+#guard t3.sumAndList' matches { logs := [3, 5, 3, 4], val := 15 }
+
 def _root_.List.sumElemsAndLogEvens (xs : List Nat) : WithLog Nat Nat :=
   match xs with
   | [] => pure' 0
   | val :: rest =>
-    (if val % 2 == 0 then WithLog.save val else WithLog.ok ())
+    (if val % 2 == 0 then WithLog.save val else pure' ())
       >>=' λ () => rest.sumElemsAndLogEvens
       >>=' λ sum => pure' (sum + val)
 
-#guard List.sumElemsAndLogEvens [] matches { logs := #[], val := 0 }
-#guard List.sumElemsAndLogEvens [3] matches { logs := #[], val := 3 }
-#guard List.sumElemsAndLogEvens [4] matches { logs := #[4], val := 4 }
-#guard List.sumElemsAndLogEvens [0] matches { logs := #[0], val := 0 }
-#guard List.sumElemsAndLogEvens [1, 3, 5] matches { logs := #[], val := 9 }
-#guard List.sumElemsAndLogEvens [1, 2, 3, 4, 5, 6] matches { logs := #[2, 4, 6], val := 21 }
-#guard List.sumElemsAndLogEvens [6, 1, 2, 2, 4] matches { logs := #[6, 2, 2, 4], val := 15 }
+#guard List.sumElemsAndLogEvens [] matches { logs := [], val := 0 }
+#guard List.sumElemsAndLogEvens [3] matches { logs := [], val := 3 }
+#guard List.sumElemsAndLogEvens [4] matches { logs := [4], val := 4 }
+#guard List.sumElemsAndLogEvens [0] matches { logs := [0], val := 0 }
+#guard List.sumElemsAndLogEvens [1, 3, 5] matches { logs := [], val := 9 }
+#guard List.sumElemsAndLogEvens [1, 2, 3, 4, 5, 6] matches { logs := [2, 4, 6], val := 21 }
+#guard List.sumElemsAndLogEvens [6, 1, 2, 2, 4] matches { logs := [6, 2, 2, 4], val := 15 }
 
 end My
