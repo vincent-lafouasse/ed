@@ -205,14 +205,17 @@ def DefaultAddr2.get (self : DefaultAddr2) (ctx : Address.Context) : Nat × Nat 
   | .currCurr => (ctx.currentLine, ctx.currentLine)
   | .all => (1, ctx.lastLine)
 
-def Command.onLine (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command :=
-  let addr := addrs.resolve1 ctx |>.getD (default.get ctx)
-  checkAddr ctx addr rejectZero |>.map λ () => (ctor addr)
+def Command.onLine (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr1) (ctor : Nat → Command) (rejectZero : Bool) : Except Error Command := do
+  let resolved ← addrs.resolve1 ctx |>.mapError .ofAddrError
+  let addr := resolved.getD (default.get ctx)
+  let () ← checkAddr ctx addr rejectZero
+  pure (ctor addr)
 
-def Command.onRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command :=
-  let (first, last) := addrs.resolve2 ctx |>.getD (default.get ctx)
-  checkRange ctx first last rejectZero
-    |>.map λ () => ctor first last
+def Command.onRange (ctx : Address.Context) (addrs : Address.Chain) (default : DefaultAddr2) (ctor : Nat → Nat → Command) (rejectZero : Bool) : Except Error Command := do
+  let resolved ← addrs.resolve2 ctx |>.mapError .ofAddrError
+  let (first, last) := resolved.getD (default.get ctx)
+  let () ← checkRange ctx first last rejectZero
+  pure (ctor first last)
 
 def Command.Raw.resolve (ctx : Address.Context) (raw : Raw) : Except Error Command := do
   let addrs := raw.addrs

@@ -26,6 +26,7 @@ public inductive Address.Error where
   | invalidMark (mark : UInt8)
   | absentMark
   | unimplementedSearch
+  | unimplementedMarks
   | unsupportedLongChain
   deriving Inhabited, Repr
 
@@ -158,26 +159,26 @@ def addOffset (off : Int) (n : Nat) : Nat :=
   | .ofNat i => i
   | _ => 0
 
-def resolve (addr : Address) (ctx : Context) : Option Nat :=
+def resolve (addr : Address) (ctx : Context) : Except Error (Option Nat) :=
   match addr with
-  | .current => .some ctx.currentLine
-  | .last => .some ctx.lastLine
-  | .implied => .none
-  | .absolute n => .some n
-  | .search _dir _re => .some 670002 -- dummy
-  | .offset base n => resolve base ctx |>.map (addOffset n)
-  | .marked _mark => .some 670004 -- dummy
+  | .current => .ok (.some ctx.currentLine)
+  | .last => .ok (.some ctx.lastLine)
+  | .implied => .ok .none
+  | .absolute n => .ok (.some n)
+  | .search _dir _re => .error .unimplementedSearch
+  | .offset base n => resolve base ctx |>.map (Option.map (addOffset n))
+  | .marked _mark => .error .unimplementedMarks
 
-def Chain.resolve (chain : Chain) (ctx : Context) : Option (Array Nat) :=
+def Chain.resolve (chain : Chain) (ctx : Context) : Except Error (Array Nat) :=
   match chain with
-  | .chained _addr _sep _rest => .some #[670005] -- dummy
-  | .address addr => addr.resolve ctx |>.map λ addr => #[addr]
+  | .chained _addr _sep _rest => .ok #[670005] -- dummy
+  | .address addr => addr.resolve ctx |>.map Option.toArray
 
-public def Chain.resolve1 (chain : Chain) (ctx : Context) : Option Nat :=
-  chain.resolve ctx >>= Array.back?
+public def Chain.resolve1 (chain : Chain) (ctx : Context) : Except Error (Option Nat) :=
+  chain.resolve ctx |>.map Array.back?
 
-public def Chain.resolve2 (chain : Chain) (ctx : Context) : Option (Nat × Nat) :=
-  chain.resolve ctx >>= λ addrs =>
+public def Chain.resolve2 (chain : Chain) (ctx : Context) : Except Error (Option (Nat × Nat)) :=
+  chain.resolve ctx |>.map λ addrs =>
     match h : addrs.size with
     | n + 2 => .some (addrs[n], addrs[n + 1])
     | n + 1 => .some (addrs[n], addrs[n])
