@@ -318,9 +318,12 @@ def Tree.fold {Acc} (tree : Tree Nat) (accOfVal : Nat -> Acc) (accOfNil : Acc) (
 #guard t2.sizeAndSum == (2, 7)
 #guard t3.sizeAndSum == (4, 15)
 
-inductive TraversalOrder
-  | infix
-  | prefix
-  | postfix
+def Tree.sumAndList (tree : Tree Nat) : Nat × List Nat :=
+  match tree with
+  | .nil => (0, [])
+  | .branch val left right =>
+    let (sumL, listL) := left.sumAndList
+    let (sumR, listR) := right.sumAndList
+    (val + sumL + sumR, listL ++ [val] ++ listR)
 
 end My
