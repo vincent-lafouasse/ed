@@ -230,4 +230,9 @@ inductive BinaryTree (α : Type)
   | nil
   | branch (val : α) (left right : BinaryTree α)
 
+def BinaryTree.traverse {α β} (tree : BinaryTree α) (init : β) (accumulate : β → α → BinaryTree α → BinaryTree α → β) : β :=
+  match tree with
+  | .nil => init
+  | .branch val left right => sorry
+
 end My
