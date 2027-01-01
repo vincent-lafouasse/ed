@@ -391,10 +391,9 @@ def collatzStep (n : Nat) : WithLog Nat Nat :=
 #guard collatzStep 0 matches { logs := [0], val := 0 }
 
 def collatz (start nSteps : Nat) : WithLog Nat Nat :=
-  if nSteps = 0 then
-    pure' start
-  else
-    collatz start (nSteps - 1) >>=' collatzStep
+  match nSteps with
+  | 0 => pure' start
+  | n + 1 => collatz start n >>=' collatzStep
 
 #guard collatz 6 0 matches { logs := [], val := 6 }
 #guard collatz 6 1 matches { logs := [6], val := 3 }
