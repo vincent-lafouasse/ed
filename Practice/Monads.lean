@@ -83,6 +83,8 @@ def get1357Test {α} (xs : List α) : Option (α × α × α × α) :=
 -- will probably have to make my own Bind typeclass when i'll have other monads
 infixl:55 " >>='" => _root_.My.Maybe.andThen
 
+-- this doesn't actually need any specific associativity because no binds are
+-- never side by side: they are nested
 def get1357Coolest {α} (xs : List α) : Maybe (α × α × α × α) :=
   xs.tryGet 0
     >>=' λ first => xs.tryGet 2
@@ -94,5 +96,14 @@ def get1357Coolest {α} (xs : List α) : Maybe (α × α × α × α) :=
 #guard get1357Coolest [1, 2, 3] == .nothing
 #guard get1357Coolest [1, 2, 3, 4, 5, 6] == .nothing
 #guard get1357Coolest [1, 2, 3, 4, 5, 6, 7] == .just (1, 3, 5, 7)
+
+def follow (xs : List Nat) : Maybe Nat :=
+  .just 0
+    >>=' xs.tryGet
+    >>=' xs.tryGet
+    >>=' xs.tryGet
+    >>=' xs.tryGet
+
+#guard follow [2, 0, 3, 1] == .just 0
 
 end My
