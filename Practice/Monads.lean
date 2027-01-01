@@ -333,16 +333,14 @@ def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β)
   let nextLogged := f logged.val
   WithLog.mk (logged.logs ++ nextLogged.logs) nextLogged.val
 
-instance {ω} : Bind' (WithLog ω) where
-  bind' := WithLog.bind'
-
 def WithLog.save {ω} (item : ω) : WithLog ω Unit :=
   {logs := [item], val := ()}
 
 def WithLog.ok {ω α} (val : α) : WithLog ω α :=
   {logs := [], val}
 
-instance {ω} : Pure' (WithLog ω) where
+instance {ω} : Monad' (WithLog ω) where
+  bind' := WithLog.bind'
   pure' := WithLog.ok
 
 def Tree.sumAndList' (tree : Tree Nat) : WithLog Nat Nat :=
