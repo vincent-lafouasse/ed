@@ -287,7 +287,9 @@ def Tree.mirror {α} (tree : Tree α) : Tree α :=
 #guard t3.mirror matches .branch 5 (.branch 4 .nil (.branch 3 .nil .nil)) (.branch 3 .nil .nil)
 
 def Tree.toList {α} (tree : Tree α) : List α :=
-  sorry
+  match tree with
+  | .nil => .nil
+  | .branch val left right => left.toList ++ [val] ++ right.toList
 
 #guard null.toList == []
 #guard t1.toList == [3]
