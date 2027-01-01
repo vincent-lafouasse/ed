@@ -206,4 +206,24 @@ def get1357ResultBind {α} (xs : List α) : Result AccessFailure (α × α × α
 
 #guard get1357ResultBind [1] matches .err {requested := 2, actualSize := 1, ..}
 
+-- problem 3 ------------------------------------------------------------------
+
+def sumAndFilterEvens (xs : List Nat) : Nat × List Nat :=
+  let (sum, evens) := go xs 0 ∅
+  (sum, List.reverse evens)
+where go xs sumAcc evensAcc :=
+  match xs with
+  | [] => (sumAcc, evensAcc)
+  | val :: rest =>
+    let evensAcc := if val % 2 == 0 then List.cons val evensAcc else evensAcc
+    go rest (sumAcc + val) evensAcc
+
+#guard sumAndFilterEvens [] matches (0, [])
+#guard sumAndFilterEvens [3] matches (3, [])
+#guard sumAndFilterEvens [4] matches (4, [4])
+#guard sumAndFilterEvens [0] matches (0, [0])
+#guard sumAndFilterEvens [1, 3, 5] matches (9, [])
+#guard sumAndFilterEvens [1, 2, 3, 4, 5, 6] matches (21, [2, 4, 6])
+#guard sumAndFilterEvens [6, 1, 2, 2, 4] matches (15, [6, 2, 2, 4])
+
 end My
