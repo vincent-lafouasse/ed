@@ -420,4 +420,9 @@ instance {σ} : Monad' (State σ) where
 
 def ticket : State Nat Nat := boringTicket
 
+def ticketMul : State Nat Nat :=
+  λ n =>
+    let (drawn, next) := ticket n
+    (drawn * 10, next)
+
 end My
