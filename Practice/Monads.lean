@@ -327,7 +327,7 @@ def Tree.sumAndList (tree : Tree Nat) : Nat × List Nat :=
     (val + sumL + sumR, listL ++ [val] ++ listR)
 
 structure WithLog (ω α : Type) where
-  logs : List ω
+  logs : Array ω
   val : α
 
 def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β) : WithLog ω β :=
@@ -336,5 +336,12 @@ def WithLog.bind' {ω α β} (logged : WithLog ω α) (f : α → WithLog ω β)
 
 instance {ω} : Bind' (WithLog ω) where
   bind' := WithLog.bind'
+
+def WithLog.save {ω α} (logs : WithLog ω α) (item : ω) : WithLog ω α :=
+  {logs with logs := logs.logs.push item}
+
+-- thats `pure` probably
+def WithLog.ok {ω α} (val : α) : WithLog ω α :=
+  {logs := #[], val}
 
 end My
