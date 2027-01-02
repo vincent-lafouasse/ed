@@ -68,7 +68,13 @@ theorem Edit.applyDelete_middle {head middle tail} :
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     let (dual, newBuffer) := applyDelete pos n buffer
     dual.apply newBuffer |>.snd = buffer
-    :=
+    := by
+  unfold applyDelete; dsimp only
+  unfold apply; dsimp only
+  generalize head_def : (List.splitAt pos buffer).fst = head
+  generalize rest_def : (List.splitAt pos buffer).snd = rest
+  generalize middle_def : (List.splitAt n rest).fst = middle
+  generalize tail_def : (List.splitAt n rest).snd = tail
   sorry
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
