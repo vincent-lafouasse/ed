@@ -57,3 +57,5 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard (Edit.insert 0 ["x", "y"] |>.apply buffer) == (Edit.delete 0 2, ["x", "y", "a", "b", "c", "d"])
 #guard (Edit.insert 2 ["x"] |>.apply buffer) == (Edit.delete 2 1, ["a", "b", "x", "c", "d"])
 #guard (Edit.insert 2 ["x", "y"] |>.apply buffer) == (Edit.delete 2 2, ["a", "b", "x", "y", "c", "d"])
+#guard (Edit.insert 67 ["x"] |>.apply buffer) == (Edit.delete 4 1, ["a", "b", "c", "d", "x"])
+#guard (Edit.insert 67 ["x", "y"] |>.apply buffer) == (Edit.delete 4 2, ["a", "b", "c", "d", "x", "y"])
