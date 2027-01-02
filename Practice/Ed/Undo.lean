@@ -15,10 +15,13 @@ def Edit.isNoOp (edit : Edit) (buffer : Buffer) : Bool :=
   | .insert pos lines => lines.length == 0 || pos ≥ buffer.length
 
 def Edit.applyDelete (pos n : Nat) (buffer : Buffer) : Edit × Buffer :=
-  sorry
+  let (head, rest) := buffer.splitAt pos
+  let (deleted, tail) := rest.splitAt n
+  (.insert pos deleted, head ++ tail)
 
 def Edit.applyInsert (pos : Nat) (lines : List String) (buffer : Buffer) : Edit × Buffer :=
-  sorry
+  let (head, tail) := buffer.splitAt pos
+  (.delete pos lines.length, head ++ lines ++ tail)
 
 def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
   match edit with
