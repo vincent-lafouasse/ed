@@ -117,10 +117,6 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   have h_append_len : (min pos (head ++ tail).length) = head.length := by
     sorry
   have h_head_tail := List.splitAt_append head tail
-  have h_head : (List.splitAt head.length (head ++ tail)).fst = head := by
-    sorry
-  have h_tail : (List.splitAt head.length (head ++ tail)).snd = tail := by
-    sorry
   sorry
 
 
