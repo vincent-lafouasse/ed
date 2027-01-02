@@ -141,7 +141,20 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [← total_len]
     sorry
   have h_head_tail := List.splitAt_append head tail
-  sorry
+  have : (List.splitAt pos buffer).fst = head := sorry
+  rw [this]
+  have : (List.splitAt pos buffer).snd = rest := sorry
+  rw [this]
+  have : (List.splitAt n rest).fst = middle := sorry
+  rw [this]
+  have : (List.splitAt n rest).snd = tail := sorry
+  rw [this]
+  rw [h_append_len]
+  have : (List.splitAt head.length (head ++ tail)).fst = head := sorry
+  rw [this]
+  have : (List.splitAt head.length (head ++ tail)).snd = tail := sorry
+  rw [this]
+  exact h_buffer
 
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
