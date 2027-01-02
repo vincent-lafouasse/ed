@@ -20,6 +20,7 @@ def Edit.applyDelete (pos n : Nat) (buffer : Buffer) : Edit × Buffer :=
   (.insert pos deleted, head ++ tail)
 
 def Edit.applyInsert (pos : Nat) (lines : List String) (buffer : Buffer) : Edit × Buffer :=
+  let pos := min pos buffer.length
   let (head, tail) := buffer.splitAt pos
   (.delete pos lines.length, head ++ lines ++ tail)
 
