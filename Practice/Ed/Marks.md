@@ -17,10 +17,10 @@ A mark is the position of a line. After each edit, it has to be corrected.
    position, if the line still exists.
 3. Prove it correct: if `shift` gives a new position, the line there is the one that was
    at the old position.
-4. The mark is on `c`. Delete `c`, and then apply the inverse edit. What does `shift` say
+4. The mark is on `c`. Delete `c`, and then apply the edit that undoes it. What does `shift` say
    about the mark? Try the same thing in `ed`, with `3kx`, `3d`, `u` and `'xp`.
-5. The mark is on `a`. What does `shift` say after the edit for `1m3`? What does `ed` say?
-   Could a better `shift` get this right, using only the edit?
+5. The mark is on `a`. What does `shift` say after the edits for `1m3`? What does `ed` say?
+   Could a better `shift` get this right, using only the edits?
 
 ## Part 2. Lines with a name
 
