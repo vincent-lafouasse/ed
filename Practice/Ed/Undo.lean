@@ -52,10 +52,10 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     :=
   sorry
 
-theorem List.length_split_fst {α} (l : List α) (pos : Fin l.length) : (l.splitAt pos).fst.length = pos := by
+theorem List.length_split_fst {α} (l : List α) (pos : Nat) (h : pos ≤ l.length) : (l.splitAt pos).fst.length = pos := by
   rw [splitAt_eq]
   rw [length_take]
-  exact Nat.min_eq_left Fin.is_le'
+  exact Nat.min_eq_left h
 
 theorem List.split_joined {α} (head tail : List α) :
     List.splitAt head.length (head ++ tail) = (head, tail) := by
@@ -77,10 +77,8 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize tail_def : (List.splitAt seam buffer).snd = tail
   have head_length : head.length = seam := by
-    rw [← head_def]
-    simp only [List.splitAt_eq, List.length_take]
-    apply Nat.min_eq_left
-    rw [← seam_def]
+    rw [← head_def, ← seam_def]
+    apply List.length_split_fst buffer
     exact Nat.min_le_right pos (List.length buffer)
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
