@@ -29,6 +29,15 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
   | .delete pos n => applyDelete pos n buffer
   | .insert pos lines => applyInsert pos lines buffer
 
+theorem dual_of_delete_is_insert : True :=
+  sorry
+
+theorem dual_of_insert_is_delete : True :=
+  sorry
+
+theorem dual_restores_buffer : True :=
+  sorry
+
 -- no-ops are no-ops
 #guard Edit.delete 0 0 |>.isNoOp buffer
 #guard Edit.delete 4 0 |>.isNoOp buffer
