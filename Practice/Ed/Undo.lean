@@ -32,11 +32,13 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 -- no-ops are no-ops
 #guard Edit.delete 0 0 |>.isNoOp buffer
 #guard Edit.delete 4 0 |>.isNoOp buffer
+#guard Edit.delete 4 2 |>.isNoOp buffer
 #guard Edit.insert 0 [] |>.isNoOp buffer
 
 -- no-ops do nothing
 #guard (Edit.delete 0 0 |>.apply buffer |>.snd) == buffer
 #guard (Edit.delete 4 0 |>.apply buffer |>.snd) == buffer
+#guard (Edit.delete 4 2 |>.apply buffer |>.snd) == buffer
 #guard (Edit.insert 0 [] |>.apply buffer |>.snd) == buffer
 
 -- no-op dual is also a no-op
