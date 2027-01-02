@@ -73,7 +73,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     exact Nat.min_le_right pos (List.length buffer)
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
-    rw [head_length.symm, List.append_assoc]
+    rw [← head_length, List.append_assoc]
     rw [List.split_joined head (lines ++ tail)]
     rw [List.split_joined lines tail]
   have h_append : head ++ tail = buffer := by
