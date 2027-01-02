@@ -7,3 +7,15 @@ def buffer : Buffer := ["a", "b", "c", "d"]
 inductive Edit
   | delete (pos nLines : Nat)
   | insert (pos : Nat) (lines : List String)
+
+def Edit.applyDelete (pos n : Nat) (buffer : Buffer) : Edit × Buffer :=
+  sorry
+
+def Edit.applyInsert (pos : Nat) (lines : List String) (buffer : Buffer) : Edit × Buffer :=
+  sorry
+
+def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
+  match edit with
+  | .delete pos n => applyDelete pos n buffer
+  | .insert pos lines => applyInsert pos lines buffer
+
