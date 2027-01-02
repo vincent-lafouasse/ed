@@ -71,11 +71,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     := by
   unfold applyDelete; dsimp only
   generalize seam_def : (min pos (List.length buffer)) = seam
-  generalize head_def : (List.splitAt seam buffer).fst = head
-  generalize rest_def : (List.splitAt seam buffer).snd = rest
+  generalize head_def : (List.splitAt pos buffer).fst = head
+  generalize rest_def : (List.splitAt pos buffer).snd = rest
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
-  generalize middle_def : (List.splitAt nDeleted rest).fst = middle
-  generalize tail_def : (List.splitAt nDeleted rest).snd = tail
+  generalize middle_def : (List.splitAt n rest).fst = middle
+  generalize tail_def : (List.splitAt n rest).snd = tail
   sorry
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
