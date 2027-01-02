@@ -80,8 +80,9 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize tail_def : (List.splitAt seam buffer).snd = tail
   have head_length : head.length = seam := by
-    rw [← head_def, ← seam_def]
-    apply List.length_splitAt_fst (min pos buffer.length) buffer
+    rw [← head_def]
+    apply List.length_splitAt_fst seam buffer
+    rw [← seam_def]
     exact Nat.min_le_right pos (List.length buffer)
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     rw [← head_length]
