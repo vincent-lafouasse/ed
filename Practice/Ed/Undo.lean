@@ -117,17 +117,24 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   have h_middle_tail : middle ++ tail = rest := by
     rw [← middle_def, ← tail_def]
     exact List.append_splitAt nDeleted rest
+  have middle_tail_len : middle.length + tail.length = rest.length := by
+    have : (middle ++ tail).length = rest.length := congrArg List.length h_middle_tail
+    refine Eq.trans ?_ this
+    exact Eq.symm List.length_append
   have h_buffer : head ++ middle ++ tail = buffer := by
     rw [← h_middle_tail] at h_head_rest
     rw [List.append_assoc]
     exact h_head_rest
+  have total_len : head.length + middle.length + tail.length = buffer.length := by
+    rw [Nat.add_assoc]
+    rw [middle_tail_len]
+    exact head_rest_len
   have head_tail_len : (head ++ tail).length = buffer.length  - nDeleted := by
-    have : head.length + (middle ++ tail).length = buffer.length := by
-      rw [h_middle_tail]
-      have : head.length + rest.length = (head ++ rest).length := Eq.symm List.length_append
-      rw [← h_head_rest]
-      exact this
-    sorry
+    have : (head ++ tail).length = head.length + tail.length := List.length_append
+    rw [this]; clear this
+    rw [← middle_len]
+    rw [Nat.add_assoc, Nat.add_comm middle.length tail.length, ← Nat.add_assoc] at total_len
+    exact Nat.sub_eq_of_eq_add total_len.symm |>.symm
   have h_append_len : (min pos (head ++ tail).length) = head.length := by
     sorry
   have h_head_tail := List.splitAt_append head tail
