@@ -82,7 +82,14 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   generalize rest_def : (List.splitAt pos buffer).snd = rest
   have head_len : head.length = seam := by
     rw [← head_def]
-    sorry
+    if h : pos ≤ buffer.length then
+      have h_seam : pos = seam := by
+        sorry
+      subst h_seam
+      exact List.length_splitAt_fst pos buffer h
+   else
+     have h_seam : seam = buffer.length := sorry
+     sorry
   have rest_len : rest.length = buffer.length - seam := by
     rw [← rest_def]
     sorry
