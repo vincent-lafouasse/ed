@@ -42,10 +42,16 @@ theorem Edit.dual_of_insert_is_delete {pos lines buffer} :
   unfold applyInsert
   dsimp only
 
+theorem Edit.applyDelete_middle {head middle tail} : (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail :=
+  sorry
+
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     let (dual, newBuffer) := applyDelete pos n buffer
     dual.apply newBuffer |>.snd = buffer
     :=
+  sorry
+
+theorem List.length_split_fst {α} (pos) (l : List α) : (l.splitAt pos).fst.length = pos := by
   sorry
 
 theorem List.split_joined {α} (head tail : List α) : List.splitAt head.length (head ++ tail) = (head, tail) := by
