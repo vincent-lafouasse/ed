@@ -7,7 +7,7 @@ def buffer : Buffer := ["a", "b", "c", "d"]
 inductive Edit
   | delete (pos nLines : Nat)
   | insert (pos : Nat) (lines : List String)
-  deriving BEq
+  deriving BEq, Repr
 
 def Edit.isNoOp (edit : Edit) (buffer : Buffer) : Bool :=
   match edit with
@@ -38,10 +38,12 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard (Edit.delete 4 0 |>.apply buffer |>.snd) == buffer
 #guard (Edit.insert 0 [] |>.apply buffer |>.snd) == buffer
 
--- no-ops dual is also a no-op
+-- no-op dual is also a no-op
 #guard Edit.delete 0 0 |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.delete 4 0 |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.insert 0 [] |>.apply buffer |>.fst |>.isNoOp buffer
 
+#eval (Edit.delete 0 1 |>.apply buffer)
+#guard (Edit.delete 0 1 |>.apply buffer).fst == Edit.insert 0 "a"
 #guard (Edit.delete 0 1 |>.apply buffer) == (Edit.insert 0 "a", ["b", "c", "d"])
-#guard (Edit.insert 0 "x" |>.apply buffer) == (Edit.delete 0 1, ["x", "a", "b", "c", "d"])
+#guard (Edit.insert 0 ["x"] |>.apply buffer) == (Edit.delete 0 1, ["x", "a", "b", "c", "d"])
