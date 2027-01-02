@@ -42,7 +42,8 @@ theorem Edit.dual_of_insert_is_delete {pos lines buffer} :
   unfold applyInsert
   dsimp only
 
-theorem Edit.applyDelete_middle {head middle tail} : (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail :=
+theorem Edit.applyDelete_middle {head middle tail} :
+    (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail :=
   sorry
 
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
@@ -51,15 +52,16 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     :=
   sorry
 
-theorem List.length_split_fst {α} (pos) (l : List α) : (l.splitAt pos).fst.length = pos := by
-  sorry
+theorem List.length_split_fst {α} (pos) (l : List α) : (l.splitAt pos).fst.length = pos := by sorry
 
-theorem List.split_joined {α} (head tail : List α) : List.splitAt head.length (head ++ tail) = (head, tail) := by
+theorem List.split_joined {α} (head tail : List α) :
+    List.splitAt head.length (head ++ tail) = (head, tail) := by
   rw [splitAt_eq]
   rw [take_append_length]
   rw [drop_append_length]
 
-theorem List.split_undo {α pos} {l : List α} : (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
+theorem List.split_undo {α pos} {l : List α} :
+    (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
   rw [List.splitAt_eq]
   rw [@List.take_append_drop]
 
