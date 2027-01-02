@@ -88,12 +88,22 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [← head_def]
     if h : pos ≤ buffer.length then
       have h_seam : pos = seam := by
-        sorry
+        rw [← seam_def]
+        exact (Nat.min_eq_left h).symm
       subst h_seam
       exact List.length_splitAt_fst pos buffer h
    else
-     have h_seam : seam = buffer.length := sorry
-     sorry
+     have : buffer.length < pos := Nat.lt_of_not_le h
+     have : buffer.length ≤ pos := Nat.le_of_succ_le this
+     have h_whole_buffer : head = buffer := by
+       rw [← head_def]
+       exact List.splitAt_fst_of_length_le pos buffer this
+     have head_len : head.length = buffer.length := congrArg List.length h_whole_buffer 
+     have : seam = buffer.length := by
+       rw [← seam_def]
+       exact Nat.min_eq_right this
+     rw [head_def]
+     exact Eq.trans head_len this.symm
   have rest_len : rest.length = buffer.length - seam := by
     rw [← rest_def]
     sorry
