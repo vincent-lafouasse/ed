@@ -76,7 +76,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   unfold apply; dsimp only
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
-    simp only [List.splitAt_eq]
+    repeat rw [List.splitAt_eq]
     rw [take_head]
     congr
     rw [drop_head]
