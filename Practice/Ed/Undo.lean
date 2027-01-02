@@ -83,7 +83,9 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   have h_middle_tail : middle ++ tail = rest := by
     sorry
   have h_buffer : head ++ middle ++ tail = buffer := by
-    sorry
+    rw [← h_middle_tail] at h_head_rest
+    rw [List.append_assoc]
+    exact h_head_rest
   have h_head_len : (min pos (head ++ tail).length) = head.length := by
     sorry
   rw [h_head_len]
