@@ -48,6 +48,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     :=
   sorry
 
+theorem List.split_joined {α} (head tail : List α) : List.splitAt head.length (head ++ tail) = (head, tail) := by
+  rw [splitAt_eq]
+  rw [take_append_length]
+  rw [drop_append_length]
+
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     let (dual, newBuffer) := applyInsert pos lines buffer
     dual.apply newBuffer |>.snd = buffer
