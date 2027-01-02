@@ -49,7 +49,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     let (dual, newBuffer) := applyInsert pos lines buffer
     dual.apply newBuffer |>.snd = buffer
-    :=
+    := by
+  unfold applyInsert; dsimp only
+  generalize h : (min pos (List.length buffer)) = seam
+  generalize h' : (List.splitAt seam buffer).fst = head
+  generalize h'' : (List.splitAt seam buffer).snd = tail
   sorry
 
 -- no-ops are no-ops
