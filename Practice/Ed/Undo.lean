@@ -56,25 +56,25 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize seam_def : (min pos (List.length buffer)) = seam
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize tail_def : (List.splitAt seam buffer).snd = tail
-  unfold apply; dsimp only
+  have head_length : seam = head.length := by
+    rw [← head_def]
+    simp only [List.splitAt_eq, List.length_take]
+    have : seam ≤ buffer.length := by
+      rw [← seam_def]
+      exact Nat.min_le_right pos (List.length buffer)
+    rw [Nat.min_eq_left this]
   have h_head : List.take seam (head ++ lines ++ tail) = head := by
     rw [← head_def, ← seam_def]
     simp only [List.splitAt_eq, List.append_assoc, List.length_take, Nat.min_assoc, Std.le_refl,
       Nat.min_eq_left, List.take_left']
+  unfold apply; dsimp only
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
     simp only [List.splitAt_eq]
     rw [h_head]
     congr
     have : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
-      have : seam = head.length := by
-        rw [← head_def]
-        simp only [List.splitAt_eq, List.length_take]
-        have : seam ≤ buffer.length := by
-          rw [← seam_def]
-          exact Nat.min_le_right pos (List.length buffer)
-        rw [Nat.min_eq_left this]
-      rw [this]
+      rw [head_length]
       rw [List.append_assoc]
       rw [@List.drop_append]
       rw [List.drop_length]
