@@ -52,7 +52,10 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     :=
   sorry
 
-theorem List.length_split_fst {α} (pos) (l : List α) : (l.splitAt pos).fst.length = pos := by sorry
+theorem List.length_split_fst {α} (l : List α) (pos : Fin l.length) : (l.splitAt pos).fst.length = pos := by
+  rw [splitAt_eq]
+  rw [length_take]
+  exact Nat.min_eq_left Fin.is_le'
 
 theorem List.split_joined {α} (head tail : List α) :
     List.splitAt head.length (head ++ tail) = (head, tail) := by
