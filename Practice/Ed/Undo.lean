@@ -55,9 +55,16 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize tail_def : (List.splitAt seam buffer).snd = tail
   unfold apply; dsimp only
+  have h_head : List.take seam (head ++ lines ++ tail) = head := by
+    rw [← head_def, ← seam_def]
+    simp only [List.splitAt_eq, List.append_assoc, List.length_take, Nat.min_assoc, Std.le_refl,
+      Nat.min_eq_left, List.take_left']
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
-    simp only [List.splitAt_eq, List.drop_drop]
+    simp only [List.splitAt_eq]
+    rw [h_head]
+    congr
+    rw [List.drop_drop]
     sorry
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
