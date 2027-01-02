@@ -43,7 +43,5 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard Edit.delete 4 0 |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.insert 0 [] |>.apply buffer |>.fst |>.isNoOp buffer
 
-#eval (Edit.delete 0 1 |>.apply buffer)
-#guard (Edit.delete 0 1 |>.apply buffer).fst == Edit.insert 0 "a"
-#guard (Edit.delete 0 1 |>.apply buffer) == (Edit.insert 0 "a", ["b", "c", "d"])
+#guard (Edit.delete 0 1 |>.apply buffer) == (Edit.insert 0 ["a"], ["b", "c", "d"])
 #guard (Edit.insert 0 ["x"] |>.apply buffer) == (Edit.delete 0 1, ["x", "a", "b", "c", "d"])
