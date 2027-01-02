@@ -47,13 +47,13 @@ theorem List.length_split_fst {α} (l : List α) (pos : Nat) (h : pos ≤ l.leng
   rw [length_take]
   exact Nat.min_eq_left h
 
-theorem List.split_joined {α} (head tail : List α) :
+theorem List.splitAt_append {α} (head tail : List α) :
     List.splitAt head.length (head ++ tail) = (head, tail) := by
   rw [splitAt_eq]
   rw [take_append_length]
   rw [drop_append_length]
 
-theorem List.split_undo {α} (pos : Nat) (l : List α) :
+theorem List.append_splitAt {α} (pos : Nat) (l : List α) :
     (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
   rw [List.splitAt_eq]
   rw [List.take_append_drop]
@@ -62,8 +62,8 @@ theorem Edit.applyDelete_middle {head middle tail} :
     (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail := by
   unfold applyDelete; dsimp only
   rw [List.append_assoc]
-  rw [List.split_joined head (middle ++ tail)]
-  rw [List.split_joined middle tail]
+  rw [List.splitAt_append head (middle ++ tail)]
+  rw [List.splitAt_append middle tail]
 
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     let (dual, newBuffer) := applyDelete pos n buffer
@@ -88,7 +88,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     exact applyDelete_middle
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
-    exact List.split_undo seam buffer
+    exact List.append_splitAt seam buffer
   exact Eq.trans h_del h_append
 
 -- no-ops are no-ops
