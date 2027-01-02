@@ -1,5 +1,7 @@
 module
 
+import Base.Nat
+
 abbrev Buffer := List String
 
 def buffer : Buffer := ["a", "b", "c", "d"]
@@ -66,9 +68,12 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     congr
     have : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
       have : seam = head.length := by
-        rw [← h_head]
-        rw [List.length_take]
-        sorry
+        rw [← head_def]
+        simp only [List.splitAt_eq, List.length_take]
+        have : seam ≤ buffer.length := by
+          rw [← seam_def]
+          exact Nat.min_le_right pos (List.length buffer)
+        rw [Nat.min_eq_left this]
       rw [this]
       rw [List.append_assoc]
       rw [@List.drop_append]
