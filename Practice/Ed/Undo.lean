@@ -47,6 +47,10 @@ theorem List.length_splitAt_fst {α} (pos : Nat) (l : List α) (h : pos ≤ l.le
   rw [length_take]
   exact Nat.min_eq_left h
 
+theorem List.length_splitAt_snd {α} (pos : Nat) (l : List α) : (l.splitAt pos).snd.length = l.length - pos := by
+  rw [splitAt_eq]
+  rw [← @length_drop]
+
 theorem List.splitAt_append {α} (head tail : List α) :
     List.splitAt head.length (head ++ tail) = (head, tail) := by
   rw [splitAt_eq]
@@ -72,6 +76,7 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   unfold applyDelete; dsimp only
   unfold apply; dsimp only
   unfold applyInsert; dsimp only
+  -- first cut
   generalize seam_def : (min pos (List.length buffer)) = seam
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize rest_def : (List.splitAt seam buffer).snd = rest
@@ -81,13 +86,15 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [← seam_def]
     exact Nat.min_le_right pos (List.length buffer)
   have rest_len : rest.length = buffer.length - seam := by
-    sorry
-  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
-  generalize middle_def : (List.splitAt n rest).fst = middle
-  generalize tail_def : (List.splitAt n rest).snd = tail
+    rw [← rest_def]
+    exact List.length_splitAt_snd seam buffer
   have h_head_rest : head ++ rest = buffer := by
     rw [← head_def, ← rest_def]
     exact List.append_splitAt seam buffer
+  -- second cut
+  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
+  generalize middle_def : (List.splitAt n rest).fst = middle
+  generalize tail_def : (List.splitAt n rest).snd = tail
   have h_middle_tail : middle ++ tail = rest := by
     rw [← middle_def, ← tail_def]
     exact List.append_splitAt n rest
