@@ -69,9 +69,9 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
       exact Nat.min_le_right pos (List.length buffer)
     rw [Nat.min_eq_left this]
   have take_head : List.take seam (head ++ lines ++ tail) = head := by
-    rw [← head_def, ← seam_def]
-    simp only [List.splitAt_eq, List.append_assoc, List.length_take, Nat.min_assoc, Std.le_refl,
-      Nat.min_eq_left, List.take_left']
+    rw [head_length]
+    rw [List.append_assoc]
+    exact List.take_left
   have drop_head : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
     rw [head_length]
     rw [List.append_assoc]
