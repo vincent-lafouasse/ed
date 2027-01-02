@@ -43,7 +43,7 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     :=
   sorry
 
-theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} : 
+theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     let (dual, newBuffer) := applyInsert pos lines buffer
     dual.apply newBuffer |>.snd = buffer
     :=
