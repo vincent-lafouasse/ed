@@ -108,9 +108,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [← head_def, ← rest_def]
     exact List.append_splitAt pos buffer
   have rest_len : rest.length = buffer.length - seam := by
-    rw [← rest_def]
-    rw [← head_len]
-    sorry
+    have h : (head ++ rest).length = buffer.length := congrArg List.length h_head_rest
+    have h' : (head ++ rest).length = head.length + rest.length := List.length_append
+    rw [head_len] at h'
+    have : seam + rest.length = buffer.length := Eq.trans h'.symm h
+    exact Nat.eq_sub_of_add_eq' this
   -- second cut
 --  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
 --  generalize middle_def : (List.splitAt nDeleted rest).fst = middle
