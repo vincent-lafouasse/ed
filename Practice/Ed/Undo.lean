@@ -82,37 +82,16 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   unfold applyInsert; dsimp only
   -- first cut
   generalize seam_def : (min pos (List.length buffer)) = seam
-  generalize head_def : (List.splitAt pos buffer).fst = head
-  generalize rest_def : (List.splitAt pos buffer).snd = rest
+  generalize head_def : (List.splitAt seam buffer).fst = head
+  generalize rest_def : (List.splitAt seam buffer).snd = rest
   have head_len : head.length = seam := by
     rw [← head_def]
-    if h : pos ≤ buffer.length then
-      have h_seam : pos = seam := by
-        rw [← seam_def]
-        exact (Nat.min_eq_left h).symm
-      subst h_seam
-      exact List.length_splitAt_fst pos buffer h
-   else
-     have : buffer.length < pos := Nat.lt_of_not_le h
-     have : buffer.length ≤ pos := Nat.le_of_succ_le this
-     have h_whole_buffer : head = buffer := by
-       rw [← head_def]
-       exact List.splitAt_fst_of_length_le pos buffer this
-     have head_len : head.length = buffer.length := congrArg List.length h_whole_buffer 
-     have : seam = buffer.length := by
-       rw [← seam_def]
-       exact Nat.min_eq_right this
-     rw [head_def]
-     exact Eq.trans head_len this.symm
-  have h_head_rest : head ++ rest = buffer := by
-    rw [← head_def, ← rest_def]
-    exact List.append_splitAt pos buffer
+    apply List.length_splitAt_fst seam buffer
+    rw [← seam_def]
+    exact Nat.min_le_right pos (List.length buffer)
   have rest_len : rest.length = buffer.length - seam := by
-    have h : (head ++ rest).length = buffer.length := congrArg List.length h_head_rest
-    have h' : (head ++ rest).length = head.length + rest.length := List.length_append
-    rw [head_len] at h'
-    have : seam + rest.length = buffer.length := Eq.trans h'.symm h
-    exact Nat.eq_sub_of_add_eq' this
+    rw [← rest_def]
+    exact List.length_splitAt_snd seam buffer
   -- second cut
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
   generalize middle_def : (List.splitAt n rest).fst = middle
