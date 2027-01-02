@@ -42,7 +42,7 @@ theorem Edit.dual_of_insert_is_delete {pos lines buffer} :
   unfold applyInsert
   dsimp only
 
-theorem List.length_splitAt_fst {α} (l : List α) (pos : Nat) (h : pos ≤ l.length) : (l.splitAt pos).fst.length = pos := by
+theorem List.length_splitAt_fst {α} (pos : Nat) (l : List α) (h : pos ≤ l.length) : (l.splitAt pos).fst.length = pos := by
   rw [splitAt_eq]
   rw [length_take]
   exact Nat.min_eq_left h
@@ -81,7 +81,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize tail_def : (List.splitAt seam buffer).snd = tail
   have head_length : head.length = seam := by
     rw [← head_def, ← seam_def]
-    apply List.length_splitAt_fst buffer
+    apply List.length_splitAt_fst (min pos buffer.length) buffer
     exact Nat.min_le_right pos (List.length buffer)
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     rw [← head_length]
