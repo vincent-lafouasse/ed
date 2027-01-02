@@ -53,6 +53,10 @@ theorem List.split_joined {α} (head tail : List α) : List.splitAt head.length 
   rw [take_append_length]
   rw [drop_append_length]
 
+theorem List.split_undo {α pos} {l : List α} : (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
+  rw [List.splitAt_eq]
+  rw [@List.take_append_drop]
+
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     let (dual, newBuffer) := applyInsert pos lines buffer
     dual.apply newBuffer |>.snd = buffer
@@ -75,8 +79,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     rw [List.split_joined lines tail]
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
-    rw [List.splitAt_eq]
-    rw [@List.take_append_drop]
+    exact List.split_undo
   exact Eq.trans h_del h_append
 
 -- no-ops are no-ops
