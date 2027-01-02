@@ -56,7 +56,7 @@ theorem List.split_joined {α} (head tail : List α) :
 theorem List.split_undo {α pos} {l : List α} :
     (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
   rw [List.splitAt_eq]
-  rw [@List.take_append_drop]
+  rw [List.take_append_drop]
 
 theorem Edit.applyDelete_middle {head middle tail} :
     (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail := by
