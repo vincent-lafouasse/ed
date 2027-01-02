@@ -64,8 +64,10 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     simp only [List.splitAt_eq]
     rw [h_head]
     congr
-    rw [List.drop_drop]
-    sorry
+    have : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
+      sorry
+    rw [this]
+    exact List.drop_left
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
     rw [List.splitAt_eq]
