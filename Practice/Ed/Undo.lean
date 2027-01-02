@@ -30,8 +30,10 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
   | .insert pos lines => applyInsert pos lines buffer
 
 theorem Edit.dual_of_delete_is_insert {pos n buffer} :
-    (applyDelete pos n buffer).fst = .insert pos (buffer.drop pos |>.take n) :=
-  sorry
+    (applyDelete pos n buffer).fst = .insert pos (buffer.drop pos |>.take n) := by
+  unfold applyDelete
+  dsimp only
+  repeat rw [List.splitAt_eq]
 
 theorem Edit.dual_of_insert_is_delete {pos lines buffer} :
     (applyInsert pos lines buffer).fst = .delete pos lines.length :=
