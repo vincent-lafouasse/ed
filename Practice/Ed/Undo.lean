@@ -59,8 +59,11 @@ theorem List.split_undo {α pos} {l : List α} :
   rw [@List.take_append_drop]
 
 theorem Edit.applyDelete_middle {head middle tail} :
-    (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail :=
-  sorry
+    (applyDelete head.length middle.length (head ++ middle ++ tail)).snd = head ++ tail := by
+  unfold applyDelete; dsimp only
+  rw [List.append_assoc]
+  rw [List.split_joined head (middle ++ tail)]
+  rw [List.split_joined middle tail]
 
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     let (dual, newBuffer) := applyDelete pos n buffer
