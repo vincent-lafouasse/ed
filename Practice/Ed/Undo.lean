@@ -65,16 +65,15 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   generalize seam_def : (min pos (List.length buffer)) = seam
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize tail_def : (List.splitAt seam buffer).snd = tail
-  have head_length : seam = head.length := by
+  have head_length : head.length = seam := by
     rw [← head_def]
     simp only [List.splitAt_eq, List.length_take]
-    have : seam ≤ buffer.length := by
-      rw [← seam_def]
-      exact Nat.min_le_right pos (List.length buffer)
-    rw [Nat.min_eq_left this]
+    apply Nat.min_eq_left
+    rw [← seam_def]
+    exact Nat.min_le_right pos (List.length buffer)
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
-    rw [head_length, List.append_assoc]
+    rw [head_length.symm, List.append_assoc]
     rw [List.split_joined head (lines ++ tail)]
     rw [List.split_joined lines tail]
   have h_append : head ++ tail = buffer := by
