@@ -70,10 +70,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
   have drop_head : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
     rw [head_length]
     rw [List.append_assoc]
-    rw [@List.drop_append]
-    rw [List.drop_length]
-    rw [Nat.sub_self, List.drop_zero, List.nil_append]
-  unfold apply; dsimp only
+    exact List.drop_left
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
     repeat rw [List.splitAt_eq]
