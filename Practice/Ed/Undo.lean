@@ -78,17 +78,24 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
   generalize middle_def : (List.splitAt n rest).fst = middle
   generalize tail_def : (List.splitAt n rest).snd = tail
-  have h_head_rest : head ++ rest = buffer := sorry
-  have h_middle_tail : middle ++ tail = rest := sorry
-  have h_buffer : head ++ middle ++ tail = buffer := sorry
-  have h_head_len : (min pos (head ++ tail).length) = head.length := sorry
+  have h_head_rest : head ++ rest = buffer := by
+    sorry
+  have h_middle_tail : middle ++ tail = rest := by
+    sorry
+  have h_buffer : head ++ middle ++ tail = buffer := by
+    sorry
+  have h_head_len : (min pos (head ++ tail).length) = head.length := by
+    sorry
   rw [h_head_len]
   have h_head_tail := List.splitAt_append head tail
-  have h_head : (List.splitAt head.length (head ++ tail)).fst = head := sorry
-  have h_tail : (List.splitAt head.length (head ++ tail)).snd = tail := sorry
+  have h_head : (List.splitAt head.length (head ++ tail)).fst = head := by
+    sorry
+  have h_tail : (List.splitAt head.length (head ++ tail)).snd = tail := by
+    sorry
   rw [h_head, h_tail]
   show head ++ middle ++ tail = buffer
   exact h_buffer
+
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     let (dual, newBuffer) := applyInsert pos lines buffer
