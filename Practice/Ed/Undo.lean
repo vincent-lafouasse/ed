@@ -36,11 +36,9 @@ theorem Edit.dual_of_delete_is_insert {pos n buffer} :
   repeat rw [List.splitAt_eq]
 
 theorem Edit.dual_of_insert_is_delete {pos lines buffer} :
-    (applyInsert pos lines buffer).fst = .delete pos lines.length := by
+    (applyInsert pos lines buffer).fst = .delete (min pos buffer.length) lines.length := by
   unfold applyInsert
   dsimp only
-  congr 1
-  sorry
 
 theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     let (dual, newBuffer) := applyDelete pos n buffer
