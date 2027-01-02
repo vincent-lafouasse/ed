@@ -92,30 +92,37 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   have rest_len : rest.length = buffer.length - seam := by
     rw [← rest_def]
     exact List.length_splitAt_snd seam buffer
+  have h_head_rest : head ++ rest = buffer := by
+    rw [← head_def]
+    rw [← rest_def]
+    exact List.append_splitAt seam buffer
   -- second cut
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
-  generalize middle_def : (List.splitAt n rest).fst = middle
-  generalize tail_def : (List.splitAt n rest).snd = tail
+  generalize middle_def : (List.splitAt nDeleted rest).fst = middle
+  generalize tail_def : (List.splitAt nDeleted rest).snd = tail
   have middle_len : middle.length = nDeleted := by
     rw [← middle_def]
+    apply List.length_splitAt_fst nDeleted rest
+    rw [rest_len]
+    rw [← nDeleted_def]
+    exact Nat.min_le_right n (List.length buffer - seam)
+  have tail_len : (buffer.length - seam) - nDeleted = tail.length := by
+    rw [← tail_def]
+    rw [List.length_splitAt_snd nDeleted rest]
+    rw [rest_len]
+  have h_middle_tail : middle ++ tail = rest := by
+    rw [← middle_def, ← tail_def]
+    exact List.append_splitAt nDeleted rest
+  have h_buffer : head ++ middle ++ tail = buffer := by
+    rw [← h_middle_tail] at h_head_rest
+    rw [List.append_assoc]
+    exact h_head_rest
+  have head_tail_len : (head ++ tail).length = (buffer.length - seam) - nDeleted + seam := by
     sorry
+  have h_append_len : (min pos (head ++ tail).length) = head.length := by
+    sorry
+  have h_head_tail := List.splitAt_append head tail
   sorry
---  have tail_len : (buffer.length - seam) - nDeleted = tail.length := by
---    rw [← tail_def]
---    rw [List.length_splitAt_snd nDeleted rest]
---    rw [rest_len]
---  have h_middle_tail : middle ++ tail = rest := by
---    rw [← middle_def, ← tail_def]
---    exact List.append_splitAt nDeleted rest
---  have h_buffer : head ++ middle ++ tail = buffer := by
---    rw [← h_middle_tail] at h_head_rest
---    rw [List.append_assoc]
---    exact h_head_rest
---  have head_tail_len : (head ++ tail).length = (buffer.length - seam) - nDeleted + seam := by
---    sorry
---  have h_append_len : (min pos (head ++ tail).length) = head.length := by
---    sorry
---  have h_head_tail := List.splitAt_append head tail
 
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
