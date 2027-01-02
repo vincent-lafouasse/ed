@@ -100,9 +100,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     apply List.length_splitAt_fst nDeleted rest
     rw [← nDeleted_def]
     rw [rest_len]
-    sorry
+    exact Nat.min_le_right n (List.length buffer - seam)
   have tail_len : (buffer.length - seam) - nDeleted = tail.length := by
-    sorry
+    rw [← tail_def]
+    rw [List.length_splitAt_snd nDeleted rest]
+    rw [rest_len]
   have h_middle_tail : middle ++ tail = rest := by
     rw [← middle_def, ← tail_def]
     exact List.append_splitAt nDeleted rest
