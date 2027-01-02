@@ -136,6 +136,9 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [Nat.add_assoc, Nat.add_comm middle.length tail.length, ← Nat.add_assoc] at total_len
     exact Nat.sub_eq_of_eq_add total_len.symm |>.symm
   have h_append_len : (min pos (head ++ tail).length) = head.length := by
+    rw [head_tail_len]
+    rw [← middle_len]
+    rw [← total_len]
     sorry
   have h_head_tail := List.splitAt_append head tail
   sorry
