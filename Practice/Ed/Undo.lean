@@ -29,10 +29,12 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
   | .delete pos n => applyDelete pos n buffer
   | .insert pos lines => applyInsert pos lines buffer
 
-theorem dual_of_delete_is_insert : True :=
+theorem Edit.dual_of_delete_is_insert {pos n} {buffer} :
+    (applyDelete pos n buffer).fst = .insert pos (buffer.drop pos |>.take n) :=
   sorry
 
-theorem dual_of_insert_is_delete : True :=
+theorem Edit.dual_of_insert_is_delete {pos} {lines buffer} :
+    (applyInsert pos lines buffer).fst = .delete pos lines.length :=
   sorry
 
 theorem dual_restores_buffer : True :=
