@@ -70,12 +70,21 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     dual.apply newBuffer |>.snd = buffer
     := by
   unfold applyDelete; dsimp only
+  unfold apply; dsimp only
+  unfold applyInsert; dsimp only
   generalize seam_def : (min pos (List.length buffer)) = seam
   generalize head_def : (List.splitAt pos buffer).fst = head
   generalize rest_def : (List.splitAt pos buffer).snd = rest
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
   generalize middle_def : (List.splitAt n rest).fst = middle
   generalize tail_def : (List.splitAt n rest).snd = tail
+  have h_head_len : (min pos (head ++ tail).length) = head.length := sorry
+  rw [h_head_len]
+  have h_head_tail := List.splitAt_append head tail
+  have h_head : (List.splitAt head.length (head ++ tail)).fst = head := sorry
+  have h_tail : (List.splitAt head.length (head ++ tail)).snd = tail := sorry
+  rw [h_head, h_tail]
+  show head ++ middle ++ tail = buffer
   sorry
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
