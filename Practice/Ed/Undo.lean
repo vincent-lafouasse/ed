@@ -65,7 +65,15 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     rw [h_head]
     congr
     have : List.drop seam (head ++ lines ++ tail) = lines ++ tail := by
-      sorry
+      have : seam = head.length := by
+        rw [← h_head]
+        rw [List.length_take]
+        sorry
+      rw [this]
+      rw [List.append_assoc]
+      rw [@List.drop_append]
+      rw [List.drop_length]
+      rw [Nat.sub_self, List.drop_zero, List.nil_append]
     rw [this]
     exact List.drop_left
   have h_append : head ++ tail = buffer := by
