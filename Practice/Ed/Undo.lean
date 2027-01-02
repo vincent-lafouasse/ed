@@ -78,11 +78,9 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     exact List.drop_left
   have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := by
     unfold applyDelete; dsimp only
-    repeat rw [List.splitAt_eq]
-    rw [take_head]
-    congr
-    rw [drop_head]
-    exact List.drop_left
+    rw [head_length, List.append_assoc]
+    rw [List.split_joined head (lines ++ tail)]
+    rw [List.split_joined lines tail]
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
     rw [List.splitAt_eq]
