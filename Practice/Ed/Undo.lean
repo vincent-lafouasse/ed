@@ -47,6 +47,10 @@ theorem List.length_splitAt_fst {α} (pos : Nat) (l : List α) (h : pos ≤ l.le
   rw [length_take]
   exact Nat.min_eq_left h
 
+theorem List.splitAt_fst_of_length_le {α} (pos : Nat) (l : List α) (h : l.length ≤ pos) : (l.splitAt pos).fst = l := by
+  rw [splitAt_eq]
+  rw [take_of_length_le h]
+
 theorem List.length_splitAt_snd {α} (pos : Nat) (l : List α) : (l.splitAt pos).snd.length = l.length - pos := by
   rw [splitAt_eq]
   rw [← @length_drop]
