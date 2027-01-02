@@ -44,6 +44,7 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 -- no-op dual is also a no-op
 #guard Edit.delete 0 0 |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.delete 4 0 |>.apply buffer |>.fst |>.isNoOp buffer
+#guard Edit.delete 4 2 |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.insert 0 [] |>.apply buffer |>.fst |>.isNoOp buffer
 
 #guard (Edit.delete 0 1 |>.apply buffer) == (Edit.insert 0 ["a"], ["b", "c", "d"])
@@ -62,3 +63,19 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard (Edit.insert 2 ["x", "y"] |>.apply buffer) == (Edit.delete 2 2, ["a", "b", "x", "y", "c", "d"])
 #guard (Edit.insert 67 ["x"] |>.apply buffer) == (Edit.delete 4 1, ["a", "b", "c", "d", "x"])
 #guard (Edit.insert 67 ["x", "y"] |>.apply buffer) == (Edit.delete 4 2, ["a", "b", "c", "d", "x", "y"])
+
+-- undoing gives back the original buffer
+#guard let (undo, changed) := Edit.delete 0 0 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 0 1 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 0 4 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 0 5 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 2 1 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 2 2 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 2 3 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 4 2 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.delete 67 2 |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.insert 0 [] |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.insert 0 ["x"] |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.insert 2 ["x", "y"] |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.insert 4 ["x"] |>.apply buffer; (undo.apply changed).snd == buffer
+#guard let (undo, changed) := Edit.insert 67 ["x", "y"] |>.apply buffer; (undo.apply changed).snd == buffer
