@@ -79,9 +79,11 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   generalize middle_def : (List.splitAt n rest).fst = middle
   generalize tail_def : (List.splitAt n rest).snd = tail
   have h_head_rest : head ++ rest = buffer := by
-    sorry
+    rw [← head_def, ← rest_def]
+    exact List.append_splitAt pos buffer
   have h_middle_tail : middle ++ tail = rest := by
-    sorry
+    rw [← middle_def, ← tail_def]
+    exact List.append_splitAt n rest
   have h_buffer : head ++ middle ++ tail = buffer := by
     rw [← h_middle_tail] at h_head_rest
     rw [List.append_assoc]
