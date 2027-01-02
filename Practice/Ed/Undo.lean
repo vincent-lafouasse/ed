@@ -114,15 +114,13 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     have : seam + rest.length = buffer.length := Eq.trans h'.symm h
     exact Nat.eq_sub_of_add_eq' this
   -- second cut
---  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
---  generalize middle_def : (List.splitAt nDeleted rest).fst = middle
---  generalize tail_def : (List.splitAt nDeleted rest).snd = tail
---  have middle_len : middle.length = nDeleted := by
---    rw [← middle_def]
---    apply List.length_splitAt_fst nDeleted rest
---    rw [← nDeleted_def]
---    rw [rest_len]
---    exact Nat.min_le_right n (List.length buffer - seam)
+  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
+  generalize middle_def : (List.splitAt n rest).fst = middle
+  generalize tail_def : (List.splitAt n rest).snd = tail
+  have middle_len : middle.length = nDeleted := by
+    rw [← middle_def]
+    sorry
+  sorry
 --  have tail_len : (buffer.length - seam) - nDeleted = tail.length := by
 --    rw [← tail_def]
 --    rw [List.length_splitAt_snd nDeleted rest]
@@ -139,7 +137,6 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
 --  have h_append_len : (min pos (head ++ tail).length) = head.length := by
 --    sorry
 --  have h_head_tail := List.splitAt_append head tail
-  sorry
 
 
 theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
