@@ -104,11 +104,12 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
        exact Nat.min_eq_right this
      rw [head_def]
      exact Eq.trans head_len this.symm
-  have rest_len : rest.length = buffer.length - seam := by
-    rw [← rest_def]
-    sorry
   have h_head_rest : head ++ rest = buffer := by
     rw [← head_def, ← rest_def]
+    exact List.append_splitAt pos buffer
+  have rest_len : rest.length = buffer.length - seam := by
+    rw [← rest_def]
+    rw [← head_len]
     sorry
   -- second cut
 --  generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
