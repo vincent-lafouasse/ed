@@ -84,18 +84,22 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
   generalize seam_def : (min pos (List.length buffer)) = seam
   generalize head_def : (List.splitAt seam buffer).fst = head
   generalize rest_def : (List.splitAt seam buffer).snd = rest
+  have h_head_rest : head ++ rest = buffer := by
+    rw [← head_def]
+    rw [← rest_def]
+    exact List.append_splitAt seam buffer
   have head_len : head.length = seam := by
     rw [← head_def]
     apply List.length_splitAt_fst seam buffer
     rw [← seam_def]
     exact Nat.min_le_right pos (List.length buffer)
+  have head_rest_len : head.length + rest.length = buffer.length := by
+    have : (head ++ rest).length = buffer.length := congrArg List.length h_head_rest
+    refine Eq.trans ?_ this
+    exact Eq.symm List.length_append
   have rest_len : rest.length = buffer.length - seam := by
     rw [← rest_def]
     exact List.length_splitAt_snd seam buffer
-  have h_head_rest : head ++ rest = buffer := by
-    rw [← head_def]
-    rw [← rest_def]
-    exact List.append_splitAt seam buffer
   -- second cut
   generalize nDeleted_def : (min n (buffer.length - seam)) = nDeleted
   generalize middle_def : (List.splitAt nDeleted rest).fst = middle
