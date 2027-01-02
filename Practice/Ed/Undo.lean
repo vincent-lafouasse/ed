@@ -35,10 +35,10 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard Edit.insert 4 ["67"] |>.isNoOp buffer
 
 -- no-ops do nothing
-#guard Edit.delete 0 0 |>.apply buffer |>.snd == buffer
-#guard Edit.delete 4 0 |>.apply buffer |>.snd == buffer
-#guard Edit.insert 0 [] |>.apply buffer |>.snd == buffer
-#guard Edit.insert 4 ["67"] |>.apply buffer |>.snd == buffer
+#guard (Edit.delete 0 0 |>.apply buffer |>.snd) == buffer
+#guard (Edit.delete 4 0 |>.apply buffer |>.snd) == buffer
+#guard (Edit.insert 0 [] |>.apply buffer |>.snd) == buffer
+#guard (Edit.insert 4 ["67"] |>.apply buffer |>.snd) == buffer
 
 -- no-ops dual is also a no-op
 #guard Edit.delete 0 0 |>.apply buffer |>.fst |>.isNoOp buffer
@@ -46,5 +46,5 @@ def Edit.apply (edit : Edit) (buffer : Buffer) : Edit × Buffer :=
 #guard Edit.insert 0 [] |>.apply buffer |>.fst |>.isNoOp buffer
 #guard Edit.insert 4 ["67"] |>.apply buffer |>.fst |>.isNoOp buffer
 
-#guard Edit.delete 0 1 |>.apply buffer == (Edit.insert 0 "a", ["b", "c", "d"])
-#guard Edit.insert 0 "x" |>.apply buffer ==  (Edit.delete 0 1, ["x", "a", "b", "c", "d"])
+#guard (Edit.delete 0 1 |>.apply buffer) == (Edit.insert 0 "a", ["b", "c", "d"])
+#guard (Edit.insert 0 "x" |>.apply buffer) == (Edit.delete 0 1, ["x", "a", "b", "c", "d"])
