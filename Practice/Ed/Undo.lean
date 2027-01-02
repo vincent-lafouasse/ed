@@ -51,10 +51,13 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     dual.apply newBuffer |>.snd = buffer
     := by
   unfold applyInsert; dsimp only
-  generalize h : (min pos (List.length buffer)) = seam
-  generalize h' : (List.splitAt seam buffer).fst = head
-  generalize h'' : (List.splitAt seam buffer).snd = tail
-  sorry
+  generalize seam_def : (min pos (List.length buffer)) = seam
+  generalize head_def : (List.splitAt seam buffer).fst = head
+  generalize tail_def : (List.splitAt seam buffer).snd = tail
+  unfold apply; dsimp only
+  have h_del : (applyDelete seam lines.length (head ++ lines ++ tail)).snd = head ++ tail := sorry
+  have h_append : head ++ tail = buffer := sorry
+  exact Eq.trans h_del h_append
 
 -- no-ops are no-ops
 #guard Edit.delete 0 0 |>.isNoOp buffer
