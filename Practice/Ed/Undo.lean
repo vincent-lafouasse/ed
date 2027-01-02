@@ -112,6 +112,8 @@ theorem Edit.dual_of_delete_restores_buffer {pos n buffer} :
     rw [← h_middle_tail] at h_head_rest
     rw [List.append_assoc]
     exact h_head_rest
+  have head_tail_len : (head ++ tail).length = (buffer.length - seam) - nDeleted + seam := by
+    sorry
   have h_append_len : (min pos (head ++ tail).length) = head.length := by
     sorry
   have h_head_tail := List.splitAt_append head tail
