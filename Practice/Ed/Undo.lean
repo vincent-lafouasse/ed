@@ -53,7 +53,7 @@ theorem List.split_joined {α} (head tail : List α) :
   rw [take_append_length]
   rw [drop_append_length]
 
-theorem List.split_undo {α pos} {l : List α} :
+theorem List.split_undo {α} (pos : Nat) (l : List α) :
     (List.splitAt pos l).fst ++ (List.splitAt pos l).snd = l := by
   rw [List.splitAt_eq]
   rw [List.take_append_drop]
@@ -88,7 +88,7 @@ theorem Edit.dual_of_insert_restores_buffer {pos lines buffer} :
     exact applyDelete_middle
   have h_append : head ++ tail = buffer := by
     rw [← head_def, ← tail_def]
-    exact List.split_undo
+    exact List.split_undo seam buffer
   exact Eq.trans h_del h_append
 
 -- no-ops are no-ops
