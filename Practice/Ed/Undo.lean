@@ -8,6 +8,8 @@ inductive Edit
   | delete (pos nLines : Nat)
   | insert (pos : Nat) (lines : List String)
 
+def Edit.noOp : Edit := .delete 0 0
+
 def Edit.applyDelete (pos n : Nat) (buffer : Buffer) : Edit × Buffer :=
   sorry
 
